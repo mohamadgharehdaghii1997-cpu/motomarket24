@@ -1704,21 +1704,29 @@ function motomarket_preflight_vendor_product_attribute_request() {
         return;
     }
 
-    if ( empty( $_POST ) || ! isset( $_POST['action'], $_POST['post_type'] ) ) {
+    /*
+     * Resolve the action the way wp-admin/post.php does: it dispatches on
+     * $_REQUEST['action'] (so the action may sit in the query string), a
+     * "deletepost" field turns the request into a delete and "dopreview"
+     * into a preview, which also saves a draft. edit_post() takes the post
+     * type from the stored post, so $_POST['post_type'] is not trusted
+     * either; the stored post type is checked below (audit finding L1).
+     */
+    if ( empty( $_POST ) || ! isset( $_REQUEST['action'] ) || ! is_string( $_REQUEST['action'] ) ) {
         return;
     }
 
-    if ( ! is_string( $_POST['action'] ) || ! is_string( $_POST['post_type'] ) ) {
+    if ( isset( $_POST['deletepost'] ) ) {
         return;
     }
 
-    $action    = sanitize_key( wp_unslash( $_POST['action'] ) );
-    $post_type = sanitize_key( wp_unslash( $_POST['post_type'] ) );
+    $action = sanitize_key( wp_unslash( $_REQUEST['action'] ) );
 
-    if (
-        ! in_array( $action, array( 'post', 'editpost' ), true )
-        || 'product' !== $post_type
-    ) {
+    if ( isset( $_POST['wp-preview'] ) && 'dopreview' === $_POST['wp-preview'] ) {
+        $action = 'editpost';
+    }
+
+    if ( ! in_array( $action, array( 'post', 'editpost' ), true ) ) {
         return;
     }
 
@@ -1920,15 +1928,16 @@ function motomarket_preflight_vendor_ajax_product_attributes() {
         return;
     }
 
+    // admin-ajax.php dispatches on $_REQUEST['action'] (audit finding L1).
     if (
         ! wp_doing_ajax()
-        || ! isset( $_POST['action'] )
-        || ! is_string( $_POST['action'] )
+        || ! isset( $_REQUEST['action'] )
+        || ! is_string( $_REQUEST['action'] )
     ) {
         return;
     }
 
-    $action = wp_unslash( $_POST['action'] );
+    $action = wp_unslash( $_REQUEST['action'] );
 
     $nonce_actions = array(
         'woocommerce_save_attributes'               => 'save-attributes',
@@ -2166,11 +2175,12 @@ function motomarket_preflight_vendor_variation_attribute_request() {
         return;
     }
 
-    if ( ! wp_doing_ajax() || ! isset( $_POST['action'] ) || ! is_string( $_POST['action'] ) ) {
+    // admin-ajax.php dispatches on $_REQUEST['action'] (audit finding L1).
+    if ( ! wp_doing_ajax() || ! isset( $_REQUEST['action'] ) || ! is_string( $_REQUEST['action'] ) ) {
         return;
     }
 
-    if ( 'woocommerce_save_variations' !== wp_unslash( $_POST['action'] ) ) {
+    if ( 'woocommerce_save_variations' !== wp_unslash( $_REQUEST['action'] ) ) {
         return;
     }
 
@@ -2422,9 +2432,9 @@ function motomarket_preflight_vendor_link_all_variations() {
 
     if (
         ! wp_doing_ajax()
-        || ! isset( $_POST['action'] )
-        || ! is_string( $_POST['action'] )
-        || 'woocommerce_link_all_variations' !== wp_unslash( $_POST['action'] )
+        || ! isset( $_REQUEST['action'] )
+        || ! is_string( $_REQUEST['action'] )
+        || 'woocommerce_link_all_variations' !== wp_unslash( $_REQUEST['action'] )
     ) {
         return;
     }
