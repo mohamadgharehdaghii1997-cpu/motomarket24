@@ -3585,7 +3585,9 @@ function motomarket_expire_unpaid_checkout_order( $order_id ) {
         || ! $expiry
         || time() < $expiry
         || 'yes' === $order->get_meta( '_motomarket_payment_confirmed', true )
-        || ! in_array( $order->get_status(), array( 'pending', 'on-hold', 'processing', 'completed' ), true )
+        // Only unpaid states are cancelled. Processing/completed orders may have been
+        // confirmed manually (BACS) or be unpaid by design (COD); never cancel them here.
+        || ! in_array( $order->get_status(), array( 'pending', 'on-hold' ), true )
     ) {
         return;
     }
