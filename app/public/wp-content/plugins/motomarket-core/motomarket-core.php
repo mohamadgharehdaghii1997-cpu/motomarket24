@@ -4733,6 +4733,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
  * WooCommerce's own permission checks remain active afterward.
  */
 function motomarket_rest_vendor_ownership_preflight( $response, $handler, $request ) {
+    // A batch grant is valid only for the request validated below.
+    unset( $GLOBALS['motomarket_rest_vendor_batch_scope'] );
+
     if ( is_wp_error( $response ) ) {
         return $response;
     }
@@ -5065,6 +5068,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
             if ( is_wp_error( $result ) ) {
                 return $result;
             }
+
+            motomarket_rest_set_vendor_batch_scope( $user->ID, 'product_variation', $route );
         }
 
         return $response;
@@ -5078,6 +5083,68 @@ add_filter(
     10,
     3
 );
+
+/**
+ * Record that the current vendor REST batch request passed the ownership preflight.
+ */
+function motomarket_rest_set_vendor_batch_scope( $user_id, $post_type, $route ) {
+    $GLOBALS['motomarket_rest_vendor_batch_scope'] = array(
+        'user_id'   => absint( $user_id ),
+        'post_type' => (string) $post_type,
+        'route'     => (string) $route,
+    );
+}
+
+/**
+ * Grant WooCommerce's general "batch" REST permission to a vendor only for the
+ * exact request that motomarket_rest_vendor_ownership_preflight validated.
+ *
+ * WooCommerce maps the batch context to edit_others_products, which vendors must
+ * not receive. Per-item create/edit/delete permission checks and the ownership
+ * mapping in motomarket_map_vendor_product_caps still apply to every item.
+ */
+function motomarket_rest_vendor_batch_permission( $permission, $context, $object_id, $post_type ) {
+    if ( $permission || 'batch' !== $context ) {
+        return $permission;
+    }
+
+    $scope = isset( $GLOBALS['motomarket_rest_vendor_batch_scope'] )
+        ? $GLOBALS['motomarket_rest_vendor_batch_scope']
+        : null;
+
+    if (
+        ! is_array( $scope )
+        || empty( $scope['user_id'] )
+        || $scope['post_type'] !== $post_type
+        || absint( $scope['user_id'] ) !== get_current_user_id()
+    ) {
+        return $permission;
+    }
+
+    $user = wp_get_current_user();
+
+    if ( ! in_array( 'motomarket_vendor', (array) $user->roles, true ) ) {
+        return $permission;
+    }
+
+    return true;
+}
+add_filter(
+    'woocommerce_rest_check_permissions',
+    'motomarket_rest_vendor_batch_permission',
+    30,
+    4
+);
+
+/**
+ * Clear the validated batch scope once the request has been handled.
+ */
+function motomarket_rest_clear_vendor_batch_scope( $response ) {
+    unset( $GLOBALS['motomarket_rest_vendor_batch_scope'] );
+
+    return $response;
+}
+add_filter( 'rest_request_after_callbacks', 'motomarket_rest_clear_vendor_batch_scope', 10, 1 );
 
 
 /**
