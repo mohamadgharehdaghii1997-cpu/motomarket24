@@ -27,10 +27,10 @@
  *         return true;
  *     }, 10, 3 );
  *
- * Without an adapter the code is shown on screen only when
- * wp_get_environment_type() is local or development, or staging with
- * MOTOMARKET_OTP_DEV_DISPLAY set to true. Otherwise sending fails and no
- * one can sign in with a code.
+ * Without an adapter the code is shown on screen only when wp-config.php
+ * defines MOTOMARKET_OTP_DEV_DISPLAY as true and the environment type is
+ * not production. Otherwise sending fails and no one can sign in with a
+ * code.
  *
  * @package MotoMarket
  */
@@ -192,16 +192,20 @@ function motomarket_otp_code_hash( $mobile, $code ) {
 /**
  * Whether codes may be shown on screen instead of being sent by SMS.
  *
+ * Only when the site owner opts in with
+ * define( 'MOTOMARKET_OTP_DEV_DISPLAY', true ) in wp-config.php, and never
+ * when the environment type is production. The environment type alone no
+ * longer enables it: a copied local wp-config.php on a public site must
+ * not let anyone sign in as any customer (audit finding H3).
+ *
  * @return bool
  */
 function motomarket_otp_dev_display_enabled() {
-    $environment = wp_get_environment_type();
-
-    if ( in_array( $environment, array( 'local', 'development' ), true ) ) {
-        return true;
+    if ( 'production' === wp_get_environment_type() ) {
+        return false;
     }
 
-    return 'staging' === $environment && defined( 'MOTOMARKET_OTP_DEV_DISPLAY' ) && MOTOMARKET_OTP_DEV_DISPLAY;
+    return defined( 'MOTOMARKET_OTP_DEV_DISPLAY' ) && true === MOTOMARKET_OTP_DEV_DISPLAY;
 }
 
 /**
