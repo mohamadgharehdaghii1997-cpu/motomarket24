@@ -75,8 +75,16 @@ textarea {
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--mm-ink);
+    outline: 2px solid var(--mm-focus, var(--mm-ink));
     outline-offset: 2px;
+}
+
+/* On ink surfaces the focus ring is lime. */
+.mm-hero,
+.mm-footer,
+.mm-store-banner,
+.mm-store-sign {
+    --mm-focus: var(--mm-on-ink);
 }
 
 /* theme.json link colours are unlayered; keep daisyUI buttons and links
@@ -87,7 +95,7 @@ a[class*="tw:btn"]:hover {
     text-decoration: none;
 }
 
-a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover) {
+a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover):not(:focus-visible):not(:active) {
     color: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
 }
 
@@ -565,6 +573,7 @@ a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover) {
 .mm-store-sign:focus-within {
     outline: 2px solid var(--mm-ink);
     outline-offset: 3px;
+    box-shadow: inset 0 0 0 2px var(--mm-on-ink);
 }
 
 .mm-store-sign__name {
