@@ -21,14 +21,11 @@ function motomarket_enqueue_styles() {
 
 
 /**
- * MotoMarket: Load live product suggestions on public search pages.
+ * MotoMarket: Load live product suggestions on every public page, because the
+ * header search form ([motomarket_header_search]) is part of the site header.
  */
 function motomarket_enqueue_live_suggestions() {
-    if (
-        ! is_front_page()
-        && ! is_product_category()
-        && ! is_singular( 'motomarket_shop' )
-    ) {
+    if ( is_admin() ) {
         return;
     }
 
@@ -160,6 +157,30 @@ function motomarket_render_home_search_form() {
     return $output;
 }
 add_shortcode( 'motomarket_home_search_form', 'motomarket_render_home_search_form' );
+
+/**
+ * MotoMarket: Compact product search for the site header, available on every
+ * page that uses the header template part. Same live suggestions as the
+ * homepage form (class motomarket-public-search).
+ */
+function motomarket_render_header_search() {
+    $current = ( is_search() && 'product' === get_query_var( 'post_type' ) ) ? get_search_query() : '';
+
+    $output  = '<form role="search" method="get" class="mm-header-search motomarket-public-search" action="' . esc_url( home_url( '/' ) ) . '" autocomplete="off"';
+    $output .= ' data-ajax-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"';
+    $output .= ' data-nonce="' . esc_attr( wp_create_nonce( 'motomarket_public_suggest' ) ) . '"';
+    $output .= ' data-category-id="0">';
+    $output .= '<input type="search" name="s" value="' . esc_attr( $current ) . '" placeholder="جستجوی قطعه..." aria-label="جستجوی قطعه در همه فروشگاه‌ها" required>';
+    $output .= '<input type="hidden" name="post_type" value="product">';
+    $output .= '<button type="submit" aria-label="جستجو">';
+    $output .= '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>';
+    $output .= '</button>';
+    $output .= '<div class="motomarket-search-suggestions" role="listbox" aria-label="پیشنهادهای محصولات"></div>';
+    $output .= '</form>';
+
+    return $output;
+}
+add_shortcode( 'motomarket_header_search', 'motomarket_render_header_search' );
 
 /**
  * MotoMarket: Store taxonomy for WooCommerce products.
