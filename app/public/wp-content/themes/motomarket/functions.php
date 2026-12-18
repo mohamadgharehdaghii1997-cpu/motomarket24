@@ -159,11 +159,16 @@ function motomarket_render_home_search_form() {
 add_shortcode( 'motomarket_home_search_form', 'motomarket_render_home_search_form' );
 
 /**
- * MotoMarket: Compact product search for the site header, available on every
- * page that uses the header template part. Same live suggestions as the
+ * MotoMarket: Compact product search for the site header, on every page that
+ * uses the header template part except the homepage. Same live suggestions as the
  * homepage form (class motomarket-public-search).
  */
 function motomarket_render_header_search() {
+    // The homepage hero already has the main search form.
+    if ( is_front_page() ) {
+        return '';
+    }
+
     $current = ( is_search() && 'product' === get_query_var( 'post_type' ) ) ? get_search_query() : '';
 
     $output  = '<form role="search" method="get" class="mm-header-search motomarket-public-search" action="' . esc_url( home_url( '/' ) ) . '" autocomplete="off"';
