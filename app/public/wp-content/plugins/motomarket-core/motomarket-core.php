@@ -660,7 +660,7 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
 
     $is_vendor_sku_search = (
         $request instanceof WP_REST_Request
-        && preg_match( '#^/wc/v[23]/products/?$#', $request->get_route() )
+        && preg_match( '#^/wc/v[23]/products/?$#', motomarket_rest_normalized_route( $request ) )
         && '' !== (string) $request->get_param( 'sku' )
     );
 
@@ -986,7 +986,7 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
         return $response;
     }
 
-    $route = $request->get_route();
+    $route = motomarket_rest_normalized_route( $request );
 
     if (
         ! preg_match(
@@ -4881,6 +4881,23 @@ function motomarket_rest_validate_vendor_product_batch( $params, $user_id, $vers
 }
 
 /**
+ * MotoMarket: REST route for MotoMarket's own route checks.
+ *
+ * WordPress dispatches REST routes case-insensitively
+ * (WP_REST_Server::match_request_to_handler() uses the "i" flag), so
+ * "/wc/v3/products/12/DUPLICATE" reaches the WooCommerce duplicate handler.
+ * Every MotoMarket check compares against this lowercase copy, so a route
+ * cannot skip a check by changing letter case (audit finding H1, 18 Dec 2026).
+ * The request itself is not changed.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return string
+ */
+function motomarket_rest_normalized_route( $request ) {
+    return strtolower( (string) $request->get_route() );
+}
+
+/**
  * Preflight vendor ownership for WooCommerce product and variation REST writes.
  *
  * Runs before endpoint permission callbacks and mutation callbacks.
@@ -4909,7 +4926,7 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
         return $response;
     }
 
-    $route  = $request->get_route();
+    $route  = motomarket_rest_normalized_route( $request );
 
     /*
      * Require exactly one valid published store before vendor product creation
@@ -5638,7 +5655,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
         return $response;
     }
 
-    $route = $request->get_route();
+    $route = motomarket_rest_normalized_route( $request );
 
     $is_product_route = preg_match(
         '#^/wc/v[123]/products(?:/[0-9]+|/batch)?/?$#',
