@@ -744,6 +744,182 @@ function motomarket_hide_vendor_permanent_delete_bulk_action( $actions ) {
 }
 add_filter( 'bulk_actions-edit-product', 'motomarket_hide_vendor_permanent_delete_bulk_action', 20 );
 
+
+/*
+ * Security review 2026-12-19: paths that changed data without passing the
+ * ownership and publishing rules. Each was reproduced over real HTTP first.
+ */
+
+/**
+ * A vendor can never move a product or variation to another parent (or turn
+ * it into another post type). Quick Edit, bulk edit and post.php accepted a
+ * post_parent, so a vendor's variation could be hung under another vendor's
+ * product and sold under that store.
+ */
+function motomarket_keep_vendor_product_parent( $data, $postarr, $unsanitized_postarr = array(), $update = false ) {
+    if (
+        empty( $postarr['ID'] )
+        || ! in_array( $data['post_type'], array( 'product', 'product_variation' ), true )
+        || ! motomarket_current_user_is_vendor()
+    ) {
+        return $data;
+    }
+
+    $stored = get_post( absint( $postarr['ID'] ) );
+
+    if ( $stored && in_array( $stored->post_type, array( 'product', 'product_variation' ), true ) ) {
+        $data['post_parent'] = (int) $stored->post_parent;
+        $data['post_type']   = $stored->post_type;
+    }
+
+    return $data;
+}
+add_filter( 'wp_insert_post_data', 'motomarket_keep_vendor_product_parent', 99, 4 );
+
+/**
+ * Vendors use existing global terms only: no new product categories, tags or
+ * attribute values (pa_*), whatever the path (REST /wp/v2/product_tag, Quick
+ * Edit or post.php tax_input, ...). Assigning existing terms still works.
+ */
+function motomarket_refuse_vendor_global_term_creation( $term, $taxonomy, $args = array() ) {
+    if (
+        ! is_wp_error( $term )
+        && ( in_array( $taxonomy, array( 'product_cat', 'product_tag' ), true ) || 0 === strpos( (string) $taxonomy, 'pa_' ) )
+        && motomarket_current_user_is_vendor()
+    ) {
+        return new WP_Error(
+            'motomarket_vendor_term_denied',
+            'فروشنده فقط می‌تواند از دسته‌ها، برچسب‌ها و مقدارهای ویژگی موجود استفاده کند؛ ساختن مورد جدید با مدیر سایت است.',
+            array( 'status' => 403 )
+        );
+    }
+
+    return $term;
+}
+add_filter( 'pre_insert_term', 'motomarket_refuse_vendor_global_term_creation', 10, 3 );
+
+/**
+ * WooCommerce AJAX actions that only check edit_products: "featured" toggling
+ * must respect product ownership; global term ordering is not a vendor task.
+ */
+function motomarket_preflight_vendor_wc_ajax_actions() {
+    if ( ! wp_doing_ajax() || ! motomarket_current_user_is_vendor() || ! isset( $_REQUEST['action'] ) || ! is_string( $_REQUEST['action'] ) ) {
+        return;
+    }
+
+    $action = sanitize_key( wp_unslash( $_REQUEST['action'] ) );
+
+    if ( 'woocommerce_feature_product' === $action ) {
+        $product_id = isset( $_REQUEST['product_id'] ) && is_scalar( $_REQUEST['product_id'] ) ? absint( $_REQUEST['product_id'] ) : 0;
+
+        if ( ! $product_id || ! current_user_can( 'edit_post', $product_id ) ) {
+            wp_die( esc_html( 'شما اجازه تغییر وضعیت ویژه این محصول را ندارید.' ), '', array( 'response' => 403 ) );
+        }
+    }
+
+    if ( 'woocommerce_term_ordering' === $action ) {
+        wp_die( esc_html( 'ترتیب دسته‌ها و ویژگی‌های سراسری فقط توسط مدیر سایت تغییر می‌کند.' ), '', array( 'response' => 403 ) );
+    }
+}
+add_action( 'admin_init', 'motomarket_preflight_vendor_wc_ajax_actions', 0 );
+
+/**
+ * Track WooCommerce product object saves, which already run
+ * motomarket_validate_vendor_product_category_after_save().
+ */
+function motomarket_wc_product_save_started() {
+    $GLOBALS['motomarket_wc_product_save_depth'] = ( isset( $GLOBALS['motomarket_wc_product_save_depth'] ) ? (int) $GLOBALS['motomarket_wc_product_save_depth'] : 0 ) + 1;
+}
+add_action( 'woocommerce_before_product_object_save', 'motomarket_wc_product_save_started', 0 );
+
+function motomarket_wc_product_save_finished() {
+    $GLOBALS['motomarket_wc_product_save_depth'] = max( 0, ( isset( $GLOBALS['motomarket_wc_product_save_depth'] ) ? (int) $GLOBALS['motomarket_wc_product_save_depth'] : 0 ) - 1 );
+}
+add_action( 'woocommerce_after_product_object_save', 'motomarket_wc_product_save_finished', PHP_INT_MAX );
+
+/**
+ * Why a vendor product may not stay published: 'store', 'category' or ''.
+ *
+ * @param int   $product_id   Product ID.
+ * @param int   $vendor_id    Vendor responsible for the product.
+ * @param int[] $category_ids Product category IDs.
+ * @return string
+ */
+function motomarket_vendor_product_publish_problem( $product_id, $vendor_id, $category_ids ) {
+    $vendor_store_ids  = motomarket_get_vendor_store_ids( $vendor_id );
+    $assigned_store_id = absint( get_post_meta( $product_id, '_motomarket_shop_id', true ) );
+
+    if (
+        1 !== count( $vendor_store_ids )
+        || $assigned_store_id !== absint( $vendor_store_ids[0] )
+        || 'motomarket_shop' !== get_post_type( $assigned_store_id )
+        || 'publish' !== get_post_status( $assigned_store_id )
+        || absint( $vendor_id ) !== absint( get_post_meta( $assigned_store_id, '_motomarket_owner_user_id', true ) )
+    ) {
+        return 'store';
+    }
+
+    $allowed  = array_unique( array_map( 'absint', motomarket_vendor_allowed_product_category_ids() ) );
+    $assigned = array_values( array_unique( array_filter( array_map( 'absint', (array) $category_ids ) ) ) );
+
+    if ( empty( $assigned ) || empty( $allowed ) || array_diff( $assigned, $allowed ) ) {
+        return 'category';
+    }
+
+    return '';
+}
+
+/**
+ * The store and category rules also apply when a vendor product is published
+ * outside a WooCommerce product save: /wp/v2/product, Quick Edit or post.php
+ * without the WooCommerce nonce, bulk edit, restore from Trash.
+ */
+function motomarket_validate_vendor_product_outside_wc_save( $post_id, $post, $update, $post_before ) {
+    static $busy = array();
+
+    if (
+        ! $post instanceof WP_Post
+        || 'product' !== $post->post_type
+        || 'publish' !== $post->post_status
+        || ! empty( $GLOBALS['motomarket_wc_product_save_depth'] )
+        || isset( $busy[ $post_id ] )
+        || wp_is_post_revision( $post_id )
+        || wp_is_post_autosave( $post_id )
+    ) {
+        return;
+    }
+
+    $author    = get_userdata( absint( $post->post_author ) );
+    $vendor_id = 0;
+
+    if ( $author && in_array( 'motomarket_vendor', (array) $author->roles, true ) ) {
+        $vendor_id = $author->ID;
+    } elseif ( motomarket_current_user_is_vendor() ) {
+        $vendor_id = get_current_user_id();
+    }
+
+    if ( ! $vendor_id ) {
+        return;
+    }
+
+    $problem = motomarket_vendor_product_publish_problem(
+        $post_id,
+        $vendor_id,
+        wp_get_post_terms( $post_id, 'product_cat', array( 'fields' => 'ids' ) )
+    );
+
+    if ( '' === $problem ) {
+        return;
+    }
+
+    $busy[ $post_id ] = true;
+    wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+    unset( $busy[ $post_id ] );
+
+    set_transient( 'motomarket_vendor_' . $problem . '_error_' . $vendor_id, 1, 120 );
+}
+add_action( 'wp_after_insert_post', 'motomarket_validate_vendor_product_outside_wc_save', 20, 4 );
+
 /**
  * Restrict products returned through the WooCommerce REST API.
  *
@@ -5473,12 +5649,25 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
     }
 
     $method = strtoupper( $request->get_method() );
+    $route  = motomarket_rest_normalized_route( $request );
+
+    /*
+     * Security review 2026-12-19: WooCommerce abilities (WP Abilities API) run
+     * unscoped product queries and writes (products-query returned every
+     * vendor's drafts to any vendor). wc/v4 is not registered in this
+     * WooCommerce version and the ownership regexes below do not know it.
+     * Both are closed to vendors for every method.
+     */
+    if (
+        preg_match( '#^/wp-abilities/v[0-9]+/abilities/woocommerce/#', $route )
+        || preg_match( '#^/wc/v4(?:/|$)#', $route )
+    ) {
+        return motomarket_rest_ownership_error( 'این مسیر برای فروشندگان در دسترس نیست.' );
+    }
 
     if ( ! in_array( $method, array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true ) ) {
         return $response;
     }
-
-    $route  = motomarket_rest_normalized_route( $request );
 
     /*
      * Require exactly one valid published store before vendor product creation
@@ -5535,6 +5724,44 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
      * deletes are always permanent (force=true), so a vendor batch may not
      * delete; a single DELETE may only move the product to the Trash.
      */
+    /*
+     * Security review 2026-12-19: images[] entries with alt or name rewrite the
+     * attachment itself (title and alt text), so the vendor must be allowed to
+     * edit that attachment (its own media).
+     */
+    $image_lists = array();
+
+    if ( preg_match( '#^/wc/v[123]/products(?:/[0-9]+)?/?$#', $route ) && isset( $params['images'] ) ) {
+        $image_lists[] = $params['images'];
+    }
+
+    if ( preg_match( '#^/wc/v[123]/products/batch/?$#', $route ) ) {
+        foreach ( array( 'create', 'update' ) as $group ) {
+            if ( ! empty( $params[ $group ] ) && is_array( $params[ $group ] ) ) {
+                foreach ( $params[ $group ] as $item ) {
+                    if ( is_array( $item ) && isset( $item['images'] ) ) {
+                        $image_lists[] = $item['images'];
+                    }
+                }
+            }
+        }
+    }
+
+    foreach ( $image_lists as $images ) {
+        foreach ( is_array( $images ) ? $images : array() as $image ) {
+            if (
+                is_array( $image )
+                && ! empty( $image['id'] )
+                && ( ! empty( $image['alt'] ) || ! empty( $image['name'] ) )
+                && ! current_user_can( 'edit_post', absint( $image['id'] ) )
+            ) {
+                return motomarket_rest_ownership_error(
+                    'تغییر عنوان یا متن جایگزین تصویری که متعلق به شما نیست مجاز نیست.'
+                );
+            }
+        }
+    }
+
     if (
         preg_match( '#^/wc/v[123]/products/batch/?$#', $route )
         && ! empty( $params['delete'] )
