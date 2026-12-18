@@ -11,11 +11,25 @@ function motomarket_enqueue_styles() {
         get_template_directory_uri() . '/style.css'
     );
 
+    // daisyUI 5 + silk theme, built from assets/src/daisy.css (npm run build:css).
+    $child_deps = array( 'motomarket-parent-style' );
+    $daisy_path = get_stylesheet_directory() . '/assets/css/daisy.css';
+
+    if ( file_exists( $daisy_path ) ) {
+        wp_enqueue_style(
+            'motomarket-daisyui',
+            get_stylesheet_directory_uri() . '/assets/css/daisy.css',
+            array( 'motomarket-parent-style' ),
+            filemtime( $daisy_path )
+        );
+        $child_deps[] = 'motomarket-daisyui';
+    }
+
     wp_enqueue_style(
         'motomarket-child-style',
         get_stylesheet_uri(),
-        array( 'motomarket-parent-style' ),
-        wp_get_theme()->get( 'Version' )
+        $child_deps,
+        filemtime( get_stylesheet_directory() . '/style.css' )
     );
 }
 

@@ -1,0 +1,14 @@
+{
+  "name": "motomarket24-theme-build",
+  "private": true,
+  "description": "Builds the MotoMarket theme CSS (Tailwind CSS 4 + daisyUI 5, theme: silk).",
+  "scripts": {
+    "build:css": "tailwindcss -i app/public/wp-content/themes/motomarket/assets/src/daisy.css -o app/public/wp-content/themes/motomarket/assets/css/daisy.css --minify",
+    "watch:css": "tailwindcss -i app/public/wp-content/themes/motomarket/assets/src/daisy.css -o app/public/wp-content/themes/motomarket/assets/css/daisy.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "daisyui": "5.8.3",
+    "tailwindcss": "4.3.5"
+  }
+}
