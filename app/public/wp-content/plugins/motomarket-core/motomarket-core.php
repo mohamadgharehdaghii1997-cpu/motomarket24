@@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Declare compatibility with WooCommerce High-Performance Order Storage.
+ * Orders are read and written only through WooCommerce CRUD APIs
+ * (wc_get_order, wc_get_orders and WC_Order meta methods).
+ */
+function motomarket_declare_woocommerce_feature_compatibility() {
+    if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+    }
+}
+add_action( 'before_woocommerce_init', 'motomarket_declare_woocommerce_feature_compatibility' );
+
 
 /**
  * MOTOMARKET PER-STORE SHIPPING
