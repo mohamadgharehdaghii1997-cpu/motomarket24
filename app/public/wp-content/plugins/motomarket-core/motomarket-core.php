@@ -4585,6 +4585,13 @@ function motomarket_confirm_payment_on_manual_paid_status( $order_id, $order = n
     $user  = wp_get_current_user();
     $error = null;
 
+    // Moving between paid statuses (processing <-> completed) is not a payment
+    // event. Orders confirmed by hand before this code have no marker and must
+    // not be flagged (or hidden from the vendor) when they are completed.
+    if ( in_array( $from, wc_get_is_paid_statuses(), true ) ) {
+        return;
+    }
+
     if ( ! in_array( $from, array( 'pending', 'on-hold' ), true ) ) {
         $error = sprintf( 'وضعیت قبلی «%s» بود؛ فقط سفارش در انتظار پرداخت یا در انتظار بررسی تأیید می‌شود.', $from ? wc_get_order_status_name( $from ) : '-' );
     } elseif ( ! current_user_can( 'manage_woocommerce' ) ) {
