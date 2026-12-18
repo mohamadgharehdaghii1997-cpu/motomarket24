@@ -559,15 +559,16 @@ function motomarket_map_vendor_product_caps( $caps, $cap, $user_id, $args ) {
         return array( 'do_not_allow' );
     }
 
-    if ( 'product_variation' === $post->post_type ) {
-        $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
+    // Single-store policy (master document section 6.1): for products and
+    // variations alike, the vendor must own exactly one store and it must be
+    // the store assigned to the product (or to the variation's parent).
+    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
 
-        if (
-            1 !== count( $vendor_store_ids )
-            || absint( $vendor_store_ids[0] ) !== $store_id
-        ) {
-            return array( 'do_not_allow' );
-        }
+    if (
+        1 !== count( $vendor_store_ids )
+        || absint( $vendor_store_ids[0] ) !== $store_id
+    ) {
+        return array( 'do_not_allow' );
     }
 
     if ( 'edit_post' === $cap ) {
