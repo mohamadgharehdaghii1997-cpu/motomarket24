@@ -147,14 +147,19 @@ function motomarket_create_mobile_customer( $mobile ) {
         $login = 'm' . $mobile . '_' . strtolower( wp_generate_password( 4, false, false ) );
     }
 
+    // The number is the private sign-in identity; WordPress shows
+    // display_name publicly (e.g. as a review author) and uses
+    // user_nicename in author URLs, so neither may be the number (audit
+    // finding M3). The customer can set a name under Account details.
     $user_id = wp_insert_user(
         array(
-            'user_login'   => $login,
-            'user_pass'    => wp_generate_password( 32, true, true ),
-            'user_email'   => '',
-            'display_name' => $mobile,
-            'nickname'     => $mobile,
-            'role'         => 'customer',
+            'user_login'    => $login,
+            'user_pass'     => wp_generate_password( 32, true, true ),
+            'user_email'    => '',
+            'user_nicename' => 'customer-' . strtolower( wp_generate_password( 10, false, false ) ),
+            'display_name'  => 'مشتری موتومارکت',
+            'nickname'      => 'مشتری موتومارکت',
+            'role'          => 'customer',
         )
     );
 
