@@ -1,38 +1,20 @@
-<!-- wp:group {"tagName":"header","align":"full","className":"motomarket-header","style":{"spacing":{"padding":{"top":"22px","bottom":"22px","left":"30px","right":"30px"}},"color":{"background":"#202326","text":"#ffffff"}},"layout":{"type":"constrained","contentSize":"1400px"}} -->
-<header class="wp-block-group alignfull motomarket-header has-text-color has-background" style="color:#ffffff;background-color:#202326;padding-top:22px;padding-right:30px;padding-bottom:22px;padding-left:30px">
+<!-- wp:group {"tagName":"div","align":"full","className":"mm-header","layout":{"type":"constrained","contentSize":"1280px"}} -->
+<div class="wp-block-group alignfull mm-header">
 
-<!-- wp:group {"layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap","verticalAlignment":"center"}} -->
-<div class="wp-block-group">
+<!-- wp:group {"className":"mm-header__bar","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+<div class="wp-block-group mm-header__bar">
 
-<!-- wp:site-title {"style":{"typography":{"fontSize":"30px","fontWeight":"800"},"elements":{"link":{"color":{"text":"#ffffff"}}}}} /-->
+<!-- wp:paragraph {"className":"mm-brand"} -->
+<p class="mm-brand"><a href="/" rel="home">موتومارکت</a></p>
+<!-- /wp:paragraph -->
 
-<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
-<div class="wp-block-group">
-
-
-<!-- wp:buttons -->
-<div class="wp-block-buttons">
-
-<!-- wp:button {"className":"motomarket-nav-button"} -->
-<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/shop/">فروشگاه</a></div>
-<!-- /wp:button -->
-
-<!-- wp:button {"className":"motomarket-nav-button"} -->
-<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/my-account/">حساب کاربری</a></div>
-<!-- /wp:button -->
-
-<!-- wp:button {"className":"motomarket-nav-button"} -->
-<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/cart/">سبد خرید</a></div>
-<!-- /wp:button -->
-
-</div>
-<!-- /wp:buttons -->
+<!-- wp:navigation {"overlayMenu":"mobile","overlayBackgroundColor":"graphite","overlayTextColor":"paper","className":"mm-nav","ariaLabel":"منوی اصلی","layout":{"type":"flex","justifyContent":"left","flexWrap":"nowrap"}} -->
+<!-- wp:navigation-link {"label":"فروشگاه","url":"/shop/","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"فروشگاه‌ها","url":"/stores/","kind":"custom","isTopLevelLink":true} /-->
+<!-- /wp:navigation -->
 
 </div>
 <!-- /wp:group -->
 
 </div>
-<!-- /wp:group -->
-
-</header>
 <!-- /wp:group -->
