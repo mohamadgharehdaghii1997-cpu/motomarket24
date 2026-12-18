@@ -4727,6 +4727,160 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
 }
 
 /**
+ * Return an error unless the vendor has exactly one valid, published, owned store.
+ * Mirrors the single product create rules of the ownership preflight.
+ */
+function motomarket_rest_vendor_create_store_error( $user_id ) {
+    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
+
+    if ( 1 !== count( $vendor_store_ids ) ) {
+        return motomarket_rest_ownership_error(
+            'برای ایجاد محصول، حساب فروشنده باید دقیقاً یک فروشگاه داشته باشد.'
+        );
+    }
+
+    $vendor_store_id = absint( $vendor_store_ids[0] );
+
+    if (
+        'motomarket_shop' !== get_post_type( $vendor_store_id )
+        || 'publish' !== get_post_status( $vendor_store_id )
+        || absint(
+            get_post_meta( $vendor_store_id, '_motomarket_owner_user_id', true )
+        ) !== absint( $user_id )
+    ) {
+        return motomarket_rest_ownership_error(
+            'فروشگاه معتبر و منتشرشده‌ای برای این حساب فروشنده یافت نشد.'
+        );
+    }
+
+    return null;
+}
+
+/**
+ * Validate a vendor product batch request item by item.
+ *
+ * Create items: no existing ID, vendor has exactly one published store.
+ * Update/delete items: the vendor must own the product (single-store rule).
+ * Attribute, default attribute and V1 nested variation payloads are validated
+ * exactly as on the single product routes. Any invalid item rejects the whole
+ * request before WooCommerce processes anything.
+ */
+function motomarket_rest_validate_vendor_product_batch( $params, $user_id, $version ) {
+    foreach ( array( 'create', 'update', 'delete' ) as $group ) {
+        if ( ! array_key_exists( $group, $params ) ) {
+            continue;
+        }
+
+        if ( ! is_array( $params[ $group ] ) ) {
+            return motomarket_rest_ownership_error(
+                'ساختار درخواست گروهی محصولات معتبر نیست.'
+            );
+        }
+
+        foreach ( $params[ $group ] as $item ) {
+            if ( 'delete' === $group ) {
+                $product_id = is_array( $item )
+                    ? ( isset( $item['id'] ) ? absint( $item['id'] ) : 0 )
+                    : absint( $item );
+
+                if ( ! $product_id || ! motomarket_rest_vendor_owns_product( $product_id, $user_id ) ) {
+                    return motomarket_rest_ownership_error(
+                        'شما مالک یکی از محصولات درخواست گروهی یا فروشگاه مربوط به آن نیستید.'
+                    );
+                }
+
+                continue;
+            }
+
+            if ( ! is_array( $item ) ) {
+                return motomarket_rest_ownership_error(
+                    'ساختار یکی از محصولات درخواست گروهی معتبر نیست.'
+                );
+            }
+
+            $creating = 'create' === $group;
+
+            if ( $creating ) {
+                if ( array_key_exists( 'id', $item ) ) {
+                    return motomarket_rest_ownership_error(
+                        'در بخش ایجاد محصول، ارسال شناسه محصول موجود مجاز نیست.'
+                    );
+                }
+
+                $store_error = motomarket_rest_vendor_create_store_error( $user_id );
+
+                if ( is_wp_error( $store_error ) ) {
+                    return $store_error;
+                }
+
+                $product_id = 0;
+            } else {
+                $product_id = isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+
+                if ( ! $product_id || ! motomarket_rest_vendor_owns_product( $product_id, $user_id ) ) {
+                    return motomarket_rest_ownership_error(
+                        'شما مالک یکی از محصولات درخواست گروهی یا فروشگاه مربوط به آن نیستید.'
+                    );
+                }
+            }
+
+            $needs_attribute_validation = (
+                array_key_exists( 'attributes', $item )
+                || array_key_exists( 'default_attributes', $item )
+                || ( '1' === (string) $version && array_key_exists( 'variations', $item ) )
+            );
+
+            if ( ! $needs_attribute_validation ) {
+                continue;
+            }
+
+            $parent_attributes = motomarket_rest_get_effective_parent_attributes(
+                $product_id,
+                $item,
+                $creating
+            );
+
+            if ( is_wp_error( $parent_attributes ) ) {
+                return $parent_attributes;
+            }
+
+            if ( array_key_exists( 'default_attributes', $item ) ) {
+                $result = motomarket_rest_validate_default_attribute_payload(
+                    $item['default_attributes'],
+                    $parent_attributes
+                );
+            } elseif ( array_key_exists( 'attributes', $item ) && ! $creating ) {
+                $result = motomarket_rest_validate_saved_default_attributes(
+                    $product_id,
+                    $parent_attributes
+                );
+            } else {
+                $result = true;
+            }
+
+            if ( is_wp_error( $result ) ) {
+                return $result;
+            }
+
+            if ( '1' === (string) $version && array_key_exists( 'variations', $item ) ) {
+                $result = motomarket_rest_validate_v1_variations(
+                    $item['variations'],
+                    $product_id,
+                    $creating,
+                    $parent_attributes
+                );
+
+                if ( is_wp_error( $result ) ) {
+                    return $result;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+/**
  * Preflight vendor ownership for WooCommerce product and variation REST writes.
  *
  * Runs before endpoint permission callbacks and mutation callbacks.
@@ -4806,6 +4960,22 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
     }
 
     $params = $request->get_params();
+
+    /*
+     * WooCommerce V1/V2/V3 product batch route: validate every item with the
+     * same rules as the single create/update/delete routes below.
+     */
+    if ( preg_match( '#^/wc/v([123])/products/batch/?$#', $route, $matches ) ) {
+        $result = motomarket_rest_validate_vendor_product_batch( $params, $user->ID, $matches[1] );
+
+        if ( is_wp_error( $result ) ) {
+            return $result;
+        }
+
+        motomarket_rest_set_vendor_batch_scope( $user->ID, 'product', $route );
+
+        return $response;
+    }
 
     /*
      * WooCommerce V1/V2/V3 product create/update/delete routes.
