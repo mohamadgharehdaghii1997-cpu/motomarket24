@@ -957,8 +957,9 @@ body {
     font-weight: 800;
 }
 
-.mm-catalog .wc-block-components-product-price {
-    margin-block: 0.25rem 0.9rem !important;
+.mm-catalog .wc-block-components-product-price,
+.mm-product .wc-block-product .wc-block-components-product-price {
+    margin-block: 0.25rem 0.4rem !important;
     font-size: 1rem !important;
     text-align: start;
 }
@@ -1029,7 +1030,7 @@ body {
 
 .motomarket-store-products ul.products li.product .price {
     display: block;
-    margin: 0.25rem 0 0.9rem;
+    margin: 0.25rem 0 0.4rem;
     line-height: 1.8;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -1069,6 +1070,156 @@ body {
 
 .motomarket-store-products .motomarket-cart-feedback.is-in-cart {
     display: block;
+}
+
+/* ---------- Product extras: card details and bookmark ---------- */
+
+.mm-card-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.75rem;
+    margin: 0 0 0.9rem;
+    color: var(--mm-steel);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    text-align: start;
+}
+
+.mm-card-details__store {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    color: var(--mm-graphite);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mm-card-details__store svg {
+    flex: 0 0 auto;
+    color: var(--mm-steel);
+}
+
+.mm-card-details__store:hover {
+    color: var(--mm-red);
+}
+
+.mm-card-details__store:focus-visible {
+    outline: 2px solid var(--mm-red);
+    outline-offset: 2px;
+}
+
+.mm-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+}
+
+.mm-stock::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.mm-stock--in {
+    color: #1E7A46;
+}
+
+.mm-stock--low {
+    color: #A04A07;
+}
+
+.mm-stock--backorder {
+    color: var(--mm-petrol);
+}
+
+.mm-stock--out {
+    color: var(--mm-steel);
+}
+
+.wc-block-components-product-image,
+.motomarket-store-products ul.products li.product,
+.wp-block-woocommerce-product-image-gallery {
+    position: relative;
+}
+
+/* Bookmark: physical top-left corner of the product image, also in RTL. */
+.mm-bookmark {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--mm-graphite);
+    box-shadow: 0 2px 8px rgba(28, 33, 36, 0.2);
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.mm-bookmark:hover,
+.mm-bookmark[aria-pressed="true"] {
+    color: var(--mm-red);
+}
+
+.mm-bookmark[aria-pressed="true"] path {
+    fill: currentColor;
+}
+
+.mm-bookmark:focus-visible {
+    outline: 2px solid var(--mm-red);
+    outline-offset: 2px;
+}
+
+.mm-bookmark:active {
+    transform: scale(0.92);
+}
+
+/* Classic loop cards have 0.75rem padding around the image. */
+.motomarket-store-products ul.products li.product > .mm-bookmark {
+    top: 1.25rem;
+    left: 1.25rem;
+}
+
+.mm-bookmark--gallery {
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.mm-bookmark--gallery svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* My Account > نشان‌شده‌ها */
+.mm-bookmarks.motomarket-store-products ul.products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mm-empty-state {
+    padding: 1.5rem;
+    background: var(--mm-paper);
+    border: 1px dashed var(--mm-rule);
+    border-radius: var(--mm-radius);
+}
+
+.mm-empty-state p {
+    margin: 0 0 1rem;
 }
 
 /* ---------- Single product ---------- */
@@ -1130,16 +1281,48 @@ body {
     background: var(--mm-red-dark) !important;
 }
 
-.mm-product .wp-block-woocommerce-product-meta {
-    padding-block-start: 1rem;
+/* Product facts ([motomarket_product_facts]) */
+.mm-facts {
+    margin: 1.5rem 0 0;
+    padding: 0;
     border-block-start: 1px solid var(--mm-rule);
-    color: var(--mm-steel);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
 }
 
-.mm-product .wp-block-woocommerce-product-meta .wp-block-group {
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+.mm-facts__row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.65rem;
+    border-block-end: 1px solid var(--mm-rule);
+}
+
+.mm-facts dt {
+    margin: 0;
+    color: var(--mm-steel);
+    font-weight: 600;
+}
+
+.mm-facts dd {
+    margin: 0;
+    color: var(--mm-graphite);
+    overflow-wrap: anywhere;
+}
+
+.mm-facts a {
+    color: var(--mm-graphite);
+    font-weight: 700;
+    text-underline-offset: 0.3em;
+}
+
+.mm-facts a:hover {
+    color: var(--mm-red);
+}
+
+/* WooCommerce puts the zoom button top-left in RTL; the bookmark takes that corner. */
+.mm-product .woocommerce-product-gallery__trigger {
+    right: 0.5em !important;
+    left: auto !important;
 }
 
 .mm-product .wp-block-woocommerce-product-details {

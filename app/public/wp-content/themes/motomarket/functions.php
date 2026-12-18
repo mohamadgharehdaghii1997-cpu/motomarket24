@@ -884,3 +884,8 @@ function motomarket_enqueue_cart_feedback_script() {
 }
 add_action( 'wp_enqueue_scripts', 'motomarket_enqueue_cart_feedback_script', 30 );
 
+
+/**
+ * MotoMarket: product card details, product facts and bookmarks.
+ */
+require_once get_stylesheet_directory() . '/inc/product-extras.php';
