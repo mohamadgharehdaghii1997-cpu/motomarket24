@@ -1,0 +1,39 @@
+<!-- wp:group {"tagName":"header","align":"full","className":"motomarket-header","style":{"spacing":{"padding":{"top":"22px","bottom":"22px","left":"30px","right":"30px"}},"color":{"background":"#202326","text":"#ffffff"}},"layout":{"type":"constrained","contentSize":"1400px"}} -->
+<header class="wp-block-group alignfull motomarket-header has-text-color has-background" style="color:#ffffff;background-color:#202326;padding-top:22px;padding-right:30px;padding-bottom:22px;padding-left:30px">
+
+<!-- wp:group {"layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group">
+
+<!-- wp:site-title {"style":{"typography":{"fontSize":"30px","fontWeight":"800"},"elements":{"link":{"color":{"text":"#ffffff"}}}}} /-->
+
+<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group">
+
+<!-- wp:search {"label":"جستجوی محصولات","showLabel":false,"placeholder":"جستجوی قطعات و لوازم موتورسیکلت...","buttonText":"جستجو","buttonUseIcon":false,"style":{"border":{"radius":"10px"}}} /-->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons">
+
+<!-- wp:button {"className":"motomarket-nav-button"} -->
+<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/shop/">فروشگاه</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"motomarket-nav-button"} -->
+<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/my-account/">حساب کاربری</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"motomarket-nav-button"} -->
+<div class="wp-block-button motomarket-nav-button"><a class="wp-block-button__link wp-element-button" href="/cart/">سبد خرید</a></div>
+<!-- /wp:button -->
+
+</div>
+<!-- /wp:buttons -->
+
+</div>
+<!-- /wp:group -->
+
+</div>
+<!-- /wp:group -->
+
+</header>
+<!-- /wp:group -->

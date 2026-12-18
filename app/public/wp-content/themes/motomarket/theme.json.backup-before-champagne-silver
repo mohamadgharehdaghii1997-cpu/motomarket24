@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "palette": [
+        {
+          "slug": "navy",
+          "color": "#101820",
+          "name": "سرمه‌ای موتومارکت"
+        },
+        {
+          "slug": "blue",
+          "color": "#1769AA",
+          "name": "آبی اصلی"
+        },
+        {
+          "slug": "orange",
+          "color": "#F28C28",
+          "name": "نارنجی تأکیدی"
+        },
+        {
+          "slug": "white",
+          "color": "#FFFFFF",
+          "name": "سفید"
+        },
+        {
+          "slug": "light-gray",
+          "color": "#E5E7E8",
+          "name": "نقره‌ای روشن"
+        }
+      ]
+    },
+    "layout": {
+      "contentSize": "1200px",
+      "wideSize": "1400px"
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "name": "Estedad",
+          "slug": "estedad",
+          "fontFamily": "Estedad, sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Estedad",
+              "fontStyle": "normal",
+              "fontWeight": "100 900",
+              "src": [
+                "file:./assets/fonts/Estedad-Variable.woff2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#E5E7E8",
+      "text": "#101820"
+    },
+    "typography": {
+      "fontFamily": "Estedad, sans-serif"
+    }
+  }
+}

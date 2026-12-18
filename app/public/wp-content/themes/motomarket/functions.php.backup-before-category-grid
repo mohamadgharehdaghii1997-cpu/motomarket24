@@ -1,0 +1,20 @@
+<?php
+/**
+ * MotoMarket Child Theme Functions
+ */
+
+add_action( 'wp_enqueue_scripts', 'motomarket_enqueue_styles' );
+
+function motomarket_enqueue_styles() {
+    wp_enqueue_style(
+        'motomarket-parent-style',
+        get_template_directory_uri() . '/style.css'
+    );
+
+    wp_enqueue_style(
+        'motomarket-child-style',
+        get_stylesheet_uri(),
+        array( 'motomarket-parent-style' ),
+        wp_get_theme()->get( 'Version' )
+    );
+}

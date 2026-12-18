@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "palette": [
+        {
+          "slug": "navy",
+          "color": "#101820",
+          "name": "سرمه‌ای موتومارکت"
+        },
+        {
+          "slug": "blue",
+          "color": "#1769AA",
+          "name": "آبی اصلی"
+        },
+        {
+          "slug": "orange",
+          "color": "#F28C28",
+          "name": "نارنجی تأکیدی"
+        },
+        {
+          "slug": "white",
+          "color": "#FFFFFF",
+          "name": "سفید"
+        },
+        {
+          "slug": "light-gray",
+          "color": "#F4F6F8",
+          "name": "خاکستری روشن"
+        }
+      ]
+    },
+    "layout": {
+      "contentSize": "1200px",
+      "wideSize": "1400px"
+    },
+    "typography": {
+      "fluid": true
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#F4F6F8",
+      "text": "#101820"
+    },
+    "typography": {
+      "fontFamily": "Arial, sans-serif"
+    }
+  }
+}

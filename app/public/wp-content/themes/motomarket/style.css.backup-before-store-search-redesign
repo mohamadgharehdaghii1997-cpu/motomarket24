@@ -1,0 +1,479 @@
+/*
+Theme Name: MotoMarket
+Theme URI: https://motomarket24.ir
+Description: Custom child theme for MotoMarket.
+Author: MotoMarket
+Template: twentytwentyfive
+Version: 1.0.0
+Text Domain: motomarket
+*/
+
+/* MotoMarket - Graphite & Silver Homepage Hero */
+.motomarket-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #555B60;
+    border-radius: 22px;
+    background-color: #202326;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(20, 22, 24, 0.82) 0%,
+            rgba(20, 22, 24, 0.58) 52%,
+            rgba(20, 22, 24, 0.28) 100%
+        ),
+        url("assets/images/motomarket-hero-background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: 0 18px 45px rgba(20, 22, 24, 0.16);
+}
+
+.motomarket-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.motomarket-hero h1 {
+    color: #FFFFFF !important;
+    line-height: 1.6;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.motomarket-hero p {
+    color: #F0F0EE !important;
+    line-height: 2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.motomarket-hero .wp-block-button__link {
+    color: #202326 !important;
+    background: linear-gradient(135deg, #E1E3E4, #AEB4B8) !important;
+    border: 1px solid #F0F0EE;
+    border-radius: 9px;
+    font-weight: 700;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.motomarket-hero .wp-block-button__link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 600px) {
+    .motomarket-hero {
+        background-position: center;
+        border-radius: 16px;
+    }
+
+    .motomarket-hero h1 {
+        font-size: 30px !important;
+    }
+
+    .motomarket-hero p {
+        font-size: 16px !important;
+    }
+}
+
+/* MotoMarket - Product Category Grid */
+.motomarket-category-section {
+    width: 100%;
+    margin: 28px auto 42px;
+}
+
+.motomarket-category-heading {
+    margin: 0 0 22px;
+    color: #202326;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.7;
+}
+
+.motomarket-category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.motomarket-category-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    padding: 10px;
+    color: #202326;
+    text-decoration: none;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid #AEB4B8;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(32, 35, 38, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.motomarket-category-card:hover {
+    color: #202326;
+    transform: translateY(-4px);
+    box-shadow: 0 9px 22px rgba(32, 35, 38, 0.13);
+}
+
+.motomarket-category-card__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.motomarket-category-card__title {
+    display: block;
+    padding: 13px 5px 9px;
+    color: #202326;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+    .motomarket-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .motomarket-category-heading {
+        font-size: 21px;
+        margin-bottom: 16px;
+    }
+
+    .motomarket-category-card {
+        padding: 7px;
+        border-radius: 12px;
+    }
+
+    .motomarket-category-card__title {
+        font-size: 14px;
+        padding: 9px 3px 6px;
+    }
+}
+
+
+/* MotoMarket - Homepage Benefits Section */
+.motomarket-benefits-section {
+    width: 100%;
+    margin: 0 auto 48px;
+    padding: 28px;
+    background: #F2F1ED;
+    border: 1px solid #E2E0D9;
+    border-radius: 20px;
+    box-sizing: border-box;
+}
+
+.motomarket-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.motomarket-benefit-card {
+    min-width: 0;
+    padding: 25px 16px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #D8D6CF;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(32, 35, 38, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.motomarket-benefit-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(32, 35, 38, 0.09);
+}
+
+.motomarket-benefit-icon {
+    display: flex;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    align-items: center;
+    justify-content: center;
+    color: #A99F89;
+    background: #F3F1EC;
+    border: 1px solid #D9D3C6;
+    border-radius: 14px;
+}
+
+.motomarket-benefit-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.motomarket-benefit-card h3 {
+    margin: 0 0 9px;
+    color: #202326;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.8;
+}
+
+.motomarket-benefit-card p {
+    margin: 0;
+    color: #62666A;
+    font-size: 14px;
+    line-height: 2;
+}
+
+@media (max-width: 900px) {
+    .motomarket-benefits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .motomarket-benefits-section {
+        padding: 14px;
+        margin-bottom: 32px;
+        border-radius: 15px;
+    }
+
+    .motomarket-benefits-grid {
+        gap: 12px;
+    }
+
+    .motomarket-benefit-card {
+        padding: 19px 10px;
+        border-radius: 12px;
+    }
+
+    .motomarket-benefit-card h3 {
+        font-size: 14px;
+    }
+
+    .motomarket-benefit-card p {
+        font-size: 12px;
+    }
+
+    .motomarket-benefit-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .motomarket-benefit-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+
+/* MotoMarket - Clickable first benefit card */
+.motomarket-benefit-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.motomarket-benefit-card:hover,
+.motomarket-benefit-card:focus {
+    color: #202326;
+}
+
+.motomarket-benefit-card:focus-visible {
+    outline: 2px solid #A99F89;
+    outline-offset: 4px;
+}
+
+/* MotoMarket - Homepage product search form */
+.motomarket-search-card {
+    cursor: default;
+}
+
+.motomarket-home-search {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.motomarket-home-search input[type="search"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #D8D6CF;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #202326;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: right;
+}
+
+.motomarket-home-search button {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #202326;
+    border-radius: 8px;
+    background: #202326;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.motomarket-home-search button:hover {
+    background: #3A3E42;
+}
+
+.motomarket-home-search input[type="search"]:focus-visible,
+.motomarket-home-search button:focus-visible {
+    outline: 2px solid #A99F89;
+    outline-offset: 3px;
+}
+
+/* MotoMarket - Individual store page */
+.motomarket-store-page {
+    width: 100%;
+    margin: 28px auto 50px;
+    direction: rtl;
+}
+
+.motomarket-store-search {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 35px;
+}
+
+.motomarket-store-search input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 15px;
+    border: 1px solid #AEB4B8;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #202326;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.motomarket-store-search button {
+    min-width: 110px;
+    padding: 10px 22px;
+    border: 1px solid #202326;
+    border-radius: 10px;
+    background: #202326;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.motomarket-store-search button:hover {
+    background: #3A3E42;
+}
+
+.motomarket-store-products {
+    width: 100%;
+    margin-top: 42px;
+}
+
+.motomarket-store-products__heading {
+    margin: 0 0 24px;
+    color: #202326;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.7;
+}
+
+.motomarket-store-products ul.products {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.motomarket-store-products ul.products::before,
+.motomarket-store-products ul.products::after {
+    display: none !important;
+}
+
+.motomarket-store-products ul.products li.product {
+    float: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+.motomarket-store-no-products {
+    padding: 22px;
+    border: 1px solid #C9C5BA;
+    border-radius: 12px;
+    background: #E8E6E0;
+    color: #202326;
+    text-align: center;
+}
+
+.motomarket-store-pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 30px;
+    direction: ltr;
+}
+
+.motomarket-store-pagination .page-numbers {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 5px 12px;
+    border: 1px solid #AEB4B8;
+    border-radius: 8px;
+    color: #202326;
+    text-decoration: none;
+}
+
+.motomarket-store-pagination .page-numbers.current {
+    background: #202326;
+    border-color: #202326;
+    color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+    .motomarket-store-search {
+        gap: 7px;
+    }
+
+    .motomarket-store-search button {
+        min-width: 85px;
+        padding: 8px 12px;
+    }
+
+    .motomarket-store-products__heading {
+        font-size: 21px;
+    }
+
+    .motomarket-store-products ul.products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+}

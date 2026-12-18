@@ -1,0 +1,60 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"50px","bottom":"50px","left":"24px","right":"24px"}}},"layout":{"type":"constrained","contentSize":"1200px"}} -->
+<main class="wp-block-group" style="padding-top:50px;padding-right:24px;padding-bottom:50px;padding-left:24px">
+
+<!-- wp:group {"align":"wide","className":"motomarket-hero","style":{"spacing":{"padding":{"top":"85px","bottom":"85px","left":"35px","right":"35px"},"margin":{"bottom":"50px"}}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignwide motomarket-hero" style="margin-bottom:50px;padding-top:85px;padding-right:35px;padding-bottom:85px;padding-left:35px">
+
+<!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontSize":"42px","fontWeight":"800"},"color":{"text":"#101820"}}} -->
+<h1 class="wp-block-heading has-text-align-center has-text-color" style="color:#FFFFFF;font-size:42px;font-weight:800">موتور سیکلتت، قطعاتش، همین‌جا!</h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"19px"}}} -->
+<p class="has-text-align-center" style="font-size:19px">قطعات و لوازم مورد نیاز موتورسیکلت خود را آسان‌تر پیدا کن.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+<div class="wp-block-buttons">
+<!-- wp:button {"backgroundColor":"orange","textColor":"white","style":{"border":{"radius":"8px"},"spacing":{"padding":{"top":"14px","bottom":"14px","left":"30px","right":"30px"}}}} -->
+<div class="wp-block-button"><a class="wp-block-button__link has-white-color has-orange-background-color has-text-color has-background wp-element-button" href="/shop/" style="border-radius:8px;padding-top:14px;padding-right:30px;padding-bottom:14px;padding-left:30px">مشاهده فروشگاه</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons -->
+
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":2,"style":{"typography":{"fontSize":"28px","fontWeight":"700"},"spacing":{"margin":{"bottom":"25px"}}}} -->
+<h2 class="wp-block-heading" style="margin-bottom:25px;font-size:28px;font-weight:700">دسته‌بندی محصولات</h2>
+<!-- /wp:heading -->
+
+<!-- wp:woocommerce/product-categories {"hasCount":false,"hasImage":true,"isHierarchical":true,"showEmpty":false} /-->
+
+<!-- wp:group {"style":{"spacing":{"margin":{"top":"55px","bottom":"25px"}}},"layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
+<div class="wp-block-group" style="margin-top:55px;margin-bottom:25px">
+
+<!-- wp:heading {"level":2,"style":{"typography":{"fontSize":"28px","fontWeight":"700"}}} -->
+<h2 class="wp-block-heading" style="font-size:28px;font-weight:700">جدیدترین محصولات</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="/shop/">مشاهده همه محصولات ←</a></p>
+<!-- /wp:paragraph -->
+
+</div>
+<!-- /wp:group -->
+
+<!-- wp:woocommerce/product-collection {"query":{"perPage":8,"pages":0,"offset":0,"postType":"product","order":"desc","orderBy":"date","inherit":false},"displayLayout":{"type":"flex","columns":4,"shrinkColumns":true},"collection":"woocommerce/product-collection/new-arrivals","hideControls":true,"queryContextIncludes":["collection"]} -->
+<!-- wp:woocommerce/product-template -->
+<!-- wp:woocommerce/product-image {"imageSizing":"thumbnail"} /-->
+<!-- wp:post-title {"isLink":true,"fontSize":"medium"} /-->
+<!-- wp:woocommerce/product-price /-->
+<!-- wp:woocommerce/product-button /-->
+<!-- /wp:woocommerce/product-template -->
+<!-- /wp:woocommerce/product-collection -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
