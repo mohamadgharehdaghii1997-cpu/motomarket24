@@ -1,0 +1,36 @@
+{
+ "suite": "l4",
+ "label": "final",
+ "time": "2026-12-19 01:55:27 +0330",
+ "base": "http://localhost:8080",
+ "passed": 2,
+ "total": 2,
+ "rows": [
+  {
+   "id": "L4-1",
+   "title": "Guest buys a product whose store is a draft: checkout refused",
+   "type": "HTTP",
+   "expect": "checkout error, no order",
+   "got": {
+    "add": 201,
+    "checkout": 409,
+    "order": null,
+    "msg": "یکی از محصولات سبد خرید به فروشگاه معتبر متصل نیست. لطفاً آن را از سبد حذف کنید یا با پشتی"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L4-2",
+   "title": "Guest buys a product of a published store (positive)",
+   "type": "HTTP",
+   "expect": "order created",
+   "got": {
+    "checkout": 200,
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "test": "B1 vendor batch 101 items (limit 100)",
+  "status": 413,
+  "summary": "woocommerce_rest_request_entity_too_large",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "B2 vendor batch 100 items",
+  "status": 200,
+  "summary": "create:0 update:100 delete:0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "B3 vendor variations batch 101 items",
+  "status": 413,
+  "summary": "woocommerce_rest_request_entity_too_large",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "B4 REST DELETE own (no force)",
+  "status": 200,
+  "summary": "id=5008 status=publish",
+  "pass": true,
+  "extra": "status=trash"
+ },
+ {
+  "test": "B5 REST DELETE other",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "pass": true,
+  "extra": "B status=publish"
+ },
+ {
+  "test": "B6 vendor batch delete own (behaviour record)",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "pass": true,
+  "extra": "status=publish"
+ },
+ {
+  "test": "B7 vendor batch delete other",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "pass": true,
+  "extra": "B status=publish"
+ },
+ {
+  "test": "B8 REST DELETE own variation (behaviour record)",
+  "status": 200,
+  "summary": "id=5012 status=publish",
+  "pass": true,
+  "extra": "status=trash"
+ }
+]

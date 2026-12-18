@@ -1,0 +1,271 @@
+{
+ "suite": "smoke",
+ "label": "final",
+ "time": "2026-12-19 02:00:26 +0330",
+ "base": "http://localhost:8080",
+ "passed": 19,
+ "total": 19,
+ "rows": [
+  {
+   "id": "guest /",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 4,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /shop/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 5,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /product/mmfin-a-variable/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 4,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /my-account/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 4,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /cart/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 4,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /stores/mmfin-store-a/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 5,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /?s=MMFin&post_type=product",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 5,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "guest /checkout/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200, 302), no PHP error text",
+   "got": {
+    "http": 302,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/admin.php?page=motomarket-orders",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/edit.php?post_type=product",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/admin.php?page=wc-orders",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/site-editor.php",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "admin /wp-admin/post.php?post=5009&action=edit",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "vendor /wp-admin/edit.php?post_type=product",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "vendor /wp-admin/admin.php?page=motomarket-orders",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "vendor /wp-admin/post.php?post=5009&action=edit",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "vendor /wp-admin/post-new.php?post_type=product",
+   "title": "page loads without PHP errors; own assets load",
+   "type": "HTTP",
+   "expect": "(200,), no PHP error text",
+   "got": {
+    "http": 200,
+    "php_errors": [],
+    "assets": 0,
+    "broken_assets": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "debug.log",
+   "title": "no new PHP warnings/notices while loading these pages",
+   "type": "HTTP+log",
+   "expect": "empty",
+   "got": "",
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

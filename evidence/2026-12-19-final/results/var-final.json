@@ -1,0 +1,68 @@
+{
+ "suite": "var",
+ "label": "final",
+ "time": "2026-12-19 01:55:39 +0330",
+ "base": "http://localhost:8080",
+ "passed": 5,
+ "total": 5,
+ "rows": [
+  {
+   "id": "V-1",
+   "title": "Guest reads a variation whose parent is a draft (Store API)",
+   "type": "HTTP",
+   "expect": "404",
+   "got": {
+    "http": 404
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "V-2",
+   "title": "Guest adds that variation to the cart (Store API)",
+   "type": "HTTP",
+   "expect": "refused",
+   "got": {
+    "http": 400,
+    "code": "woocommerce_rest_product_not_purchasable"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "V-3",
+   "title": "...and cannot check it out",
+   "type": "HTTP",
+   "expect": "no order",
+   "got": {
+    "http": 409,
+    "order": null
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "V-4",
+   "title": "Guest reads it over /wc/v3",
+   "type": "HTTP",
+   "expect": "401",
+   "got": {
+    "http": 401
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "V-5",
+   "title": "Guest opens /?p=<variation>",
+   "type": "HTTP",
+   "expect": "not shown",
+   "got": {
+    "http": 404,
+    "title_shown": false
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

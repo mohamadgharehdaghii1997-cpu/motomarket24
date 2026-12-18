@@ -1,0 +1,89 @@
+{
+ "suite": "m2-concurrency",
+ "label": "final",
+ "time": "2026-12-19 01:59:30 +0330",
+ "base": "http://localhost:8080",
+ "passed": 5,
+ "total": 5,
+ "rows": [
+  {
+   "id": "M2C-0",
+   "title": "Three PHP processes serve the same site",
+   "type": "setup",
+   "expect": "3 x 200",
+   "got": [
+    200,
+    200,
+    200
+   ],
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M2C-1",
+   "title": "9 parallel wrong codes (3 processes): at most 4 'wrong' answers before the code is thrown away",
+   "type": "HTTP (parallel, 3 processes)",
+   "expect": "wrong <= 4; rest = locked/busy/expired",
+   "got": {
+    "کد درست نیست. 1 بار دیگر می‌توانی امتحان کنی.": 1,
+    "کد چند بار اشتباه وارد شد. کد جدید بگیر.": 1,
+    "درخواست قبلی برای این شماره هنوز در حال بررسی": 3,
+    "کد درست نیست. 3 بار دیگر می‌توانی امتحان کنی.": 1,
+    "کد درست نیست. 4 بار دیگر می‌توانی امتحان کنی.": 1,
+    "کد منقضی شده است. «ارسال دوباره کد» را بزن.": 1,
+    "کد درست نیست. 2 بار دیگر می‌توانی امتحان کنی.": 1
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M2C-2",
+   "title": "6 parallel right codes (3 processes): the code is single use",
+   "type": "HTTP (parallel, 3 processes)",
+   "expect": "exactly 1 sign-in",
+   "got": {
+    "sign_ins": 1,
+    "answers": [
+     "SIGNED-IN-REDIRECT",
+     "کد منقضی شده است. «ارسال دوباره کد» را ب",
+     "کد منقضی شده است. «ارسال دوباره کد» را ب",
+     "کد منقضی شده است. «ارسال دوباره کد» را ب",
+     "کد منقضی شده است. «ارسال دوباره کد» را ب",
+     "کد منقضی شده است. «ارسال دوباره کد» را ب"
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M2C-3",
+   "title": "4 wrong + 1 right in parallel: at most one sign-in, no error page",
+   "type": "HTTP (parallel, 3 processes)",
+   "expect": "<= 1 sign-in, all 200/302",
+   "got": {
+    "sign_ins": 1,
+    "http": [
+     200,
+     200,
+     200,
+     200,
+     302
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M2C-9",
+   "title": "Extra servers stopped by their own handles",
+   "type": "setup",
+   "expect": "stopped",
+   "got": [
+    true,
+    true
+   ],
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

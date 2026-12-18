@@ -1,0 +1,332 @@
+[
+ {
+  "test": "P1 own GET",
+  "user": "a",
+  "method": "GET",
+  "route": "/wc/v3/products/5007",
+  "status": 200,
+  "summary": "id=5007 status=publish",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P2 own edit",
+  "user": "a",
+  "method": "PUT",
+  "route": "/wc/v3/products/5007",
+  "status": 200,
+  "summary": "id=5007 status=publish",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P2u own edit UPPER",
+  "user": "a",
+  "method": "PUT",
+  "route": "/WC/V3/PRODUCTS/5007",
+  "status": 200,
+  "summary": "id=5007 status=publish",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P3 own duplicate",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5007/duplicate",
+  "status": 200,
+  "summary": "id=5031 status=draft",
+  "expected": [
+   200,
+   201
+  ],
+  "pass": true
+ },
+ {
+  "test": "P3u own duplicate UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5007/DUPLICATE",
+  "status": 200,
+  "summary": "id=5032 status=draft",
+  "expected": [
+   200,
+   201
+  ],
+  "pass": true
+ },
+ {
+  "test": "P4 own variations batch",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5009/variations/batch",
+  "status": 200,
+  "summary": "create:0 update:1 delete:0",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P4u own variations batch UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/Products/5009/Variations/Batch",
+  "status": 200,
+  "summary": "create:0 update:1 delete:0",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P5 own products batch",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/batch",
+  "status": 200,
+  "summary": "create:0 update:1 delete:0",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P5u own products batch UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/WC/V3/PRODUCTS/BATCH",
+  "status": 200,
+  "summary": "create:0 update:1 delete:0",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P6 own generate",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5009/variations/generate",
+  "status": 200,
+  "summary": "count=0 deleted=None",
+  "expected": [
+   200
+  ],
+  "pass": true
+ },
+ {
+  "test": "P7 vendor A create",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products",
+  "status": 201,
+  "summary": "id=5033 status=publish",
+  "expected": [
+   201
+  ],
+  "pass": true
+ },
+ {
+  "test": "P8 vendor A create UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/WC/V3/PRODUCTS",
+  "status": 201,
+  "summary": "id=5034 status=publish",
+  "expected": [
+   201
+  ],
+  "pass": true
+ },
+ {
+  "test": "N1 dup other draft",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5018/duplicate",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N2 dup other draft UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5018/DUPLICATE",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N2b dup other draft MixedNS",
+  "user": "a",
+  "method": "POST",
+  "route": "/Wc/V3/Products/5018/duplicate",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N3 edit other UPPER",
+  "user": "a",
+  "method": "PUT",
+  "route": "/WC/V3/PRODUCTS/5017",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   401,
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N4 generate+delete other UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5019/VARIATIONS/GENERATE",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N4l generate+delete other",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5019/variations/generate",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N5 batch other UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/PRODUCTS/batch",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N6 inject term UPPER",
+  "user": "a",
+  "method": "PUT",
+  "route": "/wc/v3/Products/5007",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   400,
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N6l inject term",
+  "user": "a",
+  "method": "PUT",
+  "route": "/wc/v3/products/5007",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   400,
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N7 C (2 stores) create",
+  "user": "c",
+  "method": "POST",
+  "route": "/wc/v3/products",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N7u C (2 stores) create UPPER",
+  "user": "c",
+  "method": "POST",
+  "route": "/WC/V3/PRODUCTS",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N8 C create wp/v2",
+  "user": "c",
+  "method": "POST",
+  "route": "/wp/v2/product",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N8u C create WP/V2 UPPER",
+  "user": "c",
+  "method": "POST",
+  "route": "/WP/V2/PRODUCT",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N9 edit other variation UPPER",
+  "user": "a",
+  "method": "PUT",
+  "route": "/WC/V3/products/5019/variations/5020",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   401,
+   403
+  ],
+  "pass": true
+ },
+ {
+  "test": "N10 batch delete other variations UPPER",
+  "user": "a",
+  "method": "POST",
+  "route": "/wc/v3/products/5019/VARIATIONS/batch",
+  "status": 403,
+  "summary": "motomarket_rest_ownership_denied",
+  "expected": [
+   403
+  ],
+  "pass": true
+ }
+]

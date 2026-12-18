@@ -1,0 +1,220 @@
+{
+ "suite": "h2",
+ "label": "baseline",
+ "time": "2026-12-19 00:44:56 +0330",
+ "base": "http://localhost:8080",
+ "passed": 7,
+ "total": 14,
+ "rows": [
+  {
+   "id": "H2-1",
+   "title": "BACS checkout: on-hold, stock not reduced, 2 reserved",
+   "type": "HTTP+DB",
+   "expect": "on-hold, stock same, reserved 2",
+   "got": {
+    "order": 5031,
+    "status": "on-hold",
+    "stock_before": 10,
+    "stock_after": 10,
+    "reserved": [
+     {
+      "product_id": "5007",
+      "stock_quantity": "2",
+      "expires": "2026-12-19 03:42:34"
+     }
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2",
+   "title": "Admin status change on-hold->processing (order list button) confirms payment and reduces stock once",
+   "type": "HTTP+DB",
+   "expect": "processing, stock -2, payment confirmed, reservation released",
+   "got": {
+    "http": 302,
+    "status": "processing",
+    "stock": 10,
+    "confirmed": null,
+    "via": null,
+    "reserved": [
+     {
+      "product_id": "5007",
+      "stock_quantity": "2",
+      "expires": "2026-12-19 03:42:34"
+     }
+    ]
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-3",
+   "title": "Explicit admin 'confirm payment' button",
+   "type": "HTTP+DB",
+   "expect": "button present; processing; stock -1 exactly once; date_paid set",
+   "got": {
+    "button": false,
+    "status": "on-hold",
+    "stock": 10,
+    "date_paid": false,
+    "confirmed": null,
+    "by": null,
+    "reduced_item": ""
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-4",
+   "title": "Replay of the same confirmation is refused, stock unchanged",
+   "type": "HTTP+DB",
+   "expect": "refused (4xx), stock unchanged",
+   "got": {
+    "http": "no-form",
+    "msg": "",
+    "stock": 10
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-5",
+   "title": "processing -> completed does not reduce stock again",
+   "type": "HTTP+DB",
+   "expect": "completed, stock unchanged",
+   "got": {
+    "http": 302,
+    "status": "completed",
+    "stock": 10
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-6",
+   "title": "Cancelled order: confirmation refused, reservation released, stock unchanged",
+   "type": "HTTP+DB",
+   "expect": "refused, cancelled, stock same",
+   "got": {
+    "http": 400,
+    "msg": "وردپرس › خطا",
+    "status": "cancelled",
+    "stock": 10,
+    "reserved": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-7",
+   "title": "Vendor (valid nonce) cannot confirm a payment",
+   "type": "HTTP+DB",
+   "expect": "refused, order still on-hold",
+   "got": {
+    "http": 400,
+    "msg": "وردپرس › خطا",
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-8",
+   "title": "Vendor cannot change WooCommerce order status (mark_order_status)",
+   "type": "HTTP+DB",
+   "expect": "refused, on-hold",
+   "got": {
+    "http": 302,
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-9",
+   "title": "Review flag set over HTTP; expiry callback (direct call, after the deadline) does not cancel",
+   "type": "HTTP+direct",
+   "expect": "on-hold",
+   "got": {
+    "review_form": true,
+    "status_after_callback": "cancelled",
+    "review": "yes"
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-10",
+   "title": "Order under review past its deadline can still be confirmed",
+   "type": "HTTP+DB",
+   "expect": "processing, stock -1",
+   "got": {
+    "button": false,
+    "status": "cancelled",
+    "stock_delta": 0
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-11",
+   "title": "Review on then off (10 min of review): deadline moves by the paused time; a pending expiry action exists; nothing ran",
+   "type": "HTTP+DB",
+   "expect": "new deadline = old + ~600 s; review meta cleared; actions only pending",
+   "got": {
+    "old": 1797639250,
+    "new": 1797639250,
+    "delta": 0,
+    "review": null,
+    "actions": [
+     [
+      "pending",
+      "2026-12-19 00:14:10"
+     ]
+    ]
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "H2-12",
+   "title": "Expired, no review: callback (direct call) cancels; reservation released; stock unchanged",
+   "type": "direct+DB",
+   "expect": "cancelled",
+   "got": {
+    "status": "cancelled",
+    "stock": 0,
+    "reserved": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-13",
+   "title": "Deadline passed, no review: confirmation refused",
+   "type": "HTTP+DB",
+   "expect": "refused, on-hold",
+   "got": {
+    "http": 400,
+    "msg": "وردپرس › خطا",
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-14",
+   "title": "COD is not available at checkout",
+   "type": "HTTP",
+   "expect": "error",
+   "got": {
+    "http": 400,
+    "code": "woocommerce_rest_checkout_payment_method_disabled"
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

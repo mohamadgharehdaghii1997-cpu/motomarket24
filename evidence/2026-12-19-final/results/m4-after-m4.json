@@ -1,0 +1,225 @@
+{
+ "suite": "m4",
+ "label": "after-m4",
+ "time": "2026-12-19 01:18:59 +0330",
+ "base": "http://localhost:8080",
+ "passed": 10,
+ "total": 10,
+ "rows": [
+  {
+   "id": "M4-0",
+   "title": "Wrong code only: number not linked, no account created",
+   "type": "HTTP+DB",
+   "expect": "no change",
+   "got": {
+    "login": {
+     "signed_in": false,
+     "send": "",
+     "verify": "کد درست نیست. 4 بار دیگر می‌توانی امتحان کنی."
+    },
+    "mobile_meta": "",
+    "users": [
+     16,
+     16
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-1",
+   "title": "Legacy account with unique billing phone '0912 555 0701' is linked, no new account",
+   "type": "HTTP+DB",
+   "expect": "link",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": [
+     505
+    ],
+    "linked": "09125550701",
+    "pass_unchanged": true,
+    "display_unchanged": true,
+    "email_kept": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-2",
+   "title": "Legacy account '+98 912 555 0702' (format variant) is linked",
+   "type": "HTTP+DB",
+   "expect": "link",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": [
+     506
+    ],
+    "linked": "09125550702",
+    "pass_unchanged": true,
+    "display_unchanged": true,
+    "email_kept": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-3",
+   "title": "Legacy account with Persian digits is linked",
+   "type": "HTTP+DB",
+   "expect": "link",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": [
+     507
+    ],
+    "linked": "09125550703",
+    "pass_unchanged": true,
+    "display_unchanged": true,
+    "email_kept": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-4",
+   "title": "Two accounts share the number: refused, nothing linked, no new account",
+   "type": "HTTP+DB",
+   "expect": "refuse",
+   "got": {
+    "login": {
+     "signed_in": false,
+     "send": "",
+     "verify": "این شماره در بیش از یک حساب ثبت شده است و خودکار وصل نمی‌شود. برای اتصال حساب با پشتیبانی تماس بگیر."
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-5",
+   "title": "Number belongs to a staff account: refused, no new account",
+   "type": "HTTP+DB",
+   "expect": "refuse",
+   "got": {
+    "login": {
+     "signed_in": false,
+     "send": "",
+     "verify": "این شماره در حساب دیگری ثبت شده است و خودکار وصل نمی‌شود. با پشتیبانی تماس بگیر."
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-6",
+   "title": "Billing number of an account that already has another verified mobile: refused, no new account",
+   "type": "HTTP+DB",
+   "expect": "refuse",
+   "got": {
+    "login": {
+     "signed_in": false,
+     "send": "",
+     "verify": "این شماره در حساب دیگری ثبت شده است و خودکار وصل نمی‌شود. با پشتیبانی تماس بگیر."
+    },
+    "users": [
+     16,
+     16
+    ],
+    "holders": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-7",
+   "title": "Unknown number: a new customer account is created (positive control)",
+   "type": "HTTP+DB",
+   "expect": "create",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "users": [
+     16,
+     17
+    ],
+    "holders": [
+     513
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M3-1",
+   "title": "Account created before M3 signs in; its display name / nicename are left as they were",
+   "type": "HTTP+DB",
+   "expect": "unchanged",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "before": [
+     "09125550708",
+     "09125550708"
+    ],
+    "after": [
+     "09125550708",
+     "09125550708"
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M4-8",
+   "title": "Legacy customer password sign-in at wp-login.php is refused",
+   "type": "HTTP",
+   "expect": "no auth cookie",
+   "got": {
+    "http": 200,
+    "signed_in": false
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

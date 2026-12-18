@@ -21,3 +21,6 @@
 
 # Node build tooling (theme CSS)
 /node_modules/
+
+# Python bytecode from the local test harness
+__pycache__/

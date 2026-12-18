@@ -1,0 +1,230 @@
+{
+ "suite": "m1",
+ "label": "after-m1",
+ "time": "2026-12-19 01:14:56 +0330",
+ "base": "http://localhost:8080",
+ "passed": 15,
+ "total": 15,
+ "rows": [
+  {
+   "id": "M1-0",
+   "title": "Setup: one A order per status + one B order (Store API checkouts, statuses set on test orders)",
+   "type": "setup",
+   "expect": "-",
+   "got": {
+    "a": {
+     "pending": 5031,
+     "on-hold": 5032,
+     "processing": 5033,
+     "completed": 5034,
+     "cancelled": 5035,
+     "failed": 5036,
+     "refunded": 5037
+    },
+    "b": 5039,
+    "a_unconfirmed_processing": 5040
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-1",
+   "title": "Vendor A orders page lists only Processing/Completed orders of A",
+   "type": "HTTP",
+   "expect": [
+    5033,
+    5034
+   ],
+   "got": {
+    "http": 200,
+    "seen": [
+     5033,
+     5034
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-2",
+   "title": "No customer phone of unpaid/cancelled/failed/refunded orders or of store B on vendor A's page",
+   "type": "HTTP",
+   "expect": [],
+   "got": [],
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-3",
+   "title": "Vendor A store-status change on an unpaid (on-hold) order is refused",
+   "type": "HTTP+DB",
+   "expect": "refused, status new",
+   "got": {
+    "http": 403,
+    "msg": "وردپرس › خطا این سفارش هنوز پرداخت‌شده و قابل پردازش نیست؛ فروشنده فقط سفارش‌های",
+    "store_status": "new"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-4",
+   "title": "Vendor A moves own processing order one step (positive)",
+   "type": "HTTP+DB",
+   "expect": "preparing",
+   "got": {
+    "form": true,
+    "store_status": "preparing"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-5",
+   "title": "Vendor A cannot change store B's status on B's order",
+   "type": "HTTP+DB",
+   "expect": "refused",
+   "got": {
+    "http": 403,
+    "store_status": "new"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-11",
+   "title": "Processing order without a confirmed payment: hidden from vendor A and not workable",
+   "type": "HTTP+DB",
+   "expect": "not listed; 403",
+   "got": {
+    "listed": false,
+    "http": 403,
+    "store_status": "new",
+    "flag": "yes"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-6",
+   "title": "Vendor A: WooCommerce orders screen (WooCommerce answers with an empty wp_die)",
+   "type": "HTTP",
+   "expect": "refused (403/500), no order data",
+   "got": {
+    "http": 500,
+    "order_data": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-7",
+   "title": "Vendor A: edit screen of B's order",
+   "type": "HTTP",
+   "expect": "refused (403/500), no order data",
+   "got": {
+    "http": 500,
+    "order_data": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-8",
+   "title": "Vendor A: GET /wc/v3/orders",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403,
+    "code": "woocommerce_rest_cannot_view"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-9",
+   "title": "Vendor A: GET /wc/v3/orders/<B order>",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-10",
+   "title": "Vendor A: GET /wc/v3/customers",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L5-1",
+   "title": "Admin creates an order over REST: items carry their store, order has both store indexes and 'new' statuses",
+   "type": "HTTP+DB",
+   "expect": "store on both items; _motomarket_store_A/B=yes; statuses new",
+   "got": {
+    "http": 201,
+    "order": 5041,
+    "items": [
+     {
+      "product": 5007,
+      "qty": 1,
+      "store": "5000",
+      "reduced": "1"
+     },
+     {
+      "product": 5017,
+      "qty": 1,
+      "store": "5001",
+      "reduced": "1"
+     }
+    ],
+    "meta": {
+     "_motomarket_store_5000": "yes",
+     "_motomarket_store_5001": "yes",
+     "_motomarket_store_status_5000": "new",
+     "_motomarket_store_status_5001": "new"
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L5-2",
+   "title": "Vendor A sees the admin-created processing order",
+   "type": "HTTP",
+   "expect": "listed",
+   "got": {
+    "listed": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L5-3",
+   "title": "Admin adds an item on the order screen (AJAX): the new item gets its store and the order gets store D's index",
+   "type": "HTTP+DB",
+   "expect": "store D on item; index yes",
+   "got": {
+    "nonce": true,
+    "item": [
+     {
+      "product": 5024,
+      "qty": 1,
+      "store": "5004",
+      "reduced": ""
+     }
+    ],
+    "index": "yes"
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

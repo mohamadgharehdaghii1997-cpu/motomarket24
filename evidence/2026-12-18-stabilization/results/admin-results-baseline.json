@@ -1,0 +1,142 @@
+[
+ {
+  "test": "J1 own save_variations valid (body action)",
+  "status": 200,
+  "info": "",
+  "pass": true,
+  "extra": "price=701"
+ },
+ {
+  "test": "J2 own invalid attr (body action)",
+  "status": 400,
+  "info": "یکی از مقادیر انتخاب‌شده برای تنوع در فهرست مقادیر مجاز آن ویژگی وجود ندارد. هیچ تغییری ذخیره نشد.",
+  "pass": true,
+  "extra": "price=701"
+ },
+ {
+  "test": "J3 own invalid attr (query action, L1)",
+  "status": 400,
+  "info": "مقدار یکی از ویژگی‌های تنوع در فهرست مقادیر مجاز محصول والد نیست. هیچ تنوعی ذخیره نشد.",
+  "pass": true,
+  "extra": "price=701 attr=black"
+ },
+ {
+  "test": "J4 other save_variations (body action)",
+  "status": 400,
+  "info": "شما اجازه ویرایش این محصول را ندارید. هیچ تغییری ذخیره نشد.",
+  "pass": true,
+  "extra": "B price=500"
+ },
+ {
+  "test": "J5 other save_variations (query action)",
+  "status": 200,
+  "info": "-1",
+  "pass": true,
+  "extra": "B price=500"
+ },
+ {
+  "test": "J6 own link_all (body action)",
+  "status": 200,
+  "info": "0",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "J7 other link_all (body action)",
+  "status": 400,
+  "info": "شما اجازه ویرایش این محصول را ندارید. هیچ تنوعی ساخته نشد.",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "J8 other link_all (query action)",
+  "status": 200,
+  "info": "-1",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "E1 post.php custom attr (body action)",
+  "status": 400,
+  "info": "ویژگی غیرمجاز html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; color: #444; f",
+  "pass": true,
+  "extra": "attrs=-"
+ },
+ {
+  "test": "E2 post.php custom attr (query action, L1)",
+  "status": 302,
+  "info": "http://localhost:8080/wp-admin/post.php?post=43&action=edit&message=4",
+  "pass": true,
+  "extra": "attrs=-"
+ },
+ {
+  "test": "E3 post.php custom attr (no post_type, L1)",
+  "status": 302,
+  "info": "http://localhost:8080/wp-admin/post.php?post=43&action=edit&message=4",
+  "pass": true,
+  "extra": "attrs=-"
+ },
+ {
+  "test": "D0 own trash link present in vendor list",
+  "status": 200,
+  "info": "nonce found",
+  "pass": true,
+  "extra": ""
+ },
+ {
+  "test": "D1 own trash",
+  "status": 302,
+  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&trashed=1&ids=44",
+  "pass": true,
+  "extra": "status=trash"
+ },
+ {
+  "test": "D2 own untrash",
+  "status": 302,
+  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&untrashed=1&ids=44",
+  "pass": true,
+  "extra": "status=publish"
+ },
+ {
+  "test": "D3 other trash (valid nonce)",
+  "status": 403,
+  "info": "وردپرس › خطا html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; color: #444; fo",
+  "pass": true,
+  "extra": "B status=publish"
+ },
+ {
+  "test": "D4 bulk trash own+other",
+  "status": 500,
+  "info": "وردپرس › خطا html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; color: #444; fo",
+  "pass": true,
+  "extra": "own=trash B=publish"
+ },
+ {
+  "test": "D5 other untrash (valid nonce)",
+  "status": 403,
+  "info": "وردپرس › خطا html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; color: #444; fo",
+  "pass": true,
+  "extra": "B status=trash"
+ },
+ {
+  "test": "D7 other permanent delete (valid nonce)",
+  "status": 403,
+  "info": "وردپرس › خطا html { background: #f1f1f1; } body { background: #fff; border: 1px solid #ccd0d4; color: #444; fo",
+  "pass": true,
+  "extra": "B status=trash"
+ },
+ {
+  "test": "D6a own 'delete permanently' link shown",
+  "status": 200,
+  "info": "shown",
+  "pass": true,
+  "extra": "(behaviour record)"
+ },
+ {
+  "test": "D6 own permanent delete",
+  "status": 302,
+  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&deleted=1",
+  "pass": true,
+  "extra": "status=GONE (behaviour record)"
+ }
+]
