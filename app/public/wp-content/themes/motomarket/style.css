@@ -122,13 +122,13 @@ a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover) {
     z-index: 60;
 }
 
+/* Solid on purpose: a backdrop-filter here would become the containing
+   block of the fixed mobile menu overlay and trap it inside the header. */
 .mm-header {
     padding-block: 0.75rem;
-    background: color-mix(in oklab, var(--mm-bg) 94%, transparent);
+    background: var(--mm-bg);
     color: var(--mm-ink);
     border-block-end: 1px solid var(--mm-line);
-    -webkit-backdrop-filter: saturate(1.2) blur(10px);
-    backdrop-filter: saturate(1.2) blur(10px);
 }
 
 .mm-header .mm-header__bar {
