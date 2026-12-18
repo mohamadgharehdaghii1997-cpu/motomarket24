@@ -1,15 +1,23 @@
-<!-- wp:template-part {"slug":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
-<main class="wp-block-group">
+<!-- wp:group {"tagName":"main","className":"mm-page mm-store","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<main class="wp-block-group mm-page mm-store">
 
-    <!-- wp:post-title {"level":1,"textAlign":"right","align":"wide"} /-->
+<!-- wp:group {"className":"mm-store-banner","layout":{"type":"default"}} -->
+<div class="wp-block-group mm-store-banner">
+<!-- wp:paragraph {"className":"mm-store-banner__kicker"} -->
+<p class="mm-store-banner__kicker"><a href="/stores/">فروشگاه‌ها</a></p>
+<!-- /wp:paragraph -->
 
-    <!-- wp:shortcode -->
-    [motomarket_single_store]
-    <!-- /wp:shortcode -->
+<!-- wp:post-title {"level":1,"className":"mm-store-banner__name"} /-->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->
+[motomarket_single_store]
+<!-- /wp:shortcode -->
 
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

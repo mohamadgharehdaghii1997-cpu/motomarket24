@@ -1,0 +1,49 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"mm-page mm-stores-archive","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<main class="wp-block-group mm-page mm-stores-archive">
+
+<!-- wp:group {"className":"mm-page__head","layout":{"type":"default"}} -->
+<div class="wp-block-group mm-page__head">
+<!-- wp:heading {"level":1,"className":"mm-page__title"} -->
+<h1 class="wp-block-heading mm-page__title">فروشگاه‌ها</h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mm-page__lead"} -->
+<p class="mm-page__lead">قطعه‌فروشی‌هایی که در موتومارکت محصول عرضه می‌کنند. وارد هر فروشگاه شو و در محصولات همان فروشگاه جست‌وجو کن.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:query {"queryId":31,"query":{"perPage":12,"pages":0,"offset":0,"postType":"motomarket_shop","order":"asc","orderBy":"title","author":"","search":"","exclude":[],"sticky":"","inherit":true},"className":"mm-stores"} -->
+<div class="wp-block-query mm-stores">
+<!-- wp:post-template {"className":"mm-stores__grid","layout":{"type":"grid","columnCount":3}} -->
+<!-- wp:group {"className":"mm-store-sign","layout":{"type":"default"}} -->
+<div class="wp-block-group mm-store-sign">
+<!-- wp:post-title {"level":2,"isLink":true,"className":"mm-store-sign__name"} /-->
+<!-- wp:post-excerpt {"excerptLength":24,"className":"mm-store-sign__text"} /-->
+<!-- wp:paragraph {"className":"mm-store-sign__cta"} -->
+<p class="mm-store-sign__cta">ورود به فروشگاه</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- /wp:post-template -->
+
+<!-- wp:query-pagination {"className":"mm-pagination","layout":{"type":"flex","justifyContent":"center"}} -->
+<!-- wp:query-pagination-previous {"label":"قبلی"} /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next {"label":"بعدی"} /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph {"className":"mm-empty"} -->
+<p class="mm-empty">هنوز فروشگاهی ثبت نشده است. از <a href="/shop/">فهرست محصولات</a> شروع کن.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+</div>
+<!-- /wp:query -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

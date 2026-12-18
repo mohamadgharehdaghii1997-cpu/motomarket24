@@ -1,7 +1,7 @@
-<!-- wp:template-part {"slug":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"inherit":true,"type":"constrained"}} -->
-<main class="wp-block-group">
+<!-- wp:group {"tagName":"main","className":"mm-page mm-product","layout":{"inherit":true,"type":"constrained"}} -->
+<main class="wp-block-group mm-page mm-product">
 	<!-- wp:woocommerce/breadcrumbs /-->
 	<!-- wp:woocommerce/store-notices /-->
 
@@ -31,9 +31,9 @@
 				<div class="wp-block-group">
 					<!-- wp:woocommerce/product-sku /-->
 
-					<!-- wp:post-terms {"term":"product_cat","prefix":"Category: "} /-->
+					<!-- wp:post-terms {"term":"product_cat","prefix":"دسته‌بندی: "} /-->
 
-					<!-- wp:post-terms {"term":"product_tag","prefix":"Tags: "} /-->
+					<!-- wp:post-terms {"term":"product_tag","prefix":"برچسب‌ها: "} /-->
 
 				</div>
 				<!-- /wp:group -->
@@ -50,4 +50,4 @@
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
