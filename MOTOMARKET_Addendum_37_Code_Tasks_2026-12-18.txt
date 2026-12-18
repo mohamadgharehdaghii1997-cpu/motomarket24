@@ -1,0 +1,120 @@
+============================================================
+۳۷. الحاقیه اجرای وظایف کد — ۱۸ دسامبر ۲۰۲۶
+============================================================
+
+وضعیت این الحاقیه: آماده افزوده‌شدن به سند مادر (پس از الحاقیه ۳۶). هیچ‌یک از بخش‌های قبلی را حذف یا بازنویسی نمی‌کند.
+مجری: Claude.
+مجوز: درخواست صریح کاربر در ۱۸ دسامبر ۲۰۲۶ برای اعمال همه وظایف روی کد («hamashon roye code emal kon»). این مجوز جایگزین مرحله انتظار بخش ۷ دستورالعمل کاربر شد.
+محیط اجرا: مخزن git روی کامپیوتر ویندوزی کاربر، شاخه feature/2026-12-18-doc-tasks (بر پایه docs/2026-12-18-audit). محیط آزمون: نسخه محلی سایت روی http://localhost:8080 با PHP 8.3.38، MySQL 8.4.13 و دیتابیس local. این محیط نه Clone است، نه سایت اصلی و نه Production. هیچ تغییری در Clone، سایت اصلی یا Production انجام نشد. هیچ Commitی Push نشد.
+WP-CLI: در این محیط موجود است (3.0.1).
+
+------------------------------------------------------------
+۳۷.۱. اصلاح رسمی — Hash افزونه مخزن با Clone یکسان است
+------------------------------------------------------------
+
+در بخش ۳۵.۹ و الحاقیه ۳۶ ثبت شده بود که Hash افزونه مخزن (3d0a166f…) با Hash ثبت‌شده Clone (d92ef58e…) متفاوت است و نتایج Static Review برای Clone UNVERIFIED هستند.
+بررسی جدید: Hash مقدار 3d0a166f… مربوط به نسخه Working Copy ویندوز با پایان خط CRLF است (core.autocrlf=true). محتوای ذخیره‌شده همان فایل در git (پایان خط LF) دقیقاً برابر است با:
+d92ef58e2cf78ae2882c3a3baa037387a4c2960a96c840d213da3ee1bc6a1aa1
+یعنی فایل افزونه commit 197599f همان نسخه‌ای است که بخش ۳۲.۱ برای آزمون‌های Clone ثبت کرده است. بنابراین یافته‌های Static Review بخش ۳۵.۹ و الحاقیه ۳۶ برای نسخه Clone با این Hash نیز معتبرند. تغییر احتمالی افزونه Clone پس از ثبت این Hash (مثلاً در MM-PAY-02) ثبت نشده و باید در Clone کنترل شود.
+
+------------------------------------------------------------
+۳۷.۲. بکاپ‌ها و داده آزمون
+------------------------------------------------------------
+
+- بکاپ کد: هر تغییر در یک Commit جداگانه است. نقطه بازگشت کد: commit d648f60 (آخرین commit شاخه docs/2026-12-18-audit، پیش از شاخه این الحاقیه). فایل افزونه در آن commit همان نسخه commit 197599f است.
+- بکاپ دیتابیس محلی پیش از ساخت داده آزمون: motomarket24-runtime/backups/local-before-doc-tasks-20261218-050941.sql
+  SHA256: c74ef40b3ecee8ab441607ecd5e22af2d3d87b80eacefd1ac5531c44992feb3c
+- داده آزمون فقط در دیتابیس محلی ساخته شد: فروشنده A (User 2، یک فروشگاه منتشرشده 39)، فروشنده B (User 3، فروشگاه منتشرشده 40 و فروشگاه Draft 41)، فروشنده C (User 4، بدون فروشگاه)، یک صفحه غیرفروشگاهی 42 با متای مالک A، محصولات و Variationهای آزمایشی (43 تا 51) و سفارش‌های آزمایشی. این شناسه‌ها فقط متعلق به دیتابیس محلی‌اند و هیچ ارتباطی با شناسه‌های هم‌عدد Clone ندارند. پس از آزمون‌ها دیتابیس محلی از بکاپ بالا بازگردانده شد.
+- اسکریپت‌های آزمون (setup.php و tests.php) خارج از مخزن نگهداری شدند. آزمون‌ها با wp eval-file و به‌صورت فراخوانی مستقیم اجرا شدند. هیچ Action Scheduler، Cron یا صف عمومی اجرا نشد.
+
+------------------------------------------------------------
+۳۷.۳. تغییرات انجام‌شده (یک تغییر در هر Commit)
+------------------------------------------------------------
+
+فایل تغییرکرده در همه موارد: app/public/wp-content/plugins/motomarket-core/motomarket-core.php
+Hash پیش از تغییرات (LF): d92ef58e2cf78ae2882c3a3baa037387a4c2960a96c840d213da3ee1bc6a1aa1
+php -l پس از هر تغییر: No syntax errors detected.
+
+۱) commit f1dcf34 — MM-PROD-DELETE / MM-STORE-02: شرط فروشگاه یگانه برای محصول اصلی
+تغییر: شرط «فروشنده دقیقاً یک فروشگاه دارد و همان فروشگاه با فروشگاه محصول برابر است» در motomarket_map_vendor_product_caps از شاخه Variation خارج شد و برای محصول اصلی هم اجرا می‌شود.
+Hash پس از تغییر (LF): cb1d218b9bbcdbf3ac16a02714110f7b833ac2f9d438006c8b32d7ac662a4d7d
+Runtime Test (محلی):
+- ویرایش و حذف محصول و Variation خود فروشنده: ALLOW (بدون تغییر)
+- فروشنده با فروشگاه دوم Draft، روی محصول خود: ALLOW → DENY (قفل‌شدن عمدی طبق سیاست فروشگاه یگانه)
+- محصولی که متای فروشگاه آن به یک صفحه غیرفروشگاهی اشاره می‌کند: ALLOW → DENY. این مورد MM-STORE-02 را نیز پوشش می‌دهد، چون motomarket_get_vendor_store_ids فقط پست‌های motomarket_shop را برمی‌گرداند.
+- فروشنده دیگر و فروشنده بدون فروشگاه: DENY (بدون تغییر)؛ مدیر: ALLOW (بدون تغییر)
+وضعیت: PARTIALLY VERIFIED — UI Test: NOT TESTED؛ HTTP/AJAX: NOT TESTED؛ Clone: NOT TESTED.
+هشدار: فروشندگانی که در Clone یا سایت اصلی فروشگاه دوم (هر وضعیتی) دارند، پس از اعمال، دسترسی ویرایش و حذف محصولات خود را از دست می‌دهند. Query شماره Q6 فایل SQL فقط‌خواندنی همین را می‌شمارد.
+
+۲) commit d8f8621 — MM-HPOS-01: اعلام سازگاری HPOS
+تغییر: تابع motomarket_declare_woocommerce_feature_compatibility روی before_woocommerce_init با FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true).
+مبنا: Static Review — افزونه سفارش‌ها را فقط از طریق CRUD ووکامرس (wc_get_order، wc_get_orders و متدهای متای WC_Order) می‌خواند و می‌نویسد؛ دسترسی مستقیم به posts، postmeta یا $wpdb برای سفارش ندارد.
+Hash پس از تغییر (LF): 977ab21989bcf65f4fec07a4bc2c07f5bbc4b22a53b03bb80c72e5de641f8839
+Runtime Test (محلی): FeaturesController افزونه را برای custom_order_tables در فهرست compatible نشان داد (پیش از تغییر در هیچ فهرستی نبود).
+وضعیت: PARTIALLY VERIFIED — Clone: NOT TESTED.
+
+۳) commit a207d71 — MM-PAY-05: لغو نشدن سفارش‌های processing و completed
+تغییر: در motomarket_expire_unpaid_checkout_order فقط وضعیت‌های pending و on-hold قابل‌لغو هستند. شرط Marker، شرط زمان انقضا و سایر شروط بدون تغییرند.
+Hash پس از تغییر (LF): a9797efa1ad0f74ccd8d57312cbb0e8c6e76e3a622001192664bd45c6287f9b7
+Runtime Test (محلی؛ فراخوانی مستقیم Callback روی سفارش‌های آزمایشی تازه، هرگز از طریق صف):
+- processing و BACS، منقضی، بدون Marker: پیش: cancelled ← پس: processing
+- completed و BACS، منقضی، بدون Marker: پیش: cancelled ← پس: completed
+- processing و COD، منقضی، بدون Marker: پیش: cancelled ← پس: processing
+- pending، منقضی، بدون Marker (مسیر MM-PAY-04): cancelled (بدون تغییر)
+- on-hold، منقضی، بدون Marker: cancelled (بدون تغییر)
+- on-hold، منقضی، با Marker (مسیر MM-PAY-02): on-hold (بدون تغییر)
+- on-hold، منقضی‌نشده: on-hold (بدون تغییر)
+این آزمون محلی، یافته ۳۶.۳-الف را در Runtime تأیید کرد: پیش از تغییر، سفارش processing، completed و COD بدون Marker پس از مهلت لغو می‌شد.
+وضعیت: PARTIALLY VERIFIED — Clone: NOT TESTED.
+محدودیت و تصمیم باز: Gate کاهش موجودی عمداً تغییر داده نشد. سفارش BACS که مدیر دستی تأیید می‌کند همچنان Marker نمی‌گیرد و کاهش موجودی آن انجام نمی‌شود. اینکه «تأیید دستی مدیر» باید پرداخت تأییدشده محسوب شود یا یک اقدام مدیریتی «تأیید دریافت وجه» با payment_complete() ساخته شود، تصمیم کاربر است (OPEN).
+اثر جانبی بر مسیر دوم ۳۶.۳-الف: زمان‌بندی فوری پس از تغییر وضعیت هنوز رخ می‌دهد، اما دیگر به لغو سفارش processing یا completed منجر نمی‌شود؛ فقط سفارش pending یا on-hold منقضی و بدون Marker لغو می‌شود.
+یادداشت داده‌های محافظت‌شده: پس از این تغییر، اجرای Action 753 دیگر به لغو Order 110 (processing) منجر نمی‌شود. با این حال ممنوعیت اجرای Actionهای 751، 753، 755، 777 و 778 هیچ تغییری نکرده است.
+
+۴) commit 675a8b2 — MM-REST-BATCH مرحله ۱: Batch تنوع‌های محصول خود فروشنده
+تغییر: پس از اعتبارسنجی موفق کامل /wc/v2|v3/products/{id}/variations/batch در Preflight، یک مجوز محدود به همان درخواست (کاربر، نوع پست و مسیر) ثبت می‌شود. فیلتر woocommerce_rest_check_permissions فقط برای context برابر batch و فقط برای همان فروشنده و همان نوع پست مقدار true برمی‌گرداند. این مجوز در شروع هر اجرای Preflight پاک و پس از پاسخ (rest_request_after_callbacks) حذف می‌شود. edit_others_products داده نشد. بررسی‌های تک‌آیتمی ووکامرس و map_meta_cap همچنان اعمال می‌شوند.
+Hash پس از تغییر (LF): cea9f57883c6d2706b82e0ea9e1c9b73851947bda3f9afbec52822666dd3112b
+REST/API Test (محلی، با rest_do_request، بدون HTTP):
+- ایجاد و ویرایش Variationهای خود: 403 woocommerce_rest_cannot_batch ← 200، بدون خطای آیتم؛ سپس حذف: 200
+- Batch روی محصول والد فروشنده دیگر، شناسه Variation محصول دیگر، گزینه ویژگی نامعتبر (Blue) و فروشنده با دو فروشگاه: 403 motomarket_rest_ownership_denied
+- مدیر: 200 (بدون تغییر)؛ مسیر /products/batch در این مرحله همچنان 403
+وضعیت: PARTIALLY VERIFIED — HTTP واقعی: NOT TESTED؛ Clone: NOT TESTED.
+
+۵) commit 9063a86 — MM-REST-BATCH مرحله ۲: Batch محصولات خود فروشنده
+تغییر: شاخه جدید Preflight برای /wc/v1|v2|v3/products/batch با تابع motomarket_rest_validate_vendor_product_batch. آیتم‌های create نباید id داشته باشند و فروشنده باید دقیقاً یک فروشگاه منتشرشده و متعلق به خود داشته باشد (تابع motomarket_rest_vendor_create_store_error با همان قواعد ایجاد تک‌محصول). آیتم‌های update و delete باید با motomarket_rest_vendor_owns_product متعلق به فروشنده باشند. اعتبارسنجی attributes، default_attributes و variations نسخه ۱ با همان توابع مسیر تکی انجام می‌شود. هر آیتم نامعتبر کل درخواست را پیش از اجرای ووکامرس رد می‌کند.
+Hash پس از تغییر (LF): 174accc12118c6ec896e49742f23aa00eda01b6255cd1624205bb79cb1d00d4c
+REST/API Test (محلی، با rest_do_request، بدون HTTP):
+- ایجاد، ویرایش و حذف محصولات خود: 403 ← 200، بدون خطای آیتم. محصول ایجادشده فروشگاه 39 و نویسنده A گرفت. قیمت ویرایش اعمال شد. حذف اعمال شد (دائمی).
+- درخواست ترکیبی ویرایش محصول خود و محصول فروشنده دیگر: کل درخواست 403 و هیچ تغییری اعمال نشد.
+- حذف محصول فروشنده دیگر، ایجاد با شناسه موجود، فروشنده با دو فروشگاه و فروشنده بدون فروشگاه: 403 motomarket_rest_ownership_denied
+- مدیر: 200 (بدون تغییر). آزمون‌های Variation Batch و Capability بدون تغییر ماندند.
+وضعیت: PARTIALLY VERIFIED — HTTP واقعی: NOT TESTED؛ Clone: NOT TESTED.
+نکته مهم: ووکامرس در Batch حذف را دائمی (force=true) انجام می‌دهد، برخلاف مسیر تکی DELETE که به‌طور پیش‌فرض به زباله‌دان منتقل می‌کند. اینکه فروشنده مجاز به حذف دائمی از طریق Batch باشد یا بخش delete برای فروشنده رد شود، تصمیم کاربر است (OPEN).
+
+آزمون Regression نهایی پس از commit 9063a86 (محلی): همه آزمون‌های Capability، Variation Batch، MM-PAY-05 و HPOS با نتایج بالا یکسان بودند. Hash نهایی Working Copy ویندوز (CRLF): 3e664daefecfc97301c61132f5b9c2872395b70d52ced60a781dba9447232a8a.
+یادداشت داده آزمون: در اجرای Baseline، ذخیره محصول فروشنده B توسط مدیر باعث Draft شدن آن شد. این رفتار موجود Validator افزونه برای فروشنده‌ای است که دقیقاً یک فروشگاه منتشرشده ندارد و به تغییرات این الحاقیه مربوط نیست.
+
+------------------------------------------------------------
+۳۷.۴. انتقال به Clone (منتظر اجرای mohamad_gh)
+------------------------------------------------------------
+
+فایل MM-CODE-TASKS_2026-12-18_plugin.patch (ریشه مخزن) کل تغییرات افزونه بین commit 197599f و 9063a86 را دارد. git apply --check روی فایل با Hash d92ef58e… (پایان خط LF، مانند Clone) موفق بود.
+روش پیشنهادی در Clone: بررسی Hash فعلی افزونه Clone ← بکاپ فایل افزونه و دیتابیس ← اعمال Patch ← php -l ← Diff و Hash ← اجرای آزمون‌های معادل با کاربران آزمایشی Clone (بدون استفاده از سفارش‌ها و Actionهای محافظت‌شده) ← ثبت نتیجه. پیش از اعمال، Query شماره Q6 فایل SQL فقط‌خواندنی برای شمارش فروشگاه‌های هر فروشنده اجرا شود.
+اگر Hash افزونه Clone با d92ef58e… برابر نباشد، Patch بدون بررسی جداگانه اعمال نشود.
+
+------------------------------------------------------------
+۳۷.۵. وضعیت وظایف پس از این الحاقیه
+------------------------------------------------------------
+
+MM-PROD-DELETE | PARTIALLY VERIFIED | کنترل فروشگاه یگانه برای محصول اصلی پیاده‌سازی شد؛ آزمون‌های منفی HTTP/AJAX، Bulk و Permanent Delete در Clone: NOT TESTED
+MM-STORE-02 | PARTIALLY VERIFIED | بخش «فروشگاه باید motomarket_shop باشد» با تغییر ۱ پوشش داده شد؛ تصمیم درباره شمارش فروشگاه‌های Draft یا Pending همچنان OPEN است
+MM-HPOS-01 | PARTIALLY VERIFIED | محلی تأیید شد؛ Clone: NOT TESTED
+MM-PAY-05 | PARTIALLY VERIFIED | لغو اشتباه processing و completed برطرف شد؛ تصمیم تأیید دستی پرداخت و Gate موجودی: OPEN
+MM-REST-BATCH | PARTIALLY VERIFIED | مرحله ۱ و ۲ پیاده‌سازی و آزمون REST داخلی شد؛ HTTP و Clone: NOT TESTED؛ تصمیم حذف دائمی در Batch و سقف تعداد آیتم: OPEN
+MM-TZ-01 | OPEN | نیازمند اجرای Query فقط‌خواندنی در Clone
+MM-PAY-02 | PARTIALLY VERIFIED (بدون تغییر) | Runtime Callback: BLOCKED
+MM-PAY-03 | BLOCKED (بدون تغییر)
+MM-SEC-07، MM-DOC-01، پیشخوان فرانت‌اند فروشنده، MM-FIN، MM-CUST | OPEN (بدون تغییر)
+
+ممنوعیت‌ها بدون تغییر: Actionهای 751، 753، 755، 777 و 778 اجرا یا ویرایش نشوند؛ Orderهای 85، 86، 93، 110، 112، 125 و 126 و Product 77 دست‌کاری نشوند؛ Product 127 حذف دائمی نشود؛ صف عمومی Action Scheduler، QueueRunner و WP Cron اجرا نشوند؛ edit_others_products به فروشنده داده نشود. سایت اصلی و Production بدون تأیید صریح تغییر نکنند.
+
+پایان الحاقیه ۳۷
