@@ -1,70 +1,128 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"50px","bottom":"50px","left":"24px","right":"24px"}}},"layout":{"type":"constrained","contentSize":"1200px"}} -->
-<main class="wp-block-group" style="padding-top:50px;padding-right:24px;padding-bottom:50px;padding-left:24px">
+<!-- wp:group {"tagName":"main","className":"mm-home","layout":{"type":"default"}} -->
+<main class="wp-block-group mm-home">
 
-<!-- wp:group {"align":"wide","className":"motomarket-hero","style":{"spacing":{"padding":{"top":"85px","bottom":"85px","left":"35px","right":"35px"},"margin":{"bottom":"50px"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignwide motomarket-hero" style="margin-bottom:50px;padding-top:85px;padding-right:35px;padding-bottom:85px;padding-left:35px">
+<!-- wp:group {"tagName":"section","align":"full","className":"mm-hero","layout":{"type":"constrained","contentSize":"1280px"}} -->
+<section class="wp-block-group alignfull mm-hero">
 
-<!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontSize":"42px","fontWeight":"800"},"color":{"text":"#101820"}}} -->
-<h1 class="wp-block-heading has-text-align-center has-text-color" style="color:#FFFFFF;font-size:42px;font-weight:800">موتور سیکلتت، قطعاتش، همین‌جا!</h1>
+<!-- wp:group {"className":"mm-hero__inner","layout":{"type":"default"}} -->
+<div class="wp-block-group mm-hero__inner">
+
+<!-- wp:heading {"level":1,"className":"mm-hero__title"} -->
+<h1 class="wp-block-heading mm-hero__title">قطعه موتورت را از قطعه‌فروشی‌ها پیدا کن</h1>
 <!-- /wp:heading -->
 
-<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"19px"}}} -->
-<p class="has-text-align-center" style="font-size:19px">قطعات و لوازم مورد نیاز موتورسیکلت خود را آسان‌تر پیدا کن.</p>
+<!-- wp:paragraph {"className":"mm-hero__lead"} -->
+<p class="mm-hero__lead">اسم قطعه را بنویس، مثل لنت ترمز یا زنجیر، و محصول فروشگاه‌ها را با قیمتشان ببین.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
-<div class="wp-block-buttons">
-<!-- wp:button {"backgroundColor":"orange","textColor":"white","style":{"border":{"radius":"8px"},"spacing":{"padding":{"top":"14px","bottom":"14px","left":"30px","right":"30px"}}}} -->
-<div class="wp-block-button"><a class="wp-block-button__link has-white-color has-orange-background-color has-text-color has-background wp-element-button" href="/stores/" style="border-radius:8px;padding-top:14px;padding-right:30px;padding-bottom:14px;padding-left:30px">مشاهده فروشگاه‌ها</a></div>
-<!-- /wp:button -->
-</div>
-<!-- /wp:buttons -->
+<!-- wp:shortcode -->
+[motomarket_home_search_form]
+<!-- /wp:shortcode -->
+
+<!-- wp:paragraph {"className":"mm-hero__alt"} -->
+<p class="mm-hero__alt">اسم قطعه را نمی‌دانی؟ <a href="#motomarket-shop-categories">از دسته‌بندی‌ها شروع کن</a></p>
+<!-- /wp:paragraph -->
 
 </div>
 <!-- /wp:group -->
 
-<!-- wp:html -->
-<section class="motomarket-benefits-section" dir="rtl" aria-label="مزیت‌های موتومارکت">
-    <div class="motomarket-benefits-grid">
-        <a href="/shop/#motomarket-shop-categories" class="motomarket-benefit-card">
-            <div class="motomarket-benefit-icon">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12h32v25H8zM8 19h32M16 12v25M24 12v25M32 12v25" /><path d="M13 7h22" /></svg>
-            </div>
-            <h3>دسته‌بندی تخصصی قطعات</h3>
-            <p>قطعات موردنیازت رو راحت‌تر پیدا کن.</p>
-        </a>
-
-        <article class="motomarket-benefit-card motomarket-search-card">
-            <div class="motomarket-benefit-icon">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13" /><path d="m31 31 10 10M16 21h10M21 16v10" /></svg>
-            </div>
-            <h3>جست‌وجوی آسان</h3>
-            <p>نام قطعه موردنظرت رو وارد کن.</p>
-            <!-- wp:shortcode -->
-            [motomarket_home_search_form]
-            <!-- /wp:shortcode -->
-        </article>
-
-        <article class="motomarket-benefit-card">
-            <div class="motomarket-benefit-icon">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h18l8 8v28H12zM30 6v9h8M18 23h14M18 29h14M18 35h9" /></svg>
-            </div>
-            <h3>مشخصات محصولات</h3>
-            <p>قبل از انتخاب، اطلاعات قطعه رو بررسی کن.</p>
-        </article>
-
-        <article class="motomarket-benefit-card">
-            <div class="motomarket-benefit-icon">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h5l4 22h21l5-16H14M19 39a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM34 39a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /></svg>
-            </div>
-            <h3>تجربه خرید ساده</h3>
-            <p>مسیر خریدت رو راحت‌تر طی کن.</p>
-        </article>
-    </div>
 </section>
-<!-- /wp:html -->
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"section","className":"mm-section mm-section--categories","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<section class="wp-block-group mm-section mm-section--categories">
+<!-- wp:shortcode -->
+[motomarket_product_categories]
+<!-- /wp:shortcode -->
+</section>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"section","className":"mm-section mm-section--stores","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<section class="wp-block-group mm-section mm-section--stores">
+
+<!-- wp:group {"className":"mm-section__head","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"bottom"}} -->
+<div class="wp-block-group mm-section__head">
+<!-- wp:heading {"className":"mm-section__title"} -->
+<h2 class="wp-block-heading mm-section__title">فروشگاه‌ها</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"mm-section__more"} -->
+<p class="mm-section__more"><a href="/stores/">همه فروشگاه‌ها</a></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:query {"queryId":21,"query":{"perPage":6,"pages":0,"offset":0,"postType":"motomarket_shop","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"mm-stores"} -->
+<div class="wp-block-query mm-stores">
+<!-- wp:post-template {"className":"mm-stores__grid","layout":{"type":"grid","columnCount":3}} -->
+<!-- wp:group {"className":"mm-store-sign","layout":{"type":"default"}} -->
+<div class="wp-block-group mm-store-sign">
+<!-- wp:post-title {"level":3,"isLink":true,"className":"mm-store-sign__name"} /-->
+<!-- wp:post-excerpt {"excerptLength":18,"className":"mm-store-sign__text"} /-->
+<!-- wp:paragraph {"className":"mm-store-sign__cta"} -->
+<p class="mm-store-sign__cta">ورود به فروشگاه</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- /wp:post-template -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>هنوز فروشگاهی ثبت نشده است.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+</div>
+<!-- /wp:query -->
+
+</section>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"section","className":"mm-section mm-policies","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<section class="wp-block-group mm-section mm-policies">
+<!-- wp:heading {"className":"mm-section__title"} -->
+<h2 class="wp-block-heading mm-section__title">خرید از موتومارکت</h2>
+<!-- /wp:heading -->
+
+<!-- wp:columns {"className":"mm-policies__list"} -->
+<div class="wp-block-columns mm-policies__list">
+<!-- wp:column {"className":"mm-policy"} -->
+<div class="wp-block-column mm-policy">
+<!-- wp:heading {"level":3,"className":"mm-policy__title"} -->
+<h3 class="wp-block-heading mm-policy__title">چند فروشگاه، یک سبد خرید</h3>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>قطعه‌های چند فروشگاه را با هم سفارش بده؛ هر فروشگاه سهم خودش را جداگانه آماده و ارسال می‌کند.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+
+<!-- wp:column {"className":"mm-policy"} -->
+<div class="wp-block-column mm-policy">
+<!-- wp:heading {"level":3,"className":"mm-policy__title"} -->
+<h3 class="wp-block-heading mm-policy__title">مرجوعی تا ۷ روز</h3>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>اگر قطعه معیوب، آسیب‌دیده یا مغایر با سفارشت بود، تا ۷ روز می‌توانی مرجوعش کنی.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+
+<!-- wp:column {"className":"mm-policy"} -->
+<div class="wp-block-column mm-policy">
+<!-- wp:heading {"level":3,"className":"mm-policy__title"} -->
+<h3 class="wp-block-heading mm-policy__title">سه ساعت برای پرداخت</h3>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p>بعد از ثبت سفارش، قطعه‌ها سه ساعت برایت کنار گذاشته می‌شوند تا پرداخت را انجام دهی.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:column -->
+</div>
+<!-- /wp:columns -->
+</section>
+<!-- /wp:group -->
 
 </main>
 <!-- /wp:group -->

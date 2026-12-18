@@ -51,8 +51,8 @@ add_action( 'wp_enqueue_scripts', 'motomarket_enqueue_live_suggestions' );
  */
 if ( ! function_exists( 'motomarket_render_product_categories' ) ) {
     function motomarket_render_product_categories() {
-        // Display category cards only on the main WooCommerce shop page.
-        if ( ! function_exists( 'is_shop' ) || ! is_shop() ) {
+        // Display category cards on the main WooCommerce shop page and the homepage.
+        if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_front_page() ) ) {
             return '';
         }
 
