@@ -1,0 +1,331 @@
+diff --git a/app/public/wp-content/plugins/motomarket-core/motomarket-core.php b/app/public/wp-content/plugins/motomarket-core/motomarket-core.php
+index 220d156..d3302bf 100644
+--- a/app/public/wp-content/plugins/motomarket-core/motomarket-core.php
++++ b/app/public/wp-content/plugins/motomarket-core/motomarket-core.php
+@@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
+     exit;
+ }
+ 
++/**
++ * Declare compatibility with WooCommerce High-Performance Order Storage.
++ * Orders are read and written only through WooCommerce CRUD APIs
++ * (wc_get_order, wc_get_orders and WC_Order meta methods).
++ */
++function motomarket_declare_woocommerce_feature_compatibility() {
++    if ( class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
++        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
++    }
++}
++add_action( 'before_woocommerce_init', 'motomarket_declare_woocommerce_feature_compatibility' );
++
+ 
+ /**
+  * MOTOMARKET PER-STORE SHIPPING
+@@ -559,15 +571,16 @@ function motomarket_map_vendor_product_caps( $caps, $cap, $user_id, $args ) {
+         return array( 'do_not_allow' );
+     }
+ 
+-    if ( 'product_variation' === $post->post_type ) {
+-        $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
++    // Single-store policy (master document section 6.1): for products and
++    // variations alike, the vendor must own exactly one store and it must be
++    // the store assigned to the product (or to the variation's parent).
++    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
+ 
+-        if (
+-            1 !== count( $vendor_store_ids )
+-            || absint( $vendor_store_ids[0] ) !== $store_id
+-        ) {
+-            return array( 'do_not_allow' );
+-        }
++    if (
++        1 !== count( $vendor_store_ids )
++        || absint( $vendor_store_ids[0] ) !== $store_id
++    ) {
++        return array( 'do_not_allow' );
+     }
+ 
+     if ( 'edit_post' === $cap ) {
+@@ -3572,7 +3585,9 @@ function motomarket_expire_unpaid_checkout_order( $order_id ) {
+         || ! $expiry
+         || time() < $expiry
+         || 'yes' === $order->get_meta( '_motomarket_payment_confirmed', true )
+-        || ! in_array( $order->get_status(), array( 'pending', 'on-hold', 'processing', 'completed' ), true )
++        // Only unpaid states are cancelled. Processing/completed orders may have been
++        // confirmed manually (BACS) or be unpaid by design (COD); never cancel them here.
++        || ! in_array( $order->get_status(), array( 'pending', 'on-hold' ), true )
+     ) {
+         return;
+     }
+@@ -4711,6 +4726,160 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+     return true;
+ }
+ 
++/**
++ * Return an error unless the vendor has exactly one valid, published, owned store.
++ * Mirrors the single product create rules of the ownership preflight.
++ */
++function motomarket_rest_vendor_create_store_error( $user_id ) {
++    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
++
++    if ( 1 !== count( $vendor_store_ids ) ) {
++        return motomarket_rest_ownership_error(
++            'برای ایجاد محصول، حساب فروشنده باید دقیقاً یک فروشگاه داشته باشد.'
++        );
++    }
++
++    $vendor_store_id = absint( $vendor_store_ids[0] );
++
++    if (
++        'motomarket_shop' !== get_post_type( $vendor_store_id )
++        || 'publish' !== get_post_status( $vendor_store_id )
++        || absint(
++            get_post_meta( $vendor_store_id, '_motomarket_owner_user_id', true )
++        ) !== absint( $user_id )
++    ) {
++        return motomarket_rest_ownership_error(
++            'فروشگاه معتبر و منتشرشده‌ای برای این حساب فروشنده یافت نشد.'
++        );
++    }
++
++    return null;
++}
++
++/**
++ * Validate a vendor product batch request item by item.
++ *
++ * Create items: no existing ID, vendor has exactly one published store.
++ * Update/delete items: the vendor must own the product (single-store rule).
++ * Attribute, default attribute and V1 nested variation payloads are validated
++ * exactly as on the single product routes. Any invalid item rejects the whole
++ * request before WooCommerce processes anything.
++ */
++function motomarket_rest_validate_vendor_product_batch( $params, $user_id, $version ) {
++    foreach ( array( 'create', 'update', 'delete' ) as $group ) {
++        if ( ! array_key_exists( $group, $params ) ) {
++            continue;
++        }
++
++        if ( ! is_array( $params[ $group ] ) ) {
++            return motomarket_rest_ownership_error(
++                'ساختار درخواست گروهی محصولات معتبر نیست.'
++            );
++        }
++
++        foreach ( $params[ $group ] as $item ) {
++            if ( 'delete' === $group ) {
++                $product_id = is_array( $item )
++                    ? ( isset( $item['id'] ) ? absint( $item['id'] ) : 0 )
++                    : absint( $item );
++
++                if ( ! $product_id || ! motomarket_rest_vendor_owns_product( $product_id, $user_id ) ) {
++                    return motomarket_rest_ownership_error(
++                        'شما مالک یکی از محصولات درخواست گروهی یا فروشگاه مربوط به آن نیستید.'
++                    );
++                }
++
++                continue;
++            }
++
++            if ( ! is_array( $item ) ) {
++                return motomarket_rest_ownership_error(
++                    'ساختار یکی از محصولات درخواست گروهی معتبر نیست.'
++                );
++            }
++
++            $creating = 'create' === $group;
++
++            if ( $creating ) {
++                if ( array_key_exists( 'id', $item ) ) {
++                    return motomarket_rest_ownership_error(
++                        'در بخش ایجاد محصول، ارسال شناسه محصول موجود مجاز نیست.'
++                    );
++                }
++
++                $store_error = motomarket_rest_vendor_create_store_error( $user_id );
++
++                if ( is_wp_error( $store_error ) ) {
++                    return $store_error;
++                }
++
++                $product_id = 0;
++            } else {
++                $product_id = isset( $item['id'] ) ? absint( $item['id'] ) : 0;
++
++                if ( ! $product_id || ! motomarket_rest_vendor_owns_product( $product_id, $user_id ) ) {
++                    return motomarket_rest_ownership_error(
++                        'شما مالک یکی از محصولات درخواست گروهی یا فروشگاه مربوط به آن نیستید.'
++                    );
++                }
++            }
++
++            $needs_attribute_validation = (
++                array_key_exists( 'attributes', $item )
++                || array_key_exists( 'default_attributes', $item )
++                || ( '1' === (string) $version && array_key_exists( 'variations', $item ) )
++            );
++
++            if ( ! $needs_attribute_validation ) {
++                continue;
++            }
++
++            $parent_attributes = motomarket_rest_get_effective_parent_attributes(
++                $product_id,
++                $item,
++                $creating
++            );
++
++            if ( is_wp_error( $parent_attributes ) ) {
++                return $parent_attributes;
++            }
++
++            if ( array_key_exists( 'default_attributes', $item ) ) {
++                $result = motomarket_rest_validate_default_attribute_payload(
++                    $item['default_attributes'],
++                    $parent_attributes
++                );
++            } elseif ( array_key_exists( 'attributes', $item ) && ! $creating ) {
++                $result = motomarket_rest_validate_saved_default_attributes(
++                    $product_id,
++                    $parent_attributes
++                );
++            } else {
++                $result = true;
++            }
++
++            if ( is_wp_error( $result ) ) {
++                return $result;
++            }
++
++            if ( '1' === (string) $version && array_key_exists( 'variations', $item ) ) {
++                $result = motomarket_rest_validate_v1_variations(
++                    $item['variations'],
++                    $product_id,
++                    $creating,
++                    $parent_attributes
++                );
++
++                if ( is_wp_error( $result ) ) {
++                    return $result;
++                }
++            }
++        }
++    }
++
++    return true;
++}
++
+ /**
+  * Preflight vendor ownership for WooCommerce product and variation REST writes.
+  *
+@@ -4718,6 +4887,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+  * WooCommerce's own permission checks remain active afterward.
+  */
+ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $request ) {
++    // A batch grant is valid only for the request validated below.
++    unset( $GLOBALS['motomarket_rest_vendor_batch_scope'] );
++
+     if ( is_wp_error( $response ) ) {
+         return $response;
+     }
+@@ -4789,6 +4961,22 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+ 
+     $params = $request->get_params();
+ 
++    /*
++     * WooCommerce V1/V2/V3 product batch route: validate every item with the
++     * same rules as the single create/update/delete routes below.
++     */
++    if ( preg_match( '#^/wc/v([123])/products/batch/?$#', $route, $matches ) ) {
++        $result = motomarket_rest_validate_vendor_product_batch( $params, $user->ID, $matches[1] );
++
++        if ( is_wp_error( $result ) ) {
++            return $result;
++        }
++
++        motomarket_rest_set_vendor_batch_scope( $user->ID, 'product', $route );
++
++        return $response;
++    }
++
+     /*
+      * WooCommerce V1/V2/V3 product create/update/delete routes.
+      */
+@@ -5050,6 +5238,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+             if ( is_wp_error( $result ) ) {
+                 return $result;
+             }
++
++            motomarket_rest_set_vendor_batch_scope( $user->ID, 'product_variation', $route );
+         }
+ 
+         return $response;
+@@ -5064,6 +5254,68 @@ add_filter(
+     3
+ );
+ 
++/**
++ * Record that the current vendor REST batch request passed the ownership preflight.
++ */
++function motomarket_rest_set_vendor_batch_scope( $user_id, $post_type, $route ) {
++    $GLOBALS['motomarket_rest_vendor_batch_scope'] = array(
++        'user_id'   => absint( $user_id ),
++        'post_type' => (string) $post_type,
++        'route'     => (string) $route,
++    );
++}
++
++/**
++ * Grant WooCommerce's general "batch" REST permission to a vendor only for the
++ * exact request that motomarket_rest_vendor_ownership_preflight validated.
++ *
++ * WooCommerce maps the batch context to edit_others_products, which vendors must
++ * not receive. Per-item create/edit/delete permission checks and the ownership
++ * mapping in motomarket_map_vendor_product_caps still apply to every item.
++ */
++function motomarket_rest_vendor_batch_permission( $permission, $context, $object_id, $post_type ) {
++    if ( $permission || 'batch' !== $context ) {
++        return $permission;
++    }
++
++    $scope = isset( $GLOBALS['motomarket_rest_vendor_batch_scope'] )
++        ? $GLOBALS['motomarket_rest_vendor_batch_scope']
++        : null;
++
++    if (
++        ! is_array( $scope )
++        || empty( $scope['user_id'] )
++        || $scope['post_type'] !== $post_type
++        || absint( $scope['user_id'] ) !== get_current_user_id()
++    ) {
++        return $permission;
++    }
++
++    $user = wp_get_current_user();
++
++    if ( ! in_array( 'motomarket_vendor', (array) $user->roles, true ) ) {
++        return $permission;
++    }
++
++    return true;
++}
++add_filter(
++    'woocommerce_rest_check_permissions',
++    'motomarket_rest_vendor_batch_permission',
++    30,
++    4
++);
++
++/**
++ * Clear the validated batch scope once the request has been handled.
++ */
++function motomarket_rest_clear_vendor_batch_scope( $response ) {
++    unset( $GLOBALS['motomarket_rest_vendor_batch_scope'] );
++
++    return $response;
++}
++add_filter( 'rest_request_after_callbacks', 'motomarket_rest_clear_vendor_batch_scope', 10, 1 );
++
+ 
+ /**
+  * Restrict product category terms shown in the vendor product editor.
