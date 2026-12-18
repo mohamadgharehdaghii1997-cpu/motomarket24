@@ -1336,6 +1336,12 @@ body {
         border-radius: 8px;
     }
 
+    /* Open suggestions right under the field, over the stacked button. */
+    .mm-hero .motomarket-home-search .motomarket-search-suggestions {
+        top: 3.5rem;
+        margin-top: 4px;
+    }
+
     .motomarket-category-grid,
     .motomarket-store-products ul.products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
