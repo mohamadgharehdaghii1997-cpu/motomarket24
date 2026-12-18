@@ -4107,7 +4107,7 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
   - محصولات: 43 تا 57.
   - ویژگی سراسری pa_mmstabcolor.
   - Application Password و گذرواژه این کاربران فقط در فایل محلی scratchpad نگهداری شد و چاپ نشد.
-  - پیش از هر اجرای آزمون، دیتابیس از Snapshot همان Fixtureها بازگردانده شد. در پایان، دیتابیس محلی از پشتیبان پیش از کار بازگردانده شد (۴۱.۱۰).
+  - پیش از هر اجرای آزمون، دیتابیس از Snapshot همان Fixtureها بازگردانده شد. در پایان، دیتابیس محلی از پشتیبان پیش از کار بازگردانده شد (۴۱.۱۱).
 - هشدار تداخل شناسه: شناسه‌های محلی مانند 46 با شناسه‌های محافظت‌شده Clone یکی‌اند، ولی داده متفاوتی هستند. برای هر آزمون آینده، محیط را صریح بنویسید.
 
 ۴۱.۲. H1 — دور زدن Preflight مالکیت REST با تغییر بزرگی حروف (رفع‌شده)
@@ -4215,13 +4215,16 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 - باقی‌مانده: تأیید timezone_string و gmt_offset خود Clone با Q0 فایل SQL فقط‌خواندنی. وضعیت: PARTIALLY VERIFIED (شواهد مستند و tzdata؛ Clone: NOT TESTED).
 
 ۴۱.۹. بسته انتقال به Clone
-- فایل MM-CLONE-DEPLOY_2026-12-18_plugin-theme.patch در ریشه مخزن:
-  - git diff --binary از 197599f تا HEAD
-  - شامل ۲۰ فایل motomarket-core و Theme motomarket
-  - git apply --check روی یک Worktree موقت از 197599f بدون خطا اجرا شد.
-  - فایل اصلی افزونه در 197599f با LF همان Hash d92ef58e… در Clone (§32.1) را دارد.
-- Patch قبلی MM-CODE-TASKS_2026-12-18_plugin.patch فقط کارهای بخش ۳۷ را دارد و با Patch جدید جایگزین شده است. Patch پیشنهادی MM-PROD-DELETE_… فقط سابقه است (اعمال‌شده در بخش ۳۷).
-- روال انتقال در بخش ۴۷ آمده است.
+- دو Patch جدا در ریشه مخزن (git diff --binary --relative=app/public/ از 197599f تا HEAD). مسیرها نسبت به ریشه وردپرس‌اند (a/wp-content/...):
+  - MM-CLONE-DEPLOY_2026-12-18_plugin.patch: ۴ فایل motomarket-core، شامل H1، L1، H3، M2 و M3.
+  - MM-CLONE-DEPLOY_2026-12-18_theme.patch: ۱۶ فایل Theme motomarket.
+- دلیل جداسازی: فقط برابری افزونه با Clone اثبات شده است (d92ef58e…). اگر فایل‌های Theme روی Clone با 197599f فرق کنند، Patch افزونه، که رفع‌های امنیتی را دارد، باز هم جداگانه قابل اعمال است.
+- آزمون: نسخه LF فایل‌های 197599f بیرون از هر مخزن git، در قالب یک ریشه وردپرس، بازسازی شد. سپس git -c core.autocrlf=false apply --check و apply با -p1 (پیش‌فرض) از همان ریشه اجرا شد:
+  - هر دو Patch بدون خطا اعمال شدند.
+  - هر ۲۰ فایل نتیجه بایت‌به‌بایت با HEAD (LF) برابر بودند.
+  - روی ویندوز با core.autocrlf=true، git apply فایل‌ها را با CRLF می‌نویسد. روی Clone لینوکسی این مشکل وجود ندارد.
+- .gitattributes جدید (*.patch -text) Patchها را همیشه با LF نگه می‌دارد. Patch ترکیبی قبلی (…plugin-theme.patch) حذف شد. MM-CODE-TASKS_… و MM-PROD-DELETE_… فقط سابقه‌اند.
+- پیش‌شرط‌ها و دستور اجرا در بخش ۴۷ آمده‌اند.
 
 ۴۱.۱۰. Commitهای این مرحله (شاخه main، Push نشده)
 - a48404a: رفع H1 (مسیر REST بدون حساسیت به حروف)
@@ -4284,7 +4287,7 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 | L6 (Action بی‌اثر تکراری برای سفارش منقضی) | OPEN | فقط بررسی ایستا؛ نیازمند آزمون Clone |
 | L3 (دو مدل مالکیت) و L4 (سبد خرید از فروشگاه منتشرنشده) | OPEN | وابسته به D6 |
 | L7 (۶۲ فایل backup در Theme)، local.sql و پیکربندی Local در مخزن | OPEN | GitHub فعلاً خارج از محدوده است (D12) |
-| MM-DOC-01 | COMPLETE | همین نسخه 2.9 |
+| MM-DOC-01 | انجام‌شده (مستندسازی؛ برچسب آزمون ندارد) | همین نسخه 2.9 |
 
 ============================================================
 ۴۳. فهرست واحد داده‌ها و Actionهای محافظت‌شده (Clone و سایت اصلی)
@@ -4406,7 +4409,7 @@ D16. داده‌های باقی‌مانده Clone و ثبت وضعیت Order 12
 
 پشتیبان‌های Clone: §34.3 و §35.12، بدون تغییر.
 
-Hash فایل‌ها (LF، محتوای git در Commit نسخه 2.9):
+Hash فایل‌ها (LF، محتوای git در Commit نسخه 2.9). این فهرست جایگزین Hashهای بخش‌های ۳۷، ۳۹.۷ و ۴۰.۹ برای همین فایل‌ها است؛ آن مقادیر فقط سابقه‌اند:
 79679c41e2050bf2b8080e79ca67f70b9b5484caf3e6a3c09a37ef7e0fa5a70c  plugins/motomarket-core/motomarket-core.php
 8bd19ece1f92b9512d55d4386a18799a3c5ad7f27f80e145ef5d27ad2a23b54d  plugins/motomarket-core/includes/customer-mobile-login.php
 35d48fa891e86dbf5b33bd4ec59e76a4569c50a215a09ed4c5c6ddd7af88ca22  plugins/motomarket-core/templates/myaccount-form-login-mobile.php
@@ -4427,7 +4430,8 @@ b9b78881a63b14aa62a354533c22837d1658ebd10cda859148f02d5ba4657f52  themes/motomar
 5e236a2035da300949758b92fca28788ef529e258386d16ed2b5ac8fd0c8c5b9  themes/motomarket/templates/single-motomarket_shop.html
 ae85c5ca01d203a9b2c3fafc163526fd2ec8c9e9bfee77a731d9c42723ab9f60  themes/motomarket/templates/archive-motomarket_shop.html
 dec15cc55c8226d2edc4036d0402895d55d01e3aefcba52b2ee7d023c18e2d45  themes/motomarket/templates/page-checkout.html
-c47c3b159fb3723a00644f5db5882fddc67376cb6fd0ab703eb8caaa44c1280e  MM-CLONE-DEPLOY_2026-12-18_plugin-theme.patch (ریشه مخزن)
+870333616434a3c5c302726974df120f733ee07df156b2eeb5ef8adade0177da  MM-CLONE-DEPLOY_2026-12-18_plugin.patch (ریشه مخزن، LF)
+9c77ea4ccf8f0a72f0c8b73028dc8ae514c8e2772ab67b46e0ebc171f0636cd6  MM-CLONE-DEPLOY_2026-12-18_theme.patch (ریشه مخزن، LF)
 
 Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، برابر 197599f. مقدار 3d0a166f… در §35.9 و الحاقیه ۳۶ اثر CRLF ویندوز بود و نادرست است (§37.1).
 
@@ -4468,22 +4472,56 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 ============================================================
 
 پیش‌شرط‌ها (فقط‌خواندنی):
-۱. Hash فایل اصلی افزونه روی Clone با LF برابر d92ef58e… باشد. در غیر این صورت متوقف شوید و گزارش دهید.
-۲. اجرای فایل MM-PAY-05_MM-TZ-01_READONLY_queries_2026-12-18.sql. این فایل داخل تراکنش READ ONLY اجرا و با ROLLBACK بسته می‌شود. Q0 تا Q6 را بخوانید:
-   - Q0: منطقه زمانی (MM-TZ-01)
-   - Q1 تا Q5: سفارش‌های در معرض MM-PAY-05
+۱. Hash فایل‌ها با sha256sum روی Clone (فایل‌های Clone با LF هستند):
+
+| فایل نسبت به ریشه وردپرس | پیش‌شرط | SHA256 در 197599f |
+|---|---|---|
+| wp-content/plugins/motomarket-core/includes/customer-mobile-login.php | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/plugins/motomarket-core/motomarket-core.php | باید وجود داشته باشد با Hash | d92ef58e2cf78ae2882c3a3baa037387a4c2960a96c840d213da3ee1bc6a1aa1 |
+| wp-content/plugins/motomarket-core/templates/myaccount-form-edit-account-mobile.php | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/plugins/motomarket-core/templates/myaccount-form-login-mobile.php | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/assets/css/daisy.css | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/assets/js/bookmarks.js | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/assets/src/daisy.css | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/functions.php | باید وجود داشته باشد با Hash | debd1fadd41f096b0fb8ae8c8f480a4ebfcf99d82bacf48ad204e37b06727f45 |
+| wp-content/themes/motomarket/inc/product-extras.php | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/parts/checkout-header.html | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/parts/footer.html | باید وجود داشته باشد با Hash | 611d409cab31f234328900cb5881eca5de2d392318d36697b70ee5e2e0d3f924 |
+| wp-content/themes/motomarket/parts/header.html | باید وجود داشته باشد با Hash | ff5b75674d78d50f59e25c88d297153742ecf38c2caa2549f5c4463c23eb0480 |
+| wp-content/themes/motomarket/style.css | باید وجود داشته باشد با Hash | b3c3889c9dc6cbb604df2e7a265369f11ba35872bbd741912da6338887ff2ce3 |
+| wp-content/themes/motomarket/templates/archive-motomarket_shop.html | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/templates/archive-product.html | باید وجود داشته باشد با Hash | 0387218dd9d49b9e1ebe1400550036c16195ac23a7b41748600dbca0fc8140fb |
+| wp-content/themes/motomarket/templates/front-page.html | باید وجود داشته باشد با Hash | 6399e46cacdf4aa71ec893f72d4ccc82c53236deff3d8d066c22d5a6f54f9301 |
+| wp-content/themes/motomarket/templates/page-checkout.html | نباید وجود داشته باشد (فایل جدید) | — |
+| wp-content/themes/motomarket/templates/single-motomarket_shop.html | باید وجود داشته باشد با Hash | b3a9b27ccce008d149e2e63623c48b10c51b59c28e74c539b331c15a9144f2fc |
+| wp-content/themes/motomarket/templates/single-product.html | باید وجود داشته باشد با Hash | 6b2633105275db2d45ac54a1250d778b74a36b30f427611c6bb59742b1f17d18 |
+| wp-content/themes/motomarket/theme.json | باید وجود داشته باشد با Hash | 69fe0c94c4d41c8ff7b375252efd73271dab0ddae3a946e13cf7f10efcd85e0f |
+
+اگر یکی از پیش‌شرط‌های Patch افزونه برقرار نباشد، متوقف شوید و گزارش دهید. اگر فقط پیش‌شرط‌های Theme برقرار نباشند، Patch افزونه را جداگانه اعمال کنید و اختلاف Theme را گزارش دهید.
+
+۲. فایل MM-PAY-05_MM-TZ-01_READONLY_queries_2026-12-18.sql را اجرا کنید. این فایل داخل تراکنش READ ONLY اجرا و با ROLLBACK بسته می‌شود. Q0 تا Q6 را بخوانید:
+   - Q0: منطقه زمانی (MM-TZ-01).
+   - Q1 تا Q5: سفارش‌های در معرض MM-PAY-05.
    - Q6: فروشنده‌های دارای بیش از یک فروشگاه. با قاعده فعلی، این فروشنده‌ها پس از انتقال دسترسی محصول را از دست می‌دهند (D6).
-۳. فهرست wp_template و wp_template_part ذخیره‌شده برای Theme motomarket. اگر وجود داشته باشند، تغییر فایل‌ها دیده نمی‌شود.
-۴. پشتیبان کامل فایل و دیتابیس Clone.
+۳. فهرست wp_template و wp_template_part ذخیره‌شده برای Theme motomarket را بگیرید. اگر وجود داشته باشند، تغییر فایل‌ها دیده نمی‌شود.
+۴. پشتیبان کامل فایل و دیتابیس Clone بگیرید.
 
 اعمال:
-۵. git apply MM-CLONE-DEPLOY_2026-12-18_plugin-theme.patch در ریشه وردپرس Clone، یا کپی همان ۲۰ فایل. Node لازم نیست؛ daisy.css ساخته‌شده داخل Patch است.
-۶. Flush قوانین بازنویسی (endpoint نشان‌شده‌ها).
-۷. برای آزمون ورود موبایل بدون پیامک:
+۵. Hash خود Patchها را بررسی کنید (بخش ۴۵). اگر فرق داشت، احتمالاً CRLF شده است: sed -i 's/\r$//' <patch> یا dos2unix، سپس دوباره بررسی کنید.
+۶. در ریشه وردپرس Clone (پوشه‌ای که wp-content در آن است) اجرا کنید:
+   git apply --check MM-CLONE-DEPLOY_2026-12-18_plugin.patch
+   git apply MM-CLONE-DEPLOY_2026-12-18_plugin.patch
+   و همین دو دستور را برای MM-CLONE-DEPLOY_2026-12-18_theme.patch.
+   - این پوشه نباید داخل یک مخزن git دیگر باشد. اگر هست، از --directory استفاده کنید یا فایل‌ها را کپی کنید.
+   - -p پیش‌فرض (1) درست است.
+   - روی ویندوز از git -c core.autocrlf=false apply استفاده کنید.
+   - Node لازم نیست؛ daisy.css ساخته‌شده داخل Patch Theme است.
+۷. Hash فایل‌های نتیجه را با بخش ۴۵ مقایسه کنید.
+۸. Flush قوانین بازنویسی (endpoint نشان‌شده‌ها).
+۹. برای آزمون ورود موبایل بدون پیامک:
    - WP_ENVIRONMENT_TYPE را staging قرار دهید.
    - define( 'MOTOMARKET_OTP_DEV_DISPLAY', true ) را اضافه کنید.
    - این ثابت روی سایت اصلی هرگز فعال نشود. روی production هم کد اثری ندارد.
-۸. بررسی Hashهای بخش ۴۵.
 
 آزمون‌ها روی Clone (با داده آزمایشی جدید؛ بدون Action Scheduler):
 - مجموعه ۲۷ موردی H1 با HTTP.
@@ -4506,6 +4544,7 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
   ۲. کارهای تثبیت (H1، L1، H3، M2، M3 و L2) با آزمون‌های HTTP محلی و Site Editor ثبت شدند (بخش ۴۱).
   ۳. وضعیت جاری یکپارچه (۴۲)، فهرست واحد داده‌های محافظت‌شده (۴۳) و فهرست تصمیم‌های باز (۴۴) اضافه شدند.
   ۴. پشتیبان‌ها و Hashها (۴۵)، اصلاحات و تناقض‌ها (۴۶) و روال انتقال به Clone (۴۷) ثبت شدند.
+  ۵. بسته انتقال به دو Patch افزونه و Theme با مسیر نسبت به ریشه وردپرس تقسیم و روی نسخه LF از 197599f آزموده شد. پیش‌شرط‌های Hash هر فایل ثبت شد (۴۱.۹ و ۴۷).
 - هیچ تصمیم تأییدنشده‌ای به‌عنوان قانون ثبت نشد.
 
 ============================================================
