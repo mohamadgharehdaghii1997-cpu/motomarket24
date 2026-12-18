@@ -90,5 +90,27 @@ NOT TESTED: ویرایشگر سایت (Site Editor) — daisy.css در ویرا�
 ۱. پوشه themes/motomarket (شامل assets/css/daisy.css و assets/src) و قالب ورود plugins/motomarket-core/templates/myaccount-form-login-mobile.php را منتقل کن. Node روی سرور لازم نیست.
 ۲. اگر کلاس daisyUI جدیدی در قالب یا افزونه استفاده شود، روی ماشین توسعه npm run build:css اجرا و daisy.css جدید ثبت شود.
 ۳. کش مرورگر: نسخه فایل‌های CSS با filemtime تغییر می‌کند؛ اقدام اضافه لازم نیست.
+۴. نسخه‌های ویرایشگر سایت: اگر در دیتابیس Clone قالب یا بخش قالبی (wp_template / wp_template_part) برای قالب motomarket ذخیره شده باشد (مثلاً header یا front-page)، همان نسخه دیتابیس به‌جای فایل نمایش داده می‌شود و تغییرات فایل دیده نمی‌شوند. بررسی: wp post list --post_type=wp_template,wp_template_part و سپس wp post term list <ID> wp_theme. در دیتابیس محلی فقط یک قالب front-page (ID 17) برای twentytwentyfive هست که روی motomarket اثر ندارد (get_block_template منبع theme را برگرداند).
+
+------------------------------------------------------------
+۴۰.۸. اصلاحیه پس از بازبینی
+------------------------------------------------------------
+
+- حلقه فوکوس صفحه‌کلید روی سطوح جوهری (Hero، تابلوی فروشگاه، بنر فروشگاه، Footer) لیمویی شد؛ پیش از آن جوهری روی جوهری و نامرئی بود. دکمه outline در حالت فوکوس متن جوهری روی زمینه کاغذی نشان می‌دهد. (UI Test با Tab.)
+- جست‌وجوی زنده پس از تغییر markup به tw:join دوباره آزمایش شد: Header، صفحه اصلی (دسکتاپ و 390px)، دسته و فروشگاه؛ پیشنهادها زیر فیلد و Enter ارسال می‌کند. (UI Test)
+
+------------------------------------------------------------
+۴۰.۹. Hash فایل‌ها (LF، از git) — جایگزین مقادیر قدیمی‌تر الحاقیه ۳۹ برای همین فایل‌ها
+------------------------------------------------------------
+
+35d48fa891e86dbf5b33bd4ec59e76a4569c50a215a09ed4c5c6ddd7af88ca22  plugins/motomarket-core/templates/myaccount-form-login-mobile.php
+6d070daf3a3d4d7cd7e76dc3624a71125bd3686cf9507b8fb5659e76e145154b  themes/motomarket/inc/product-extras.php
+c0c15cb37d5b8ae9c8a9ef461fd4d05b1a9f2890f200d21f0cb071c4f332ae86  themes/motomarket/functions.php
+e28a0ce81525a6983ab2fc6f640e8f6a0d5e807c55231956dd28f360d515d5ec  themes/motomarket/style.css
+1cbf2a727b78c2e88daca4d496f20cee772b5ccfbcea36a79423cafb9e05137e  themes/motomarket/theme.json
+6d60f6f2129c72ecb06bb705a00d10a8a1a317f990aedd46978db4ec50ffb833  themes/motomarket/assets/css/daisy.css
+87b387d292f34c4629951d3d70058526f9cf48f2d1eb34acee6c70ccb14bccca  themes/motomarket/assets/src/daisy.css
+ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomarket/parts/header.html
+7c61e21f4467b8158c518b052afa5933ce1f3c4785d56da964720d85d6161007  themes/motomarket/templates/front-page.html
 
 پایان الحاقیه ۴۰
