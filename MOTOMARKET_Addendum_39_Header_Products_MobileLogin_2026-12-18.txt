@@ -93,7 +93,8 @@ Commitهای این الحاقیه روی main:
 - Runtime Test (WP-CLI): سقف ۵ کد برای هر شماره و ۱۰ برای هر IP؛ قفل پس از ۵ کد اشتباه؛ استفاده دوباره از کد رد شد؛ کد منقضی رد شد؛ در حالت سرویس‌دهنده پیامک، کد آشکار ذخیره نمی‌شود؛ شکست سرویس‌دهنده رکوردی باقی نمی‌گذارد.
 - Database Verification: کاربر 09125550101 (ID 2) با نقش customer، ایمیل خالی، meta موبایل و تلفن صورتحساب؛ wp_authenticate با گذرواژه درست برای این مشتری ← motomarket_mobile_login_only؛ allow_password_reset ← false؛ سه تنظیم ساخت حساب ← no.
 - Static Review: فیلتر ورود با گذرواژه برای مدیر WP_User را بدون تغییر برمی‌گرداند؛ نقش motomarket_vendor و ترکیب customer+vendor «فقط-مشتری» حساب نمی‌شوند.
-- NOT TESTED: ورود مدیر در مرورگر از wp-login.php. فایل محلی motomarket24-runtime/admin-password.txt با Hash فعلی مدیر تطبیق ندارد (Hash از پشتیبان ساعت 05:09 تغییر نکرده است). این مربوط به این تغییر نیست ولی باید بررسی شود.
+- Runtime Test (WP-CLI، مسیر کامل فیلتر authenticate با این تغییر): wp_authenticate برای حساب مدیر (motomarket24-admin) با گذرواژه محلی موفق بود و نقش administrator برگشت؛ ورود کارکنان با گذرواژه سالم است. (اصلاحیه: در پیش‌نویس اول این بند به‌اشتباه «عدم تطبیق گذرواژه» ثبت شده بود؛ علت، خواندن نادرست قالب فایل محلی admin-password.txt بود که به شکل «برچسب=گذرواژه» است.)
+- NOT TESTED: ورود مدیر در مرورگر از صفحه wp-login.php.
 - NOT TESTED: پیامک واقعی، Clone، محیط production، Checkout کلاسیک.
 
 داده آزمایشی محلی: مشتری‌های 09125550101 (ID 2) و 09125550102 (ID 3) فقط در دیتابیس محلی ساخته شدند؛ transientهای آزمون پاک شدند. پشتیبان پیش از این کار: motomarket24-runtime/backups/local-before-mobile-login-20261218-192952.sql (SHA256 de44bedaf6a67fa447d62e1d1aeddcecc6bcede509e54a43e94eed9eae2a6dca).
