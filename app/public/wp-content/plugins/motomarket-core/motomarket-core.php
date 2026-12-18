@@ -5844,3 +5844,8 @@ add_filter(
     20,
     3
 );
+
+/**
+ * Customer sign-in with mobile number and SMS code (MM-CUST-AUTH).
+ */
+require_once __DIR__ . '/includes/customer-mobile-login.php';
