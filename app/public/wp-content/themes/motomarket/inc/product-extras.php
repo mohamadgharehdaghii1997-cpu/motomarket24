@@ -76,6 +76,24 @@ function motomarket_product_stock_state( $product ) {
 }
 
 /**
+ * Stock state as a daisyUI badge.
+ *
+ * @param array $stock From motomarket_product_stock_state().
+ * @return string
+ */
+function motomarket_stock_badge( $stock ) {
+    $variants = array(
+        'in'        => 'tw:badge-success',
+        'low'       => 'tw:badge-warning',
+        'backorder' => 'tw:badge-info',
+        'out'       => 'tw:badge-error',
+    );
+    $variant  = isset( $variants[ $stock['state'] ] ) ? $variants[ $stock['state'] ] : 'tw:badge-neutral';
+
+    return '<span class="mm-stock mm-stock--' . esc_attr( $stock['state'] ) . ' tw:badge tw:badge-sm ' . esc_attr( $variant ) . '">' . esc_html( $stock['label'] ) . '</span>';
+}
+
+/**
  * First product category of a product.
  *
  * @param int $product_id Product ID.
@@ -114,11 +132,12 @@ function motomarket_bookmark_button( $product_id, $context = 'card' ) {
         . '</svg>';
 
     return sprintf(
-        '<button type="button" class="mm-bookmark mm-bookmark--%1$s" data-product-id="%2$d" aria-pressed="false" aria-label="%3$s" title="نشان کردن">%4$s</button>',
+        '<button type="button" class="mm-bookmark mm-bookmark--%1$s tw:btn tw:btn-circle %5$s" data-product-id="%2$d" aria-pressed="false" aria-label="%3$s" title="نشان کردن">%4$s</button>',
         esc_attr( $context ),
         absint( $product_id ),
         esc_attr( 'نشان کردن ' . wp_strip_all_tags( get_the_title( $product_id ) ) ),
-        $icon
+        $icon,
+        'gallery' === $context ? '' : 'tw:btn-sm'
     );
 }
 
@@ -154,8 +173,7 @@ function motomarket_product_card_details( $product_id, $show_store = true ) {
         $output .= '<span class="mm-card-details__category"><span class="screen-reader-text">دسته‌بندی: </span>' . esc_html( $category->name ) . '</span>';
     }
 
-    $stock   = motomarket_product_stock_state( $product );
-    $output .= '<span class="mm-stock mm-stock--' . esc_attr( $stock['state'] ) . '">' . esc_html( $stock['label'] ) . '</span>';
+    $output .= motomarket_stock_badge( motomarket_product_stock_state( $product ) );
     $output .= '</div>';
 
     return $output;
@@ -333,8 +351,7 @@ function motomarket_render_product_facts() {
         $rows['دسته‌بندی'] = wp_kses_post( $categories );
     }
 
-    $stock              = motomarket_product_stock_state( $product );
-    $rows['موجودی']     = '<span class="mm-stock mm-stock--' . esc_attr( $stock['state'] ) . '">' . esc_html( $stock['label'] ) . '</span>';
+    $rows['موجودی'] = motomarket_stock_badge( motomarket_product_stock_state( $product ) );
 
     if ( $product->get_sku() ) {
         $rows['شناسه کالا'] = '<span dir="ltr">' . esc_html( $product->get_sku() ) . '</span>';
@@ -555,7 +572,7 @@ function motomarket_render_account_bookmarks() {
     if ( ! $ids ) {
         echo '<div class="mm-empty-state">';
         echo '<p>هنوز محصولی نشان نکرده‌ای. روی آیکن نشان، گوشه عکس هر محصول، بزن تا اینجا ذخیره شود.</p>';
-        echo '<a class="button" href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">رفتن به فروشگاه</a>';
+        echo '<a class="tw:btn tw:btn-outline" href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">رفتن به فروشگاه</a>';
         echo '</div>';
 
         return;

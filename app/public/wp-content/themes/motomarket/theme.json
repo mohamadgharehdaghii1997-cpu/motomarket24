@@ -1,110 +1,351 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/theme.json",
-  "version": 3,
-  "settings": {
-    "appearanceTools": true,
-    "color": {
-      "defaultPalette": false,
-      "defaultGradients": false,
-      "palette": [
-        { "slug": "graphite", "color": "#1C2124", "name": "زغالی" },
-        { "slug": "zinc", "color": "#E8EBE8", "name": "فولادی روشن" },
-        { "slug": "paper", "color": "#FFFFFF", "name": "سفید" },
-        { "slug": "steel", "color": "#545E64", "name": "فولادی" },
-        { "slug": "rule", "color": "#C5CCCA", "name": "خط جداکننده" },
-        { "slug": "moto-red", "color": "#C1121F", "name": "قرمز لعابی" },
-        { "slug": "petrol", "color": "#0F6674", "name": "نفتی" },
-
-        { "slug": "base", "color": "#FFFFFF", "name": "پایه (قالب مادر)" },
-        { "slug": "contrast", "color": "#1C2124", "name": "متضاد (قالب مادر)" },
-        { "slug": "accent-1", "color": "#C1121F", "name": "تأکید ۱ (قالب مادر)" },
-        { "slug": "accent-2", "color": "#E8EBE8", "name": "تأکید ۲ (قالب مادر)" },
-        { "slug": "accent-3", "color": "#0F6674", "name": "تأکید ۳ (قالب مادر)" },
-        { "slug": "accent-4", "color": "#545E64", "name": "تأکید ۴ (قالب مادر)" },
-        { "slug": "accent-5", "color": "#E8EBE8", "name": "تأکید ۵ (قالب مادر)" },
-        { "slug": "accent-6", "color": "#C5CCCA", "name": "تأکید ۶ (قالب مادر)" },
-
-        { "slug": "navy", "color": "#1C2124", "name": "سرمه‌ای (قدیمی)" },
-        { "slug": "blue", "color": "#0F6674", "name": "آبی (قدیمی)" },
-        { "slug": "orange", "color": "#C1121F", "name": "نارنجی (قدیمی)" },
-        { "slug": "white", "color": "#FFFFFF", "name": "سفید (قدیمی)" },
-        { "slug": "light-gray", "color": "#E8EBE8", "name": "خاکستری روشن (قدیمی)" }
-      ]
-    },
-    "layout": {
-      "contentSize": "1200px",
-      "wideSize": "1280px"
-    },
-    "spacing": {
-      "units": ["px", "rem", "%", "vw"]
-    },
-    "typography": {
-      "fluid": true,
-      "fontFamilies": [
-        {
-          "name": "Estedad",
-          "slug": "estedad",
-          "fontFamily": "Estedad, Tahoma, sans-serif",
-          "fontFace": [
-            {
-              "fontFamily": "Estedad",
-              "fontStyle": "normal",
-              "fontWeight": "100 900",
-              "fontDisplay": "swap",
-              "src": ["file:./assets/fonts/Estedad-Variable.woff2"]
-            }
-          ]
-        }
-      ],
-      "fontSizes": [
-        { "slug": "small", "size": "0.875rem", "name": "کوچک", "fluid": false },
-        { "slug": "medium", "size": "1rem", "name": "متوسط", "fluid": false },
-        { "slug": "large", "size": "1.25rem", "name": "بزرگ", "fluid": { "min": "1.125rem", "max": "1.25rem" } },
-        { "slug": "x-large", "size": "1.75rem", "name": "خیلی بزرگ", "fluid": { "min": "1.4rem", "max": "1.75rem" } },
-        { "slug": "xx-large", "size": "3.25rem", "name": "تیتر اصلی", "fluid": { "min": "2.1rem", "max": "3.25rem" } }
-      ]
-    }
-  },
-  "styles": {
-    "color": {
-      "background": "var(--wp--preset--color--zinc)",
-      "text": "var(--wp--preset--color--graphite)"
-    },
-    "typography": {
-      "fontFamily": "var(--wp--preset--font-family--estedad)",
-      "fontSize": "var(--wp--preset--font-size--medium)",
-      "lineHeight": "1.9"
-    },
-    "spacing": {
-      "blockGap": "1.25rem"
-    },
-    "elements": {
-      "link": {
-        "color": { "text": "var(--wp--preset--color--graphite)" },
-        "typography": { "textDecoration": "underline" },
-        ":hover": { "color": { "text": "var(--wp--preset--color--moto-red)" } }
-      },
-      "heading": {
-        "color": { "text": "var(--wp--preset--color--graphite)" },
-        "typography": { "fontWeight": "800", "lineHeight": "1.45", "letterSpacing": "0" }
-      },
-      "h1": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
-      "h2": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
-      "h3": { "typography": { "fontSize": "var(--wp--preset--font-size--large)" } },
-      "button": {
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "appearanceTools": true,
         "color": {
-          "background": "var(--wp--preset--color--graphite)",
-          "text": "var(--wp--preset--color--paper)"
+            "defaultPalette": false,
+            "defaultGradients": false,
+            "palette": [
+                {
+                    "slug": "base-100",
+                    "name": "زمینه (silk base-100)",
+                    "color": "#F7F5F3"
+                },
+                {
+                    "slug": "base-200",
+                    "name": "زمینه دوم (silk base-200)",
+                    "color": "#F3EDE9"
+                },
+                {
+                    "slug": "base-300",
+                    "name": "خط و حاشیه (silk base-300)",
+                    "color": "#E2DDD9"
+                },
+                {
+                    "slug": "base-content",
+                    "name": "متن (silk base-content)",
+                    "color": "#4B4743"
+                },
+                {
+                    "slug": "primary",
+                    "name": "جوهری (silk primary)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "primary-content",
+                    "name": "لیمویی روی جوهری (silk primary-content)",
+                    "color": "#E1FF00"
+                },
+                {
+                    "slug": "secondary-content",
+                    "name": "نارنجی روی جوهری (silk secondary-content)",
+                    "color": "#FF7700"
+                },
+                {
+                    "slug": "accent-content",
+                    "name": "فیروزه‌ای روی جوهری (silk accent-content)",
+                    "color": "#00FFF8"
+                },
+                {
+                    "slug": "neutral",
+                    "name": "خنثی تیره (silk neutral)",
+                    "color": "#161616"
+                },
+                {
+                    "slug": "neutral-content",
+                    "name": "متن روی تیره (silk neutral-content)",
+                    "color": "#C2BDB9"
+                },
+                {
+                    "slug": "success",
+                    "name": "موفق (silk success)",
+                    "color": "#AFD89E"
+                },
+                {
+                    "slug": "warning",
+                    "name": "هشدار (silk warning)",
+                    "color": "#EFC375"
+                },
+                {
+                    "slug": "error",
+                    "name": "خطا (silk error)",
+                    "color": "#FF7878"
+                },
+                {
+                    "slug": "info",
+                    "name": "اطلاع (silk info)",
+                    "color": "#78C8FF"
+                },
+                {
+                    "slug": "graphite",
+                    "name": "زغالی (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "zinc",
+                    "name": "فولادی روشن (قدیمی → silk)",
+                    "color": "#F3EDE9"
+                },
+                {
+                    "slug": "paper",
+                    "name": "سفید (قدیمی → silk)",
+                    "color": "#F7F5F3"
+                },
+                {
+                    "slug": "steel",
+                    "name": "فولادی (قدیمی → silk)",
+                    "color": "#4B4743"
+                },
+                {
+                    "slug": "rule",
+                    "name": "خط جداکننده (قدیمی → silk)",
+                    "color": "#E2DDD9"
+                },
+                {
+                    "slug": "moto-red",
+                    "name": "قرمز لعابی (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "petrol",
+                    "name": "نفتی (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "base",
+                    "name": "پایه (قدیمی → silk)",
+                    "color": "#F7F5F3"
+                },
+                {
+                    "slug": "contrast",
+                    "name": "متضاد (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "accent-1",
+                    "name": "تأکید ۱ (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "accent-2",
+                    "name": "تأکید ۲ (قدیمی → silk)",
+                    "color": "#F3EDE9"
+                },
+                {
+                    "slug": "accent-3",
+                    "name": "تأکید ۳ (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "accent-4",
+                    "name": "تأکید ۴ (قدیمی → silk)",
+                    "color": "#4B4743"
+                },
+                {
+                    "slug": "accent-5",
+                    "name": "تأکید ۵ (قدیمی → silk)",
+                    "color": "#F3EDE9"
+                },
+                {
+                    "slug": "accent-6",
+                    "name": "تأکید ۶ (قدیمی → silk)",
+                    "color": "#E2DDD9"
+                },
+                {
+                    "slug": "navy",
+                    "name": "سرمه‌ای (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "blue",
+                    "name": "آبی (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "orange",
+                    "name": "نارنجی (قدیمی → silk)",
+                    "color": "#1C1C29"
+                },
+                {
+                    "slug": "white",
+                    "name": "سفید (قدیمی → silk)",
+                    "color": "#F7F5F3"
+                },
+                {
+                    "slug": "light-gray",
+                    "name": "خاکستری روشن (قدیمی → silk)",
+                    "color": "#F3EDE9"
+                }
+            ]
         },
-        "border": { "radius": "6px", "width": "0" },
-        "typography": { "fontWeight": "700", "fontSize": "var(--wp--preset--font-size--medium)", "lineHeight": "1.6" },
-        "spacing": { "padding": { "top": "0.7rem", "bottom": "0.7rem", "left": "1.4rem", "right": "1.4rem" } },
-        ":hover": { "color": { "background": "var(--wp--preset--color--steel)", "text": "var(--wp--preset--color--paper)" } },
-        ":focus": { "color": { "background": "var(--wp--preset--color--steel)", "text": "var(--wp--preset--color--paper)" } }
-      },
-      "caption": {
-        "color": { "text": "var(--wp--preset--color--steel)" }
-      }
+        "layout": {
+            "contentSize": "1200px",
+            "wideSize": "1280px"
+        },
+        "spacing": {
+            "units": [
+                "px",
+                "rem",
+                "%",
+                "vw"
+            ]
+        },
+        "typography": {
+            "fluid": true,
+            "fontFamilies": [
+                {
+                    "name": "Estedad",
+                    "slug": "estedad",
+                    "fontFamily": "Estedad, Tahoma, sans-serif",
+                    "fontFace": [
+                        {
+                            "fontFamily": "Estedad",
+                            "fontStyle": "normal",
+                            "fontWeight": "100 900",
+                            "fontDisplay": "swap",
+                            "src": [
+                                "file:./assets/fonts/Estedad-Variable.woff2"
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "fontSizes": [
+                {
+                    "slug": "small",
+                    "size": "0.875rem",
+                    "name": "کوچک",
+                    "fluid": false
+                },
+                {
+                    "slug": "medium",
+                    "size": "1rem",
+                    "name": "متوسط",
+                    "fluid": false
+                },
+                {
+                    "slug": "large",
+                    "size": "1.25rem",
+                    "name": "بزرگ",
+                    "fluid": {
+                        "min": "1.125rem",
+                        "max": "1.25rem"
+                    }
+                },
+                {
+                    "slug": "x-large",
+                    "size": "1.75rem",
+                    "name": "خیلی بزرگ",
+                    "fluid": {
+                        "min": "1.4rem",
+                        "max": "1.75rem"
+                    }
+                },
+                {
+                    "slug": "xx-large",
+                    "size": "3.25rem",
+                    "name": "تیتر اصلی",
+                    "fluid": {
+                        "min": "2.1rem",
+                        "max": "3.25rem"
+                    }
+                }
+            ]
+        }
+    },
+    "styles": {
+        "color": {
+            "background": "var(--wp--preset--color--base-100)",
+            "text": "var(--wp--preset--color--base-content)"
+        },
+        "typography": {
+            "fontFamily": "var(--wp--preset--font-family--estedad)",
+            "fontSize": "var(--wp--preset--font-size--medium)",
+            "lineHeight": "1.9"
+        },
+        "spacing": {
+            "blockGap": "1.25rem"
+        },
+        "elements": {
+            "link": {
+                "color": {
+                    "text": "var(--wp--preset--color--primary)"
+                },
+                "typography": {
+                    "textDecoration": "underline"
+                },
+                ":hover": {
+                    "color": {
+                        "text": "var(--wp--preset--color--base-content)"
+                    }
+                }
+            },
+            "heading": {
+                "color": {
+                    "text": "var(--wp--preset--color--primary)"
+                },
+                "typography": {
+                    "fontWeight": "800",
+                    "lineHeight": "1.45",
+                    "letterSpacing": "0"
+                }
+            },
+            "h1": {
+                "typography": {
+                    "fontSize": "var(--wp--preset--font-size--x-large)"
+                }
+            },
+            "h2": {
+                "typography": {
+                    "fontSize": "var(--wp--preset--font-size--x-large)"
+                }
+            },
+            "h3": {
+                "typography": {
+                    "fontSize": "var(--wp--preset--font-size--large)"
+                }
+            },
+            "button": {
+                "color": {
+                    "background": "var(--wp--preset--color--primary)",
+                    "text": "var(--wp--preset--color--primary-content)"
+                },
+                "border": {
+                    "radius": "0.5rem",
+                    "width": "0"
+                },
+                "typography": {
+                    "fontWeight": "600",
+                    "fontSize": "0.9375rem",
+                    "lineHeight": "1.6"
+                },
+                "spacing": {
+                    "padding": {
+                        "top": "0.6rem",
+                        "bottom": "0.6rem",
+                        "left": "1.25rem",
+                        "right": "1.25rem"
+                    }
+                },
+                ":hover": {
+                    "color": {
+                        "background": "color-mix(in oklab, var(--wp--preset--color--primary) 86%, #fff)",
+                        "text": "var(--wp--preset--color--primary-content)"
+                    }
+                },
+                ":focus": {
+                    "color": {
+                        "background": "color-mix(in oklab, var(--wp--preset--color--primary) 86%, #fff)",
+                        "text": "var(--wp--preset--color--primary-content)"
+                    }
+                }
+            },
+            "caption": {
+                "color": {
+                    "text": "var(--wp--preset--color--base-content)"
+                }
+            }
+        }
     }
-  }
 }

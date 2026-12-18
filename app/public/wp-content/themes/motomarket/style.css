@@ -4,30 +4,47 @@ Theme URI: https://motomarket24.ir
 Description: Custom child theme for MotoMarket.
 Author: MotoMarket
 Template: twentytwentyfive
-Version: 2.0.0
+Version: 3.0.0
 Text Domain: motomarket
 */
 
 /* ==========================================================================
-   MotoMarket 2.0 — "parts counter"
-   Zinc page, graphite ink, enamel red only for primary actions and prices.
-   Colours and type come from theme.json presets.
+   MotoMarket 3.0 — daisyUI "silk"
+
+   One palette for the whole site: the silk tokens from assets/css/daisy.css
+   (daisyUI 5, built from assets/src/daisy.css).
+   - Paper: base-100 (page), base-200 (quiet surfaces), base-300 (lines).
+   - Ink: primary — headings, dark surfaces (hero, store signs, footer)
+     and every action button.
+   - Lime: primary-content — only on ink (button text, highlights).
+   - Pastel success / warning / error / info only as fills with their
+     own -content text (badges, notices), never as text on paper.
+   - Radii: field (inputs, buttons), box (cards, panels), selector (pills).
+
+   daisyUI classes (tw:btn, tw:input, tw:join, tw:badge, tw:card, tw:alert)
+   style the markup this theme and motomarket-core render; they live in
+   cascade layers. The rules below are unlayered: they give WordPress and
+   WooCommerce markup the same look with the same variables, and only set
+   layout (or daisyUI's own --btn-* variables) on daisyUI elements.
    ========================================================================== */
 
 :root {
-    --mm-graphite: var(--wp--preset--color--graphite, #1C2124);
-    --mm-zinc: var(--wp--preset--color--zinc, #E8EBE8);
-    --mm-paper: var(--wp--preset--color--paper, #FFFFFF);
-    --mm-steel: var(--wp--preset--color--steel, #545E64);
-    --mm-rule: var(--wp--preset--color--rule, #C5CCCA);
-    --mm-red: var(--wp--preset--color--moto-red, #C1121F);
-    --mm-red-dark: #9C0E19;
-    --mm-petrol: var(--wp--preset--color--petrol, #0F6674);
-    --mm-on-dark: #E3E8E6;
-    --mm-on-dark-muted: #AAB4B1;
-    --mm-field-border: #9AA4A1;
-    --mm-radius-sm: 6px;
-    --mm-radius: 10px;
+    --mm-ink: var(--color-primary, #1C1C29);
+    --mm-on-ink: var(--color-primary-content, #E1FF00);
+    --mm-text: var(--color-base-content, #4B4743);
+    --mm-muted: color-mix(in oklab, var(--mm-text) 78%, var(--mm-bg));
+    --mm-bg: var(--color-base-100, #F7F5F3);
+    --mm-surface: var(--color-base-200, #F3EDE9);
+    --mm-line: var(--color-base-300, #E2DDD9);
+    --mm-field-line: color-mix(in oklab, var(--mm-text) 24%, var(--mm-bg));
+    --mm-on-dark: var(--color-base-100, #F7F5F3);
+    --mm-on-dark-muted: var(--color-neutral-content, #C2BDB9);
+    --mm-ink-hover: color-mix(in oklab, var(--mm-ink) 86%, #fff);
+    --mm-r-field: var(--radius-field, 0.5rem);
+    --mm-r-box: var(--radius-box, 1rem);
+    --mm-r-pill: var(--radius-selector, 2rem);
+    --mm-shadow: 0 1px 2px color-mix(in oklab, var(--mm-ink) 8%, transparent),
+        0 12px 28px -14px color-mix(in oklab, var(--mm-ink) 30%, transparent);
     --mm-admin-offset: var(--wp-admin--admin-bar--height, 0px);
 }
 
@@ -38,14 +55,40 @@ body {
     text-rendering: optimizeLegibility;
 }
 
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* daisyUI expects Tailwind's preflight box model, which is not loaded. */
+[class*="tw:"],
+[class*="tw:"]::before,
+[class*="tw:"]::after {
+    box-sizing: border-box;
+}
+
 ::selection {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
+    background: var(--mm-ink);
+    color: var(--mm-on-ink);
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--mm-petrol);
+    outline: 2px solid var(--mm-ink);
     outline-offset: 2px;
+}
+
+/* theme.json link colours are unlayered; keep daisyUI buttons and links
+   on their own colours. */
+a[class*="tw:btn"],
+a[class*="tw:btn"]:hover {
+    color: var(--btn-fg);
+    text-decoration: none;
+}
+
+a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover) {
+    color: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
 }
 
 .wp-site-blocks {
@@ -80,13 +123,15 @@ body {
 }
 
 .mm-header {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
-    padding-block: 0.85rem;
-    border-block-end: 3px solid var(--mm-red);
+    padding-block: 0.75rem;
+    background: color-mix(in oklab, var(--mm-bg) 94%, transparent);
+    color: var(--mm-ink);
+    border-block-end: 1px solid var(--mm-line);
+    -webkit-backdrop-filter: saturate(1.2) blur(10px);
+    backdrop-filter: saturate(1.2) blur(10px);
 }
 
-.mm-header__bar {
+.mm-header .mm-header__bar {
     gap: 1.25rem;
 }
 
@@ -99,27 +144,29 @@ body {
 .mm-header .wc-block-mini-cart__button {
     display: inline-flex;
     align-items: center;
-    padding: 0.35rem;
-    color: var(--mm-paper);
-    border-radius: var(--mm-radius-sm);
+    padding: 0.45rem;
+    color: var(--mm-ink);
+    border-radius: var(--mm-r-pill);
 }
 
 .mm-header .wp-block-woocommerce-customer-account a:hover,
 .mm-header .wc-block-mini-cart__button:hover {
-    color: var(--mm-paper);
-    background: rgba(255, 255, 255, 0.08);
+    color: var(--mm-ink);
+    background: var(--mm-surface);
 }
 
 .mm-header .wp-block-woocommerce-customer-account svg,
 .mm-header .wc-block-mini-cart__icon {
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.5rem;
+    height: 1.5rem;
     fill: currentColor;
 }
 
-.mm-header .wc-block-mini-cart__badge {
-    background: var(--mm-red);
-    color: var(--mm-paper);
+/* The mini-cart script writes inline badge colours it derives from the page
+   (it misreads the oklch silk colours as pure green); keep silk colours. */
+.wc-block-mini-cart__badge {
+    background-color: var(--mm-ink) !important;
+    color: var(--mm-on-ink) !important;
     border: 0;
     font-weight: 700;
 }
@@ -129,77 +176,13 @@ body {
     font-size: 1.5rem;
     font-weight: 900;
     line-height: 1.3;
+    letter-spacing: -0.01em;
 }
 
 .mm-brand a,
 .mm-brand a:hover {
-    color: var(--mm-paper);
+    color: var(--mm-ink);
     text-decoration: none;
-}
-
-/* Header search: [motomarket_header_search], on every page with the header. */
-.mm-header .mm-header-search {
-    display: flex;
-    flex: 1 1 18rem;
-    align-items: stretch;
-    max-width: 30rem;
-    margin: 0;
-}
-
-.mm-header .mm-header-search input[type="search"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 2.6rem;
-    padding: 0 0.9rem;
-    border: 1px solid transparent;
-    border-start-start-radius: var(--mm-radius-sm);
-    border-end-start-radius: var(--mm-radius-sm);
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
-    font-family: inherit;
-    font-size: 0.9375rem;
-}
-
-.mm-header .mm-header-search input[type="search"]::placeholder {
-    color: #6B7479;
-}
-
-.mm-header .mm-header-search input[type="search"]:focus-visible {
-    outline: 2px solid var(--mm-red);
-    outline-offset: 0;
-}
-
-.mm-header .mm-header-search button {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 2.9rem;
-    min-height: 2.6rem;
-    padding: 0;
-    border: 0;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    border-start-end-radius: var(--mm-radius-sm);
-    border-end-end-radius: var(--mm-radius-sm);
-    background: var(--mm-red);
-    color: var(--mm-paper);
-    cursor: pointer;
-}
-
-.mm-header .mm-header-search button:hover {
-    background: var(--mm-red-dark);
-}
-
-.mm-header .mm-header-search button:focus-visible {
-    outline: 2px solid var(--mm-paper);
-    outline-offset: 2px;
-}
-
-.mm-header .mm-header-search .motomarket-search-suggestions {
-    color: var(--mm-graphite);
 }
 
 .mm-nav {
@@ -208,43 +191,176 @@ body {
 }
 
 .mm-nav .wp-block-navigation__container {
-    gap: 0.25rem 1.6rem;
+    gap: 0.25rem 0.35rem;
 }
 
 .mm-nav .wp-block-navigation-item__content {
-    padding-block: 0.4rem;
-    color: var(--mm-on-dark);
+    padding: 0.4rem 0.85rem;
+    color: var(--mm-text);
     text-decoration: none;
-    border-block-end: 2px solid transparent;
+    border-radius: var(--mm-r-pill);
 }
 
-.mm-nav .wp-block-navigation-item__content:hover,
+.mm-nav .wp-block-navigation-item__content:hover {
+    color: var(--mm-ink);
+    background: var(--mm-surface);
+}
+
 .mm-nav .current-menu-item > .wp-block-navigation-item__content {
-    color: var(--mm-paper);
-    border-block-end-color: var(--mm-red);
+    color: var(--mm-on-ink);
+    background: var(--mm-ink);
 }
 
 .mm-nav .wp-block-navigation__responsive-container-open,
 .mm-nav .wp-block-navigation__responsive-container-close {
-    color: var(--mm-paper);
+    color: var(--mm-ink);
 }
 
 .mm-nav .wp-block-navigation__responsive-container.is-menu-open {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
     padding: 1.5rem;
+    background: var(--mm-bg);
+    color: var(--mm-ink);
 }
 
 .mm-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
-    gap: 1rem;
+    gap: 0.5rem;
     font-size: 1.25rem;
 }
 
 .mm-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
-    color: var(--mm-paper);
+    color: var(--mm-ink);
 }
 
-/* ---------- Homepage hero: the parts counter ---------- */
+/* ---------- Search forms (header, homepage, category, store) ----------
+   Markup: form.motomarket-public-search / .motomarket-store-search
+             > .mm-search__bar.tw:join > input.tw:input + button.tw:btn
+           + hidden inputs + .motomarket-search-suggestions             */
+
+.mm-search__bar {
+    display: flex;
+    width: 100%;
+}
+
+.mm-search__bar > input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+[class*="tw:input"] {
+    color: var(--mm-ink);
+}
+
+.mm-search__bar > button {
+    flex: 0 0 auto;
+}
+
+.mm-header .mm-header-search {
+    flex: 1 1 18rem;
+    max-width: 30rem;
+    margin: 0;
+}
+
+.mm-search__icon {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.motomarket-category-search,
+.motomarket-store-search {
+    position: relative;
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 0 2rem;
+}
+
+.motomarket-store-search {
+    margin-block-end: 2.5rem;
+}
+
+/* ---------- Live search suggestions ---------- */
+
+.motomarket-public-search,
+.motomarket-store-search {
+    position: relative;
+}
+
+.motomarket-search-suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    z-index: 100;
+    max-width: none;
+    margin: 6px 0 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--mm-bg);
+    color: var(--mm-text);
+    border: 1px solid var(--mm-line);
+    border-radius: var(--mm-r-box);
+    box-shadow: var(--mm-shadow);
+}
+
+.motomarket-search-suggestions.is-visible {
+    display: block;
+}
+
+.motomarket-search-suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--mm-line);
+    color: var(--mm-ink);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.motomarket-search-suggestion:last-child {
+    border-block-end: 0;
+}
+
+.motomarket-search-suggestion:hover,
+.motomarket-search-suggestion:focus-visible {
+    background: var(--mm-surface);
+    color: var(--mm-ink);
+}
+
+.motomarket-suggestion-title {
+    min-width: 0;
+    font-weight: 600;
+    text-align: start;
+}
+
+.motomarket-suggestion-details {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Pills, same shape as daisyUI badges. */
+.motomarket-suggestion-category,
+.motomarket-suggestion-store {
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--mm-r-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.motomarket-suggestion-category {
+    background: var(--mm-ink);
+    color: var(--mm-on-ink);
+}
+
+.motomarket-suggestion-store {
+    background: var(--mm-surface);
+    color: var(--mm-text);
+}
+
+/* ---------- Homepage hero: an ink panel ---------- */
 
 .mm-home {
     padding-block-end: 0;
@@ -253,23 +369,31 @@ body {
 .mm-hero {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(3.5rem, 9vw, 7.5rem);
-    background-color: var(--mm-graphite);
+    box-sizing: border-box;
+    width: min(100% - 2rem, 1280px);
+    margin: 1.25rem auto 0 !important;
+    padding: clamp(2.75rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem) !important;
+    background-color: var(--mm-ink);
     background-image:
-        linear-gradient(to left, rgba(28, 33, 36, 0.94) 0%, rgba(28, 33, 36, 0.82) 48%, rgba(28, 33, 36, 0.45) 100%),
+        linear-gradient(to left,
+            color-mix(in oklab, var(--mm-ink) 97%, transparent) 0%,
+            color-mix(in oklab, var(--mm-ink) 86%, transparent) 50%,
+            color-mix(in oklab, var(--mm-ink) 50%, transparent) 100%),
         url("assets/images/motomarket-hero-background.png");
     background-size: cover;
     background-position: center;
-    color: var(--mm-paper);
+    border-radius: var(--mm-r-box);
+    color: var(--mm-on-dark);
 }
 
-.mm-hero__inner {
-    max-width: 44rem;
+.mm-hero > .mm-hero__inner {
+    max-width: 46rem;
+    margin-inline: 0 !important;
 }
 
 .mm-hero__title {
     margin: 0 0 1rem;
-    color: var(--mm-paper);
+    color: var(--mm-on-dark);
     font-size: var(--wp--preset--font-size--xx-large);
     font-weight: 900;
     line-height: 1.3;
@@ -277,34 +401,30 @@ body {
 
 .mm-hero__lead {
     margin: 0 0 2rem;
-    color: var(--mm-on-dark);
+    color: var(--mm-on-dark-muted);
     font-size: var(--wp--preset--font-size--large);
     line-height: 1.9;
 }
 
-.mm-hero__alt {
-    margin: 1.1rem 0 0;
-    color: var(--mm-on-dark-muted);
-    font-size: 0.9375rem;
-}
-
-.mm-hero__alt a {
-    color: var(--mm-paper);
-    font-weight: 700;
-    text-underline-offset: 0.35em;
-}
-
-.mm-hero__alt a:hover {
-    color: var(--mm-paper);
-    text-decoration-color: var(--mm-red);
-}
-
-/* Search form plus the "show stores" button beside it. */
 .mm-hero__search-row {
     display: flex;
-    flex-direction: row;
     align-items: stretch;
     gap: 0.75rem;
+}
+
+.mm-hero__search-row > .motomarket-home-search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* On ink the search button inverts: lime fill, ink text. */
+.mm-hero .mm-search__submit {
+    --btn-color: var(--mm-on-ink);
+    --btn-fg: var(--mm-ink);
+}
+
+.mm-hero .mm-search__bar > input {
+    border-color: transparent;
 }
 
 .mm-hero .mm-hero__stores {
@@ -314,98 +434,27 @@ body {
 }
 
 .mm-hero .mm-hero__stores a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 4rem;
-    padding: 0 1.5rem;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    border-radius: 8px;
-    background: rgba(28, 33, 36, 0.35);
-    color: var(--mm-paper);
-    font-size: 1.0625rem;
-    font-weight: 800;
-    text-decoration: none;
-    white-space: nowrap;
+    --btn-color: var(--mm-on-dark);
+    --btn-fg: var(--mm-ink);
 }
 
-.mm-hero .mm-hero__stores a:hover {
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
+.mm-hero__alt {
+    margin: 1.1rem 0 0;
+    color: var(--mm-on-dark-muted);
+    font-size: 0.9375rem;
 }
 
-.mm-hero .mm-hero__stores a:focus-visible {
-    outline: 3px solid var(--mm-red);
-    outline-offset: 2px;
-}
-
-/* Search form rendered by [motomarket_home_search_form]. */
-.mm-hero .motomarket-home-search {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: row;
-    align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    border-radius: 8px;
-}
-
-.mm-hero .motomarket-home-search input[type="search"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 4rem;
-    padding: 0 1.25rem;
-    border: 0;
-    border-start-start-radius: 8px;
-    border-end-start-radius: 8px;
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
-    font-family: inherit;
-    font-size: 1.125rem;
-}
-
-.mm-hero .motomarket-home-search input[type="search"]::placeholder {
-    color: #6B7479;
-}
-
-.mm-hero .motomarket-home-search button {
-    flex: 0 0 auto;
-    width: auto;
-    min-height: 4rem;
-    padding: 0 2.25rem;
-    border: 0;
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    border-start-end-radius: 8px;
-    border-end-end-radius: 8px;
-    background: var(--mm-red);
-    color: var(--mm-paper);
-    font-family: inherit;
-    font-size: 1.0625rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.mm-hero .motomarket-home-search button:hover {
-    background: var(--mm-red-dark);
-}
-
-.mm-hero .motomarket-home-search .motomarket-search-suggestions {
-    inset-inline: 0;
-    width: 100%;
-    margin-top: 6px;
-    border-radius: 8px;
-    color: var(--mm-graphite);
+.mm-hero__alt a,
+.mm-hero__alt a:hover {
+    color: var(--mm-on-ink);
+    font-weight: 700;
+    text-underline-offset: 0.35em;
 }
 
 /* ---------- Sections ---------- */
 
 .mm-section {
-    padding-block: clamp(2.75rem, 6vw, 4.5rem);
+    padding-block: clamp(2.5rem, 6vw, 4rem);
 }
 
 .mm-section + .mm-section {
@@ -420,7 +469,7 @@ body {
 .mm-section__title,
 .motomarket-category-heading {
     margin: 0;
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     font-size: var(--wp--preset--font-size--x-large);
     font-weight: 800;
     line-height: 1.45;
@@ -435,7 +484,7 @@ body {
     text-underline-offset: 0.35em;
 }
 
-/* ---------- Category tiles ([motomarket_product_categories] and store page) ---------- */
+/* ---------- Category tiles ---------- */
 
 .motomarket-category-section {
     width: 100%;
@@ -457,17 +506,18 @@ body {
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     text-decoration: none;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius);
-    transition: border-color 0.15s ease;
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-line);
+    border-radius: var(--mm-r-box);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .motomarket-category-card:hover {
-    color: var(--mm-graphite);
-    border-color: var(--mm-graphite);
+    color: var(--mm-ink);
+    border-color: var(--mm-field-line);
+    box-shadow: var(--mm-shadow);
 }
 
 .motomarket-category-card__image {
@@ -476,24 +526,19 @@ body {
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: var(--mm-zinc);
+    background: var(--mm-surface);
 }
 
 .motomarket-category-card__title {
     display: block;
     padding: 0.8rem 1rem 0.9rem;
-    border-block-start: 1px solid var(--mm-rule);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.6;
     text-align: start;
 }
 
-.motomarket-category-card:hover .motomarket-category-card__title {
-    color: var(--mm-red);
-}
-
-/* ---------- Store signboards ---------- */
+/* ---------- Store signs (ink cards) ---------- */
 
 .mm-stores__grid {
     gap: 1rem;
@@ -506,33 +551,32 @@ body {
     justify-content: space-between;
     min-height: 8.5rem;
     margin: 0;
-    padding: 1.35rem 1.5rem 1.25rem;
-    background: var(--mm-graphite);
-    color: var(--mm-on-dark);
-    border-block-start: 5px solid var(--mm-red);
-    border-radius: var(--mm-radius);
+    padding: 1.4rem 1.5rem 1.25rem;
+    background: var(--mm-ink);
+    color: var(--mm-on-dark-muted);
+    border-radius: var(--mm-r-box);
     transition: background-color 0.15s ease;
 }
 
 .mm-store-sign:hover {
-    background: #2A3135;
+    background: var(--mm-ink-hover);
 }
 
 .mm-store-sign:focus-within {
-    outline: 3px solid var(--mm-petrol);
-    outline-offset: 2px;
+    outline: 2px solid var(--mm-ink);
+    outline-offset: 3px;
 }
 
 .mm-store-sign__name {
     margin: 0;
-    color: var(--mm-paper);
+    color: var(--mm-on-dark);
     font-size: 1.375rem;
     font-weight: 800;
     line-height: 1.5;
 }
 
 .mm-store-sign__name a {
-    color: var(--mm-paper);
+    color: var(--mm-on-dark);
     text-decoration: none;
 }
 
@@ -540,6 +584,7 @@ body {
     outline: none;
 }
 
+/* The whole sign is the link to the store. */
 .mm-store-sign__name a::after {
     content: "";
     position: absolute;
@@ -559,14 +604,14 @@ body {
 }
 
 .mm-store-sign__cta {
+    align-self: flex-start;
     margin: 1.1rem 0 0;
-    color: var(--mm-paper);
-    font-size: 0.875rem;
+    padding: 0.2rem 0.8rem;
+    background: var(--mm-on-ink);
+    color: var(--mm-ink);
+    border-radius: var(--mm-r-pill);
+    font-size: 0.8125rem;
     font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--mm-red);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.4em;
 }
 
 /* ---------- Buying policies ---------- */
@@ -576,23 +621,25 @@ body {
 }
 
 .mm-policies__list {
-    gap: 2rem;
+    gap: 1rem;
 }
 
 .mm-policy {
-    padding-block-start: 1rem;
-    border-block-start: 3px solid var(--mm-graphite);
+    padding: 1.4rem 1.5rem;
+    background: var(--mm-surface);
+    border-radius: var(--mm-r-box);
 }
 
 .mm-policy__title {
     margin: 0 0 0.4rem;
+    color: var(--mm-ink);
     font-size: 1.125rem;
     font-weight: 800;
 }
 
 .mm-policy p {
     margin: 0;
-    color: var(--mm-steel);
+    color: var(--mm-text);
     line-height: 1.95;
 }
 
@@ -610,6 +657,7 @@ body {
 .mm-catalog .wp-block-query-title,
 .mm-product .wp-block-post-title {
     margin: 0;
+    color: var(--mm-ink);
     font-size: var(--wp--preset--font-size--x-large);
     font-weight: 900;
     line-height: 1.4;
@@ -625,37 +673,43 @@ body {
 
 .mm-page__lead {
     margin: 0.5rem 0 0;
-    color: var(--mm-steel);
+    color: var(--mm-muted);
 }
 
-.mm-empty {
+.mm-empty,
+.motomarket-store-no-products,
+.mm-empty-state {
     padding: 1.25rem 1.5rem;
-    background: var(--mm-paper);
-    border: 1px dashed var(--mm-field-border);
-    border-radius: var(--mm-radius);
+    background: var(--mm-bg);
+    border: 1px dashed var(--mm-field-line);
+    border-radius: var(--mm-r-box);
+    text-align: start;
+}
+
+.mm-empty-state p {
+    margin: 0 0 1rem;
 }
 
 .woocommerce-breadcrumb,
 .wc-block-breadcrumbs,
 .wp-block-woocommerce-breadcrumbs {
-    color: var(--mm-steel);
+    color: var(--mm-muted);
     font-size: 0.875rem;
 }
 
 .wp-block-woocommerce-breadcrumbs a,
 .woocommerce-breadcrumb a {
-    color: var(--mm-steel);
+    color: var(--mm-muted);
 }
 
 /* ---------- Store page ---------- */
 
 .mm-store-banner {
     margin-block-end: 2rem;
-    padding: 1.5rem 1.75rem;
-    background: var(--mm-graphite);
-    color: var(--mm-on-dark);
-    border-block-start: 6px solid var(--mm-red);
-    border-radius: var(--mm-radius);
+    padding: 1.6rem 1.75rem;
+    background: var(--mm-ink);
+    color: var(--mm-on-dark-muted);
+    border-radius: var(--mm-r-box);
 }
 
 .mm-store-banner__kicker {
@@ -668,12 +722,12 @@ body {
 }
 
 .mm-store-banner__kicker a:hover {
-    color: var(--mm-paper);
+    color: var(--mm-on-ink);
 }
 
 .mm-store-banner__name {
     margin: 0;
-    color: var(--mm-paper);
+    color: var(--mm-on-dark);
     font-size: var(--wp--preset--font-size--xx-large);
     font-weight: 900;
     line-height: 1.3;
@@ -687,115 +741,21 @@ body {
 
 .motomarket-store-management {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.85rem;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0 0 1.75rem;
-    padding: 1.1rem 1.25rem;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-inline-start: 4px solid var(--mm-petrol);
-    border-radius: var(--mm-radius-sm);
-}
-
-.motomarket-store-management__title {
-    color: var(--mm-graphite);
-    font-size: 1.0625rem;
-    font-weight: 800;
-    line-height: 1.7;
-}
-
-.motomarket-store-management__actions {
-    display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    width: 100%;
-}
-
-.motomarket-store-management__link {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 1.25rem;
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
-    border-radius: var(--mm-radius-sm);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.motomarket-store-management__link:hover {
-    background: var(--mm-steel);
-    color: var(--mm-paper);
-}
-
-.motomarket-store-search {
-    position: relative;
-    display: flex;
-    gap: 0;
-    width: 100%;
-    max-width: 44rem;
-    margin: 0 0 2.5rem;
-}
-
-.motomarket-store-search input[type="search"],
-.motomarket-category-search input[type="search"] {
-    flex: 1;
-    min-width: 0;
-    min-height: 3.25rem;
-    padding: 0 1rem;
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
-    border: 1px solid var(--mm-field-border);
-    border-inline-end: 0;
-    border-start-start-radius: var(--mm-radius-sm);
-    border-end-start-radius: var(--mm-radius-sm);
-    font-family: inherit;
-    font-size: 1rem;
-}
-
-.motomarket-store-search button,
-.motomarket-category-search button {
-    min-width: 7rem;
-    padding: 0 1.5rem;
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
-    border: 0;
-    border-start-end-radius: var(--mm-radius-sm);
-    border-end-end-radius: var(--mm-radius-sm);
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.motomarket-store-search button:hover,
-.motomarket-category-search button:hover {
-    background: var(--mm-steel);
-}
-
-.motomarket-category-search {
-    position: relative;
-    display: flex;
-    width: 100%;
-    max-width: 44rem;
-    margin: 0 0 2rem;
+    gap: 0.75rem;
+    margin: 0 0 1.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--mm-surface);
+    border-radius: var(--mm-r-box);
 }
 
 .motomarket-store-back {
     display: inline-block;
     margin: 0 0 1.5rem;
-    color: var(--mm-steel);
+    color: var(--mm-text);
     font-size: 0.9375rem;
     font-weight: 700;
-}
-
-.motomarket-store-back:hover {
-    color: var(--mm-red);
 }
 
 .motomarket-store-products {
@@ -805,100 +765,13 @@ body {
 
 .motomarket-store-products__heading {
     margin: 0 0 1.25rem;
+    color: var(--mm-ink);
     font-size: var(--wp--preset--font-size--x-large);
     font-weight: 800;
     line-height: 1.5;
 }
 
-.motomarket-store-no-products {
-    padding: 1.25rem 1.5rem;
-    background: var(--mm-paper);
-    border: 1px dashed var(--mm-field-border);
-    border-radius: var(--mm-radius);
-    text-align: start;
-}
-
-/* ---------- Live search suggestions (all public search forms) ---------- */
-
-.motomarket-public-search {
-    position: relative;
-}
-
-.motomarket-search-suggestions {
-    display: none;
-    position: absolute;
-    top: 100%;
-    inset-inline: 0;
-    z-index: 100;
-    max-width: none;
-    margin: 4px 0 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius-sm);
-    box-shadow: 0 14px 30px rgba(28, 33, 36, 0.18);
-}
-
-.motomarket-search-suggestions.is-visible {
-    display: block;
-}
-
-.motomarket-search-suggestion {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.8rem 1rem;
-    border-block-end: 1px solid #E1E5E3;
-    color: var(--mm-graphite);
-    font-size: 0.9375rem;
-    text-decoration: none;
-}
-
-.motomarket-search-suggestion:last-child {
-    border-block-end: 0;
-}
-
-.motomarket-search-suggestion:hover,
-.motomarket-search-suggestion:focus-visible {
-    background: var(--mm-zinc);
-    color: var(--mm-graphite);
-}
-
-.motomarket-suggestion-title {
-    min-width: 0;
-    font-weight: 600;
-    text-align: start;
-}
-
-.motomarket-suggestion-details {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.motomarket-suggestion-category,
-.motomarket-suggestion-store {
-    padding: 0.15rem 0.55rem;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.motomarket-suggestion-category {
-    background: #F7E3E4;
-    color: var(--mm-red-dark);
-}
-
-.motomarket-suggestion-store {
-    background: var(--mm-zinc);
-    color: var(--mm-steel);
-}
-
-/* ---------- Product cards: block grid (shop) and classic loop (store page) ---------- */
+/* ---------- Product cards: block grid and classic loop ---------- */
 
 .mm-catalog .wc-block-product-template,
 .motomarket-store-products ul.products {
@@ -912,25 +785,30 @@ body {
     flex-direction: column;
     min-width: 0;
     padding: 0.75rem 0.75rem 1rem;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius);
-    transition: border-color 0.15s ease;
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-line);
+    border-radius: var(--mm-r-box);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mm-catalog .wc-block-product:hover,
-.motomarket-store-products ul.products li.product:hover {
-    border-color: var(--mm-graphite);
+.motomarket-store-products ul.products li.product:hover,
+.mm-product .wc-block-product:hover {
+    border-color: var(--mm-field-line);
+    box-shadow: var(--mm-shadow);
 }
 
 .mm-catalog .wc-block-components-product-image,
 .mm-catalog .wc-block-components-product-image img,
+.mm-product .wc-block-product .wc-block-components-product-image,
+.mm-product .wc-block-product .wc-block-components-product-image img,
 .motomarket-store-products ul.products li.product img {
-    border-radius: var(--mm-radius-sm);
-    background: var(--mm-zinc);
+    border-radius: var(--mm-r-field);
+    background: var(--mm-surface);
 }
 
 .mm-catalog .wc-block-product .wp-block-post-title,
+.mm-product .wc-block-product .wp-block-post-title,
 .motomarket-store-products ul.products li.product .woocommerce-loop-product__title {
     margin: 0.75rem 0 0.25rem;
     font-size: 1rem !important;
@@ -940,20 +818,23 @@ body {
 }
 
 .mm-catalog .wc-block-product .wp-block-post-title a,
+.mm-product .wc-block-product .wp-block-post-title a,
 .motomarket-store-products ul.products li.product a.woocommerce-LoopProduct-link {
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     text-decoration: none;
 }
 
-.mm-catalog .wc-block-product .wp-block-post-title a:hover {
-    color: var(--mm-red);
+.mm-catalog .wc-block-product .wp-block-post-title a:hover,
+.mm-product .wc-block-product .wp-block-post-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
 }
 
 .mm-catalog .wc-block-components-product-price,
 .motomarket-store-products ul.products li.product .price,
 .mm-product .wc-block-components-product-price,
 .mm-product .price {
-    color: var(--mm-red);
+    color: var(--mm-ink);
     font-weight: 800;
 }
 
@@ -964,44 +845,49 @@ body {
     text-align: start;
 }
 
-.mm-catalog .wc-block-components-product-button {
+.mm-catalog .wc-block-components-product-button,
+.mm-product .wc-block-product .wc-block-components-product-button {
     margin-block-start: auto !important;
     margin-block-end: 0 !important;
 }
 
+/* Card action: outline button (silk btn-outline). */
 .mm-catalog .wc-block-components-product-button .wp-block-button__link,
 .mm-catalog .wc-block-components-product-button__button,
+.mm-product .wc-block-product .wc-block-components-product-button__button,
 .motomarket-store-products ul.products li.product .button {
     width: 100%;
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
     background: transparent !important;
-    color: var(--mm-graphite) !important;
-    border: 1px solid var(--mm-graphite);
-    border-radius: var(--mm-radius-sm);
+    color: var(--mm-ink) !important;
+    border: 2px solid var(--mm-ink) !important;
+    border-radius: var(--mm-r-field) !important;
     font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 700;
+    font-size: 0.875rem;
+    font-weight: 600;
     text-align: center;
+    text-decoration: none;
 }
 
 .mm-catalog .wc-block-components-product-button .wp-block-button__link:hover,
 .mm-catalog .wc-block-components-product-button__button:hover,
+.mm-product .wc-block-product .wc-block-components-product-button__button:hover,
 .motomarket-store-products ul.products li.product .button:hover {
-    background: var(--mm-graphite) !important;
-    color: var(--mm-paper) !important;
+    background: var(--mm-ink) !important;
+    color: var(--mm-on-ink) !important;
 }
 
 .wc-block-components-product-sale-badge,
 .woocommerce span.onsale {
-    background: var(--mm-red);
-    color: var(--mm-paper);
+    background: var(--mm-ink);
+    color: var(--mm-on-ink);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--mm-r-pill);
     font-weight: 700;
 }
 
-/* Classic loop grid on the store page */
+/* Classic loop grid (store page, bookmarks list) */
 .motomarket-store-products ul.products {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1054,13 +940,13 @@ body {
     line-height: 1.7;
 }
 
-.motomarket-store-products .motomarket-cart-feedback {
+.motomarket-cart-feedback {
     display: none;
     margin-top: 0.6rem;
-    padding: 0.45rem 0.5rem;
-    background: var(--mm-zinc);
-    color: var(--mm-graphite);
-    border-radius: var(--mm-radius-sm);
+    padding: 0.4rem 0.6rem;
+    background: var(--color-success, #AFD89E);
+    color: var(--color-success-content, #052800);
+    border-radius: var(--mm-r-field);
     font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.8;
@@ -1068,7 +954,7 @@ body {
     overflow-wrap: anywhere;
 }
 
-.motomarket-store-products .motomarket-cart-feedback.is-in-cart {
+.motomarket-cart-feedback.is-in-cart {
     display: block;
 }
 
@@ -1078,9 +964,9 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.3rem 0.75rem;
+    gap: 0.35rem 0.6rem;
     margin: 0 0 0.9rem;
-    color: var(--mm-steel);
+    color: var(--mm-muted);
     font-size: 0.8125rem;
     line-height: 1.6;
     text-align: start;
@@ -1091,55 +977,20 @@ body {
     align-items: center;
     gap: 0.3rem;
     max-width: 100%;
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     font-weight: 700;
     text-decoration: none;
 }
 
 .mm-card-details__store svg {
     flex: 0 0 auto;
-    color: var(--mm-steel);
+    color: var(--mm-muted);
 }
 
 .mm-card-details__store:hover {
-    color: var(--mm-red);
-}
-
-.mm-card-details__store:focus-visible {
-    outline: 2px solid var(--mm-red);
-    outline-offset: 2px;
-}
-
-.mm-stock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-weight: 700;
-}
-
-.mm-stock::before {
-    content: "";
-    flex: 0 0 auto;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.mm-stock--in {
-    color: #1E7A46;
-}
-
-.mm-stock--low {
-    color: #A04A07;
-}
-
-.mm-stock--backorder {
-    color: var(--mm-petrol);
-}
-
-.mm-stock--out {
-    color: var(--mm-steel);
+    color: var(--mm-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
 }
 
 .wc-block-components-product-image,
@@ -1148,43 +999,24 @@ body {
     position: relative;
 }
 
-/* Bookmark: physical top-left corner of the product image, also in RTL. */
+/* Bookmark (tw:btn tw:btn-circle): physical top-left corner of the
+   product image, also in RTL. Paper when off, ink + lime when on. */
 .mm-bookmark {
     position: absolute;
     top: 0.5rem;
     left: 0.5rem;
     z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.94);
-    color: var(--mm-graphite);
-    box-shadow: 0 2px 8px rgba(28, 33, 36, 0.2);
-    cursor: pointer;
-    transition: color 0.15s ease, transform 0.15s ease;
+    --btn-color: var(--mm-bg);
+    --btn-fg: var(--mm-ink);
 }
 
-.mm-bookmark:hover,
 .mm-bookmark[aria-pressed="true"] {
-    color: var(--mm-red);
+    --btn-color: var(--mm-ink);
+    --btn-fg: var(--mm-on-ink);
 }
 
 .mm-bookmark[aria-pressed="true"] path {
     fill: currentColor;
-}
-
-.mm-bookmark:focus-visible {
-    outline: 2px solid var(--mm-red);
-    outline-offset: 2px;
-}
-
-.mm-bookmark:active {
-    transform: scale(0.92);
 }
 
 /* Classic loop cards have 0.75rem padding around the image. */
@@ -1197,46 +1029,16 @@ body {
     top: 0.75rem;
     left: 0.75rem;
     z-index: 100;
-    width: 2.75rem;
-    height: 2.75rem;
 }
 
-.mm-bookmark--gallery svg {
-    width: 22px;
-    height: 22px;
-}
-
-/* My Account > نشان‌شده‌ها */
-.mm-bookmarks.motomarket-store-products ul.products {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.mm-empty-state {
-    padding: 1.5rem;
-    background: var(--mm-paper);
-    border: 1px dashed var(--mm-rule);
-    border-radius: var(--mm-radius);
-}
-
-.mm-empty-state p {
-    margin: 0 0 1rem;
-}
-
-.mm-empty-state .button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-    border: 1px solid var(--mm-graphite);
-    border-radius: var(--mm-radius-sm);
-    color: var(--mm-graphite);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.mm-empty-state .button:hover {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
+/* WooCommerce puts the zoom button top-left in RTL; the bookmark takes
+   that corner. Same paper circle as the bookmark. */
+.mm-product .woocommerce-product-gallery__trigger {
+    right: 0.75rem !important;
+    left: auto !important;
+    top: 0.75rem !important;
+    background: var(--mm-bg) !important;
+    box-shadow: var(--mm-shadow);
 }
 
 /* ---------- Single product ---------- */
@@ -1246,20 +1048,20 @@ body {
 }
 
 .mm-product .woocommerce-product-gallery {
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius);
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-line);
+    border-radius: var(--mm-r-box);
     overflow: hidden;
 }
 
-.mm-product .wc-block-components-product-price,
-.mm-product .wp-block-woocommerce-product-price {
+.mm-product .wp-block-column > .wc-block-components-product-price,
+.mm-product .wp-block-column > .wp-block-woocommerce-product-price {
     font-size: var(--wp--preset--font-size--x-large) !important;
     font-weight: 900;
 }
 
 .mm-product .wp-block-post-excerpt {
-    color: var(--mm-steel);
+    color: var(--mm-text);
 }
 
 .mm-product form.cart {
@@ -1272,37 +1074,28 @@ body {
 
 .mm-product form.cart .quantity input.qty {
     width: 4.5rem;
-    min-height: 3.25rem;
-    border: 1px solid var(--mm-field-border);
-    border-radius: var(--mm-radius-sm);
-    background: var(--mm-paper);
-    font-family: inherit;
+    min-height: 3rem;
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-field-line);
+    border-radius: var(--mm-r-field);
     font-size: 1rem;
     text-align: center;
 }
 
-.single_add_to_cart_button,
 .mm-product form.cart .single_add_to_cart_button {
-    min-height: 3.25rem;
+    min-height: 3rem;
     padding: 0 2rem !important;
-    background: var(--mm-red) !important;
-    color: var(--mm-paper) !important;
-    border: 0 !important;
-    border-radius: var(--mm-radius-sm) !important;
-    font-family: inherit;
-    font-size: 1.0625rem !important;
-    font-weight: 800 !important;
-}
-
-.single_add_to_cart_button:hover {
-    background: var(--mm-red-dark) !important;
+    border-radius: var(--mm-r-field) !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
 }
 
 /* Product facts ([motomarket_product_facts]) */
 .mm-facts {
     margin: 1.5rem 0 0;
-    padding: 0;
-    border-block-start: 1px solid var(--mm-rule);
+    padding: 0.25rem 1.25rem;
+    background: var(--mm-surface);
+    border-radius: var(--mm-r-box);
     font-size: 0.9375rem;
 }
 
@@ -1311,35 +1104,29 @@ body {
     grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
     gap: 1rem;
     padding-block: 0.65rem;
-    border-block-end: 1px solid var(--mm-rule);
+    border-block-end: 1px solid var(--mm-line);
+}
+
+.mm-facts__row:last-child {
+    border-block-end: 0;
 }
 
 .mm-facts dt {
     margin: 0;
-    color: var(--mm-steel);
+    color: var(--mm-muted);
     font-weight: 600;
 }
 
 .mm-facts dd {
     margin: 0;
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     overflow-wrap: anywhere;
 }
 
 .mm-facts a {
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     font-weight: 700;
     text-underline-offset: 0.3em;
-}
-
-.mm-facts a:hover {
-    color: var(--mm-red);
-}
-
-/* WooCommerce puts the zoom button top-left in RTL; the bookmark takes that corner. */
-.mm-product .woocommerce-product-gallery__trigger {
-    right: 0.5em !important;
-    left: auto !important;
 }
 
 .mm-product .wp-block-woocommerce-product-details {
@@ -1347,44 +1134,117 @@ body {
 }
 
 .mm-product .woocommerce-tabs ul.tabs li a {
-    color: var(--mm-graphite);
+    color: var(--mm-text);
     font-weight: 700;
 }
 
-/* ---------- Forms, cart and checkout ---------- */
+.mm-product .woocommerce-tabs ul.tabs li.active a {
+    color: var(--mm-ink);
+}
 
-:where(input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], input[type="search"], select, textarea) {
-    border-color: var(--mm-field-border);
-    border-radius: var(--mm-radius-sm);
-    font-family: inherit;
+/* ---------- Forms (WordPress and WooCommerce markup) ---------- */
+
+:where(input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], input[type="search"], select, textarea):not([class*="tw:"]) {
+    background-color: var(--mm-bg);
+    color: var(--mm-ink);
+    border: 1px solid var(--mm-field-line);
+    border-radius: var(--mm-r-field);
 }
 
 .wc-block-components-text-input input,
 .wc-block-components-combobox .wc-block-components-combobox-control input,
-.wc-block-components-select select {
-    border-color: var(--mm-field-border) !important;
-    border-radius: var(--mm-radius-sm) !important;
+.wc-block-components-select select,
+.wc-blocks-components-select__select {
+    background-color: var(--mm-bg) !important;
+    border-color: var(--mm-field-line) !important;
+    border-radius: var(--mm-r-field) !important;
 }
 
+.wc-block-components-text-input input:focus,
+.wc-block-components-combobox .wc-block-components-combobox-control input:focus,
+.wc-blocks-components-select__select:focus {
+    border-color: var(--mm-ink) !important;
+    box-shadow: 0 0 0 1px var(--mm-ink) !important;
+}
+
+.wc-block-components-checkbox .wc-block-components-checkbox__input[type="checkbox"]:checked {
+    background: var(--mm-ink);
+    border-color: var(--mm-ink);
+}
+
+.wc-block-components-checkbox .wc-block-components-checkbox__mark {
+    fill: var(--mm-on-ink);
+}
+
+.wc-block-components-radio-control__input:checked {
+    border-color: var(--mm-ink);
+}
+
+.wc-block-components-radio-control__input:checked::before {
+    background: var(--mm-ink);
+}
+
+/* Primary actions WooCommerce renders (silk btn-primary). */
 .wc-block-cart__submit-button,
 .wc-block-components-checkout-place-order-button,
 .wc-block-mini-cart__footer-checkout,
-.woocommerce a.checkout-button {
-    background: var(--mm-red) !important;
-    color: var(--mm-paper) !important;
-    border-radius: var(--mm-radius-sm) !important;
-    font-weight: 800 !important;
+.woocommerce a.checkout-button,
+.woocommerce .woocommerce-Button,
+.woocommerce button.button,
+.woocommerce a.button.alt {
+    background: var(--mm-ink) !important;
+    color: var(--mm-on-ink) !important;
+    border: 0 !important;
+    border-radius: var(--mm-r-field) !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
 }
 
 .wc-block-cart__submit-button:hover,
-.wc-block-components-checkout-place-order-button:hover {
-    background: var(--mm-red-dark) !important;
+.wc-block-components-checkout-place-order-button:hover,
+.wc-block-mini-cart__footer-checkout:hover,
+.woocommerce a.checkout-button:hover,
+.woocommerce .woocommerce-Button:hover,
+.woocommerce button.button:hover,
+.woocommerce a.button.alt:hover {
+    background: var(--mm-ink-hover) !important;
+    color: var(--mm-on-ink) !important;
+}
+
+/* Secondary actions (silk btn-outline). */
+.wc-block-mini-cart__footer-cart,
+.woocommerce-MyAccount-content a.button:not(.alt),
+.woocommerce-orders-table a.button {
+    background: transparent !important;
+    color: var(--mm-ink) !important;
+    border: 2px solid var(--mm-ink) !important;
+    border-radius: var(--mm-r-field) !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+.wc-block-mini-cart__footer-cart:hover,
+.woocommerce-MyAccount-content a.button:not(.alt):hover,
+.woocommerce-orders-table a.button:hover {
+    background: var(--mm-ink) !important;
+    color: var(--mm-on-ink) !important;
 }
 
 .wc-block-components-totals-footer-item .wc-block-components-totals-item__value,
 .wc-block-cart-item__total .wc-block-components-product-price {
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     font-weight: 800;
+}
+
+.wc-block-components-sidebar .wc-block-components-panel,
+.wp-block-woocommerce-checkout-order-summary-block,
+.wc-block-cart__sidebar .wc-block-components-sidebar {
+    border-radius: var(--mm-r-box);
+}
+
+.wp-block-woocommerce-checkout-order-summary-block {
+    background: var(--mm-surface);
+    border: 0 !important;
 }
 
 .wp-block-woocommerce-cart,
@@ -1392,7 +1252,65 @@ body {
     margin-block-end: 3rem;
 }
 
-/* Checkout header and my account */
+/* WooCommerce's own cart template has no page padding. */
+body.woocommerce-cart main.wp-block-group {
+    padding-block-start: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+/* "New in store" grid on the empty cart: same card as the shop. */
+.wc-block-grid__product {
+    padding: 0.75rem 0.75rem 1rem !important;
+    background: var(--mm-bg);
+    border: 1px solid var(--mm-line) !important;
+    border-radius: var(--mm-r-box);
+}
+
+.wc-block-grid__product-image img {
+    border-radius: var(--mm-r-field);
+}
+
+/* ---------- Notices (silk alerts) ---------- */
+
+.wc-block-components-notice-banner,
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-error {
+    border: 0 !important;
+    border-radius: var(--mm-r-box) !important;
+}
+
+.wc-block-components-notice-banner.is-error,
+.woocommerce-error {
+    background: var(--color-error, #FF7878) !important;
+    color: var(--color-error-content, #800001) !important;
+}
+
+.wc-block-components-notice-banner.is-success,
+.woocommerce-message {
+    background: var(--color-success, #AFD89E) !important;
+    color: var(--color-success-content, #052800) !important;
+}
+
+.wc-block-components-notice-banner.is-info,
+.wc-block-components-notice-banner.is-warning,
+.woocommerce-info {
+    background: var(--color-info, #78C8FF) !important;
+    color: var(--color-info-content, #003162) !important;
+}
+
+.wc-block-components-notice-banner > svg {
+    background: currentColor !important;
+    fill: var(--mm-bg) !important;
+}
+
+.wc-block-components-notice-banner a,
+.woocommerce-message a,
+.woocommerce-info a,
+.woocommerce-error a {
+    color: inherit !important;
+}
+
+/* ---------- Checkout header ---------- */
 
 .mm-header__back {
     margin: 0;
@@ -1401,17 +1319,15 @@ body {
 }
 
 .mm-header__back a {
-    color: var(--mm-on-dark);
+    color: var(--mm-ink);
     text-underline-offset: 0.35em;
-}
-
-.mm-header__back a:hover {
-    color: var(--mm-paper);
 }
 
 .mm-checkout__title {
     margin-block-end: 1.5rem;
 }
+
+/* ---------- My account ---------- */
 
 .woocommerce-account .woocommerce {
     display: grid;
@@ -1429,10 +1345,31 @@ body {
     grid-column: 1 / -1;
 }
 
+/* Signed out: only the sign-in card. */
+.woocommerce-account .woocommerce:has(> .mm-auth) {
+    display: block;
+}
+
 .woocommerce-account .woocommerce-MyAccount-navigation,
 .woocommerce-account .woocommerce-MyAccount-content {
     float: none;
     width: auto;
+}
+
+.woocommerce-MyAccount-content {
+    min-width: 0;
+}
+
+/* Account menu, shaped like a daisyUI menu. */
+.woocommerce-MyAccount-navigation ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    background: var(--mm-surface);
+    border-radius: var(--mm-r-box);
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation ul li {
@@ -1441,79 +1378,60 @@ body {
     border: 0;
 }
 
-.woocommerce-account .woocommerce-MyAccount-navigation ul li + li {
-    border-block-start: 1px solid var(--mm-rule);
-}
-
-.woocommerce-MyAccount-navigation ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius);
-    overflow: hidden;
-}
-
 .woocommerce-MyAccount-navigation li a {
     display: block;
-    padding: 0.75rem 1rem;
-    color: var(--mm-graphite);
+    padding: 0.6rem 0.9rem;
+    color: var(--mm-text);
+    border-radius: var(--mm-r-field);
     font-weight: 600;
     text-decoration: none;
 }
 
 .woocommerce-MyAccount-navigation li a:hover {
-    background: var(--mm-zinc);
+    color: var(--mm-ink);
+    background: var(--mm-line);
 }
 
 .woocommerce-MyAccount-navigation li.is-active a {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
+    color: var(--mm-on-ink);
+    background: var(--mm-ink);
 }
 
-.woocommerce-MyAccount-content {
-    min-width: 0;
+.woocommerce-account .woocommerce-orders-table,
+.woocommerce-account table.shop_table {
+    border: 1px solid var(--mm-line);
+    border-radius: var(--mm-r-box);
+    border-collapse: separate;
+    overflow: hidden;
 }
 
-.woocommerce-account .woocommerce-form-login,
-.woocommerce-account .woocommerce-form-register {
-    padding: 1.5rem;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius);
-}
-
-/* Mobile sign-in (motomarket-core templates/myaccount-form-login-mobile.php) */
-.woocommerce-account .woocommerce:has(> .mm-auth) {
-    display: block;
-}
-
+/* Mobile sign-in card (motomarket-core templates). daisyUI classes set
+   the look; these rules set width and spacing only. */
 .mm-auth {
     max-width: 26rem;
     margin: 0;
-    padding: 1.75rem 1.5rem 1.5rem;
-    background: var(--mm-paper);
-    border: 1px solid var(--mm-rule);
-    border-block-start: 3px solid var(--mm-red);
-    border-radius: var(--mm-radius);
+}
+
+.mm-auth .tw\:card-body {
+    gap: 0.25rem;
 }
 
 .mm-auth__title {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.25rem;
+    color: var(--mm-ink);
     font-size: var(--wp--preset--font-size--large);
     font-weight: 900;
 }
 
 .mm-auth__lead {
-    margin: 0 0 1.25rem;
-    color: var(--mm-steel);
+    margin: 0 0 1rem;
+    color: var(--mm-text);
     font-size: 0.9375rem;
     line-height: 1.9;
 }
 
 .mm-auth__lead strong {
-    color: var(--mm-graphite);
+    color: var(--mm-ink);
     unicode-bidi: isolate;
 }
 
@@ -1524,66 +1442,23 @@ body {
 }
 
 .mm-auth__label {
-    font-weight: 700;
+    color: var(--mm-ink);
     font-size: 0.9375rem;
+    font-weight: 700;
 }
 
 .mm-auth__input {
-    width: 100%;
-    min-height: 3.25rem;
-    padding: 0 1rem;
-    border: 1px solid var(--mm-field-border);
-    border-radius: var(--mm-radius-sm);
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
-    font-family: inherit;
-    font-size: 1.125rem;
     letter-spacing: 0.04em;
-    text-align: left;
-    box-sizing: border-box;
 }
 
 .mm-auth__input--code {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     letter-spacing: 0.4em;
     text-align: center;
 }
 
-.mm-auth__input:focus-visible {
-    outline: 2px solid var(--mm-red);
-    outline-offset: 1px;
-    border-color: var(--mm-graphite);
-}
-
-.mm-auth__submit {
-    min-height: 3.25rem;
-    margin-block-start: 0.5rem;
-    border: 0;
-    border-radius: var(--mm-radius-sm);
-    background: var(--mm-red);
-    color: var(--mm-paper);
-    font-family: inherit;
-    font-size: 1.0625rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.mm-auth__submit:hover {
-    background: var(--mm-red-dark);
-}
-
-.mm-auth__submit:focus-visible {
-    outline: 2px solid var(--mm-graphite);
-    outline-offset: 2px;
-}
-
 .mm-auth__dev {
     margin: 0 0 1rem;
-    padding: 0.65rem 0.85rem;
-    background: #FFF4D6;
-    border: 1px dashed #B7791F;
-    border-radius: var(--mm-radius-sm);
-    color: #5C3D0A;
     font-size: 0.875rem;
 }
 
@@ -1593,39 +1468,16 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-block-start: 1rem;
+    margin-block-start: 0.75rem;
 }
 
 .mm-auth__secondary form {
     margin: 0;
 }
 
-.mm-auth__link {
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    color: var(--mm-graphite);
-    font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-}
-
-.mm-auth__link:hover {
-    color: var(--mm-red);
-}
-
-.mm-auth__link:disabled {
-    color: var(--mm-steel);
-    text-decoration: none;
-    cursor: default;
-}
-
 .mm-auth__privacy {
     margin-block-start: 1rem;
-    color: var(--mm-steel);
+    color: var(--mm-muted);
     font-size: 0.8125rem;
     line-height: 1.9;
 }
@@ -1635,23 +1487,16 @@ body {
 }
 
 .mm-auth__staff {
-    margin: 1.25rem 0 0;
+    margin: 1rem 0 0;
     padding-block-start: 1rem;
-    border-block-start: 1px solid var(--mm-rule);
-    color: var(--mm-steel);
+    border-block-start: 1px solid var(--mm-line);
+    color: var(--mm-muted);
     font-size: 0.875rem;
 }
 
-.mm-auth__staff a {
-    color: var(--mm-graphite);
-    font-weight: 700;
-}
-
-@media (max-width: 781px) {
-    .woocommerce-account .woocommerce {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.5rem;
-    }
+/* My Account > نشان‌شده‌ها */
+.mm-bookmarks.motomarket-store-products ul.products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* ---------- Pagination ---------- */
@@ -1677,38 +1522,43 @@ body {
     min-width: 2.5rem;
     min-height: 2.5rem;
     padding: 0 0.75rem;
-    background: var(--mm-paper);
-    color: var(--mm-graphite);
-    border: 1px solid var(--mm-rule);
-    border-radius: var(--mm-radius-sm);
+    background: var(--mm-surface);
+    color: var(--mm-ink);
+    border-radius: var(--mm-r-field);
+    font-weight: 600;
     text-decoration: none;
 }
 
 .wp-block-query-pagination .page-numbers.current,
 .motomarket-store-pagination .page-numbers.current {
-    background: var(--mm-graphite);
-    color: var(--mm-paper);
-    border-color: var(--mm-graphite);
+    background: var(--mm-ink);
+    color: var(--mm-on-ink);
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer (ink) ---------- */
 
 .mm-footer {
     padding-block: 3rem 1.5rem;
-    background: var(--mm-graphite);
+    background: var(--mm-ink);
     color: var(--mm-on-dark-muted);
     font-size: 0.9375rem;
 }
 
 .mm-footer a {
-    color: var(--mm-on-dark);
+    color: var(--mm-on-dark-muted);
     text-decoration: none;
 }
 
 .mm-footer a:hover {
-    color: var(--mm-paper);
+    color: var(--mm-on-ink);
     text-decoration: underline;
-    text-decoration-color: var(--mm-red);
+    text-underline-offset: 0.35em;
+}
+
+.mm-footer .mm-brand a,
+.mm-footer .mm-brand a:hover {
+    color: var(--mm-on-dark);
+    text-decoration: none;
 }
 
 .mm-footer__cols {
@@ -1726,7 +1576,7 @@ body {
 
 .mm-footer__title {
     margin: 0 0 0.6rem;
-    color: var(--mm-paper);
+    color: var(--mm-on-dark);
     font-size: 1rem;
     font-weight: 800;
 }
@@ -1744,8 +1594,8 @@ body {
 .mm-footer__legal {
     margin: 2.5rem auto 0;
     padding-block-start: 1.25rem;
-    border-block-start: 1px solid #3A4246;
-    color: #8C9693;
+    border-block-start: 1px solid color-mix(in oklab, var(--mm-on-dark-muted) 22%, transparent);
+    color: color-mix(in oklab, var(--mm-on-dark-muted) 80%, var(--mm-ink));
     font-size: 0.8125rem;
 }
 
@@ -1760,13 +1610,13 @@ body {
     .mm-stores__grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
+
+    .mm-bookmarks.motomarket-store-products ul.products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 781px) {
-    .mm-policies__list {
-        gap: 1.25rem;
-    }
-
     /* Header search drops to its own full-width row under brand and menu. */
     .mm-header .mm-header__bar {
         flex-wrap: wrap;
@@ -1777,6 +1627,11 @@ body {
         flex: 1 1 100%;
         order: 10;
         max-width: none;
+    }
+
+    .woocommerce-account .woocommerce {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
     }
 }
 
@@ -1795,9 +1650,11 @@ body {
     }
 
     .mm-hero {
-        padding-block: 2.75rem 3rem;
+        width: calc(100% - 1.5rem);
+        margin-top: 0.75rem !important;
+        padding: 2.25rem 1.25rem 2.5rem !important;
         background-image:
-            linear-gradient(rgba(28, 33, 36, 0.9), rgba(28, 33, 36, 0.9)),
+            linear-gradient(color-mix(in oklab, var(--mm-ink) 90%, transparent), color-mix(in oklab, var(--mm-ink) 90%, transparent)),
             url("assets/images/motomarket-hero-background.png");
     }
 
@@ -1806,36 +1663,18 @@ body {
         margin-block-end: 1.5rem;
     }
 
-    .mm-hero .motomarket-home-search {
-        flex-direction: column;
-        box-shadow: none;
-        gap: 0.5rem;
-    }
-
-    .mm-hero .motomarket-home-search input[type="search"],
-    .mm-hero .motomarket-home-search button {
-        min-height: 3.5rem;
-        border-radius: 8px;
-    }
-
-    /* Open suggestions right under the field, over the stacked button. */
-    .mm-hero .motomarket-home-search .motomarket-search-suggestions {
-        top: 3.5rem;
-        margin-top: 4px;
-    }
-
     .mm-hero__search-row {
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.6rem;
     }
 
     .mm-hero .mm-hero__stores a {
         flex: 1 1 auto;
-        min-height: 3.5rem;
     }
 
     .motomarket-category-grid,
-    .motomarket-store-products ul.products {
+    .motomarket-store-products ul.products,
+    .mm-bookmarks.motomarket-store-products ul.products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.65rem;
     }
@@ -1855,26 +1694,6 @@ body {
 
     .mm-store-banner {
         padding: 1.25rem;
-    }
-
-    .motomarket-store-search input[type="search"],
-    .motomarket-category-search input[type="search"] {
-        min-height: 3rem;
-    }
-
-    .motomarket-store-search button,
-    .motomarket-category-search button {
-        min-width: 5.5rem;
-        padding: 0 1rem;
-    }
-
-    .motomarket-store-management__actions {
-        flex-direction: column;
-    }
-
-    .motomarket-store-management__link {
-        width: 100%;
-        box-sizing: border-box;
     }
 
     .motomarket-search-suggestion {
