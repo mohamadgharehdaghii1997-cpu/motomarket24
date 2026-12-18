@@ -237,7 +237,64 @@ function motomarket_otp_deliver( $mobile, $code ) {
 }
 
 function motomarket_otp_client_ip() {
-    return isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+    $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+
+    /**
+     * Client IP used for the per-IP code limit. REMOTE_ADDR is the only
+     * value that cannot be forged; behind a trusted reverse proxy or CDN,
+     * return the real client address taken from that proxy's header,
+     * otherwise every customer shares the proxy's limit.
+     *
+     * @param string $ip REMOTE_ADDR.
+     */
+    return (string) apply_filters( 'motomarket_otp_client_ip', $ip );
+}
+
+/**
+ * Per-number lock so that code checks (and sends) for one number run one
+ * at a time; the attempt counter is a read-then-write transient and would
+ * otherwise allow more than MOTOMARKET_OTP_MAX_ATTEMPTS guesses under
+ * parallel requests (audit finding M2). INSERT IGNORE on the unique
+ * option_name is atomic; add_option() is not (it upserts).
+ *
+ * @param string $mobile Normalized number.
+ * @return string Lock name, or '' when another request holds the lock.
+ */
+function motomarket_otp_lock( $mobile ) {
+    global $wpdb;
+
+    $name   = 'mm_otp_lock_' . substr( hash_hmac( 'sha256', 'lock|' . $mobile, wp_salt( 'nonce' ) ), 0, 32 );
+    $now    = time();
+    $insert = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $name, (string) $now );
+
+    if ( 1 === (int) $wpdb->query( $insert ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+        return $name;
+    }
+
+    // Take over a lock left behind by a request that died (older than 15 s).
+    $since = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+
+    if ( $since && ( $now - $since ) > 15 ) {
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, (string) $since ) );
+
+        if ( 1 === (int) $wpdb->query( $insert ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
+            return $name;
+        }
+    }
+
+    return '';
+}
+
+function motomarket_otp_unlock( $name ) {
+    global $wpdb;
+
+    if ( '' !== $name ) {
+        $wpdb->delete( $wpdb->options, array( 'option_name' => $name ) );
+    }
+}
+
+function motomarket_otp_busy_error() {
+    return new WP_Error( 'motomarket_otp_busy', 'درخواست قبلی برای این شماره هنوز در حال بررسی است. چند ثانیه دیگر دوباره امتحان کن.' );
 }
 
 function motomarket_otp_rate_key( $bucket ) {
@@ -273,6 +330,26 @@ function motomarket_otp_rate_add( $bucket, $window ) {
  * @return true|WP_Error
  */
 function motomarket_otp_issue( $mobile ) {
+    $lock = motomarket_otp_lock( $mobile );
+
+    if ( '' === $lock ) {
+        return motomarket_otp_busy_error();
+    }
+
+    try {
+        return motomarket_otp_issue_locked( $mobile );
+    } finally {
+        motomarket_otp_unlock( $lock );
+    }
+}
+
+/**
+ * Body of motomarket_otp_issue(); call only while holding the number's lock.
+ *
+ * @param string $mobile Normalized number.
+ * @return true|WP_Error
+ */
+function motomarket_otp_issue_locked( $mobile ) {
     $key    = motomarket_otp_storage_key( $mobile );
     $record = get_transient( $key );
     $now    = time();
@@ -326,6 +403,27 @@ function motomarket_otp_issue( $mobile ) {
  * @return true|WP_Error
  */
 function motomarket_otp_check( $mobile, $code ) {
+    $lock = motomarket_otp_lock( $mobile );
+
+    if ( '' === $lock ) {
+        return motomarket_otp_busy_error();
+    }
+
+    try {
+        return motomarket_otp_check_locked( $mobile, $code );
+    } finally {
+        motomarket_otp_unlock( $lock );
+    }
+}
+
+/**
+ * Body of motomarket_otp_check(); call only while holding the number's lock.
+ *
+ * @param string $mobile Normalized number.
+ * @param string $code   Code as typed.
+ * @return true|WP_Error
+ */
+function motomarket_otp_check_locked( $mobile, $code ) {
     $key    = motomarket_otp_storage_key( $mobile );
     $record = get_transient( $key );
 
