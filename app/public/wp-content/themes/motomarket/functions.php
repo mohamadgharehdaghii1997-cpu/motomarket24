@@ -617,6 +617,25 @@ add_shortcode( 'motomarket_single_store', 'motomarket_render_single_store_page' 
 
 
 /**
+ * MotoMarket: product_visibility terms that WooCommerce keeps out of search
+ * results; live suggestions follow the same rules (audit finding L2).
+ */
+function motomarket_suggestion_visibility_exclusions() {
+    $names = array( 'exclude-from-search' );
+
+    if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+        $names[] = 'outofstock';
+    }
+
+    return array(
+        'taxonomy' => 'product_visibility',
+        'field'    => 'name',
+        'terms'    => $names,
+        'operator' => 'NOT IN',
+    );
+}
+
+/**
  * MotoMarket: AJAX live product suggestions for a specific store.
  */
 function motomarket_ajax_store_suggestions() {
@@ -643,6 +662,8 @@ function motomarket_ajax_store_suggestions() {
         'posts_per_page' => 6,
         's'              => $term,
         'no_found_rows'  => true,
+        'has_password'   => false,
+        'tax_query'      => array( motomarket_suggestion_visibility_exclusions() ),
         'meta_query'     => array(
             array(
                 'key'     => '_motomarket_shop_id',
@@ -663,6 +684,7 @@ function motomarket_ajax_store_suggestions() {
             in_array( (int) $category->term_id, $allowed_category_ids, true )
         ) {
             $args['tax_query'] = array(
+                motomarket_suggestion_visibility_exclusions(),
                 array(
                     'taxonomy'         => 'product_cat',
                     'field'            => 'term_id',
@@ -728,6 +750,7 @@ function motomarket_ajax_public_suggestions() {
     }
 
     $tax_query = array(
+        motomarket_suggestion_visibility_exclusions(),
         array(
             'taxonomy'         => 'product_cat',
             'field'            => 'term_id',
@@ -742,6 +765,7 @@ function motomarket_ajax_public_suggestions() {
         }
 
         $tax_query = array(
+            motomarket_suggestion_visibility_exclusions(),
             array(
                 'taxonomy'         => 'product_cat',
                 'field'            => 'term_id',
@@ -758,6 +782,7 @@ function motomarket_ajax_public_suggestions() {
             'posts_per_page' => 6,
             's'              => $term,
             'no_found_rows'  => true,
+            'has_password'   => false,
             'tax_query'      => $tax_query,
             'meta_query'     => array(
                 array(
