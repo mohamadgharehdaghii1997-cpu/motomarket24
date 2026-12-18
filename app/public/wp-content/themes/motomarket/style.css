@@ -4,371 +4,598 @@ Theme URI: https://motomarket24.ir
 Description: Custom child theme for MotoMarket.
 Author: MotoMarket
 Template: twentytwentyfive
-Version: 1.0.0
+Version: 2.0.0
 Text Domain: motomarket
 */
 
-/* MotoMarket - Graphite & Silver Homepage Hero */
-.motomarket-hero {
+/* ==========================================================================
+   MotoMarket 2.0 — "parts counter"
+   Zinc page, graphite ink, enamel red only for primary actions and prices.
+   Colours and type come from theme.json presets.
+   ========================================================================== */
+
+:root {
+    --mm-graphite: var(--wp--preset--color--graphite, #1C2124);
+    --mm-zinc: var(--wp--preset--color--zinc, #E8EBE8);
+    --mm-paper: var(--wp--preset--color--paper, #FFFFFF);
+    --mm-steel: var(--wp--preset--color--steel, #545E64);
+    --mm-rule: var(--wp--preset--color--rule, #C5CCCA);
+    --mm-red: var(--wp--preset--color--moto-red, #C1121F);
+    --mm-red-dark: #9C0E19;
+    --mm-petrol: var(--wp--preset--color--petrol, #0F6674);
+    --mm-on-dark: #E3E8E6;
+    --mm-on-dark-muted: #AAB4B1;
+    --mm-field-border: #9AA4A1;
+    --mm-radius-sm: 6px;
+    --mm-radius: 10px;
+    --mm-admin-offset: var(--wp-admin--admin-bar--height, 0px);
+}
+
+/* ---------- Base ---------- */
+
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--mm-petrol);
+    outline-offset: 2px;
+}
+
+.wp-site-blocks {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--mm-admin-offset));
+}
+
+.wp-site-blocks > main,
+.wp-site-blocks > footer {
+    margin-block-start: 0;
+}
+
+.wp-site-blocks > main {
+    flex: 1 0 auto;
+}
+
+/* Readable measure for running text inside MotoMarket sections. */
+.mm-hero__lead,
+.mm-page__lead,
+.mm-policy p,
+.mm-footer__lead {
+    max-width: 62ch;
+}
+
+/* ---------- Header ---------- */
+
+.wp-site-blocks > header.wp-block-template-part {
+    position: sticky;
+    top: var(--mm-admin-offset);
+    z-index: 60;
+}
+
+.mm-header {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+    padding-block: 0.85rem;
+    border-block-end: 3px solid var(--mm-red);
+}
+
+.mm-header__bar {
+    gap: 1.25rem;
+}
+
+/* WooCommerce hooks its account and mini-cart blocks after the navigation. */
+.mm-header__bar > .mm-nav {
+    margin-inline-start: auto;
+}
+
+.mm-header .wp-block-woocommerce-customer-account a,
+.mm-header .wc-block-mini-cart__button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem;
+    color: var(--mm-paper);
+    border-radius: var(--mm-radius-sm);
+}
+
+.mm-header .wp-block-woocommerce-customer-account a:hover,
+.mm-header .wc-block-mini-cart__button:hover {
+    color: var(--mm-paper);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.mm-header .wp-block-woocommerce-customer-account svg,
+.mm-header .wc-block-mini-cart__icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: currentColor;
+}
+
+.mm-header .wc-block-mini-cart__badge {
+    background: var(--mm-red);
+    color: var(--mm-paper);
+    border: 0;
+    font-weight: 700;
+}
+
+.mm-brand {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.mm-brand a,
+.mm-brand a:hover {
+    color: var(--mm-paper);
+    text-decoration: none;
+}
+
+.mm-nav {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.mm-nav .wp-block-navigation__container {
+    gap: 0.25rem 1.6rem;
+}
+
+.mm-nav .wp-block-navigation-item__content {
+    padding-block: 0.4rem;
+    color: var(--mm-on-dark);
+    text-decoration: none;
+    border-block-end: 2px solid transparent;
+}
+
+.mm-nav .wp-block-navigation-item__content:hover,
+.mm-nav .current-menu-item > .wp-block-navigation-item__content {
+    color: var(--mm-paper);
+    border-block-end-color: var(--mm-red);
+}
+
+.mm-nav .wp-block-navigation__responsive-container-open,
+.mm-nav .wp-block-navigation__responsive-container-close {
+    color: var(--mm-paper);
+}
+
+.mm-nav .wp-block-navigation__responsive-container.is-menu-open {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+    padding: 1.5rem;
+}
+
+.mm-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+    gap: 1rem;
+    font-size: 1.25rem;
+}
+
+.mm-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+    color: var(--mm-paper);
+}
+
+/* ---------- Homepage hero: the parts counter ---------- */
+
+.mm-home {
+    padding-block-end: 0;
+}
+
+.mm-hero {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
-    border: 1px solid #555B60;
-    border-radius: 22px;
-    background-color: #202326;
+    padding-block: clamp(3.5rem, 9vw, 7.5rem);
+    background-color: var(--mm-graphite);
     background-image:
-        linear-gradient(
-            90deg,
-            rgba(20, 22, 24, 0.82) 0%,
-            rgba(20, 22, 24, 0.58) 52%,
-            rgba(20, 22, 24, 0.28) 100%
-        ),
+        linear-gradient(to left, rgba(28, 33, 36, 0.94) 0%, rgba(28, 33, 36, 0.82) 48%, rgba(28, 33, 36, 0.45) 100%),
         url("assets/images/motomarket-hero-background.png");
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
-    box-shadow: 0 18px 45px rgba(20, 22, 24, 0.16);
+    color: var(--mm-paper);
 }
 
-.motomarket-hero > * {
-    position: relative;
-    z-index: 1;
+.mm-hero__inner {
+    max-width: 44rem;
 }
 
-.motomarket-hero h1 {
-    color: #FFFFFF !important;
-    line-height: 1.6;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+.mm-hero__title {
+    margin: 0 0 1rem;
+    color: var(--mm-paper);
+    font-size: var(--wp--preset--font-size--xx-large);
+    font-weight: 900;
+    line-height: 1.3;
 }
 
-.motomarket-hero p {
-    color: #F0F0EE !important;
-    line-height: 2;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+.mm-hero__lead {
+    margin: 0 0 2rem;
+    color: var(--mm-on-dark);
+    font-size: var(--wp--preset--font-size--large);
+    line-height: 1.9;
 }
 
-.motomarket-hero .wp-block-button__link {
-    color: #202326 !important;
-    background: linear-gradient(135deg, #E1E3E4, #AEB4B8) !important;
-    border: 1px solid #F0F0EE;
-    border-radius: 9px;
+.mm-hero__alt {
+    margin: 1.1rem 0 0;
+    color: var(--mm-on-dark-muted);
+    font-size: 0.9375rem;
+}
+
+.mm-hero__alt a {
+    color: var(--mm-paper);
     font-weight: 700;
-    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-underline-offset: 0.35em;
 }
 
-.motomarket-hero .wp-block-button__link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+.mm-hero__alt a:hover {
+    color: var(--mm-paper);
+    text-decoration-color: var(--mm-red);
 }
 
-@media (max-width: 600px) {
-    .motomarket-hero {
-        background-position: center;
-        border-radius: 16px;
-    }
-
-    .motomarket-hero h1 {
-        font-size: 30px !important;
-    }
-
-    .motomarket-hero p {
-        font-size: 16px !important;
-    }
+/* Search form rendered by [motomarket_home_search_form]. */
+.mm-hero .motomarket-home-search {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
 }
 
-/* MotoMarket - Product Category Grid */
+.mm-hero .motomarket-home-search input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-start-start-radius: 8px;
+    border-end-start-radius: 8px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--mm-paper);
+    color: var(--mm-graphite);
+    font-family: inherit;
+    font-size: 1.125rem;
+}
+
+.mm-hero .motomarket-home-search input[type="search"]::placeholder {
+    color: #6B7479;
+}
+
+.mm-hero .motomarket-home-search button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 4rem;
+    padding: 0 2.25rem;
+    border: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    background: var(--mm-red);
+    color: var(--mm-paper);
+    font-family: inherit;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mm-hero .motomarket-home-search button:hover {
+    background: var(--mm-red-dark);
+}
+
+.mm-hero .motomarket-home-search .motomarket-search-suggestions {
+    inset-inline: 0;
+    width: 100%;
+    margin-top: 6px;
+    border-radius: 8px;
+    color: var(--mm-graphite);
+}
+
+/* ---------- Sections ---------- */
+
+.mm-section {
+    padding-block: clamp(2.75rem, 6vw, 4.5rem);
+}
+
+.mm-section + .mm-section {
+    padding-block-start: 0;
+}
+
+.mm-section__head {
+    margin-block-end: 1.5rem;
+    gap: 0.5rem 2rem;
+}
+
+.mm-section__title,
+.motomarket-category-heading {
+    margin: 0;
+    color: var(--mm-graphite);
+    font-size: var(--wp--preset--font-size--x-large);
+    font-weight: 800;
+    line-height: 1.45;
+}
+
+.mm-section__more {
+    margin: 0;
+    font-weight: 700;
+}
+
+.mm-section__more a {
+    text-underline-offset: 0.35em;
+}
+
+/* ---------- Category tiles ([motomarket_product_categories] and store page) ---------- */
+
 .motomarket-category-section {
     width: 100%;
-    margin: 28px auto 42px;
+    margin: 0 auto 2.5rem;
 }
 
 .motomarket-category-heading {
-    margin: 0 0 22px;
-    color: #202326;
-    font-size: 25px;
-    font-weight: 800;
-    line-height: 1.7;
+    margin-block-end: 1.5rem;
 }
 
 .motomarket-category-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 1rem;
 }
 
 .motomarket-category-card {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     min-width: 0;
-    padding: 10px;
-    color: #202326;
+    overflow: hidden;
+    color: var(--mm-graphite);
     text-decoration: none;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid #AEB4B8;
-    border-radius: 15px;
-    box-shadow: 0 4px 14px rgba(32, 35, 38, 0.07);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius);
+    transition: border-color 0.15s ease;
 }
 
 .motomarket-category-card:hover {
-    color: #202326;
-    transform: translateY(-4px);
-    box-shadow: 0 9px 22px rgba(32, 35, 38, 0.13);
+    color: var(--mm-graphite);
+    border-color: var(--mm-graphite);
 }
 
 .motomarket-category-card__image {
     display: block;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: auto;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 10px;
+    background: var(--mm-zinc);
 }
 
 .motomarket-category-card__title {
     display: block;
-    padding: 13px 5px 9px;
-    color: #202326;
-    font-size: 16px;
+    padding: 0.8rem 1rem 0.9rem;
+    border-block-start: 1px solid var(--mm-rule);
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 1.8;
+    line-height: 1.6;
+    text-align: start;
 }
 
-@media (max-width: 768px) {
-    .motomarket-category-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .motomarket-category-heading {
-        font-size: 21px;
-        margin-bottom: 16px;
-    }
-
-    .motomarket-category-card {
-        padding: 7px;
-        border-radius: 12px;
-    }
-
-    .motomarket-category-card__title {
-        font-size: 14px;
-        padding: 9px 3px 6px;
-    }
+.motomarket-category-card:hover .motomarket-category-card__title {
+    color: var(--mm-red);
 }
 
+/* ---------- Store signboards ---------- */
 
-/* MotoMarket - Homepage Benefits Section */
-.motomarket-benefits-section {
-    width: 100%;
-    margin: 0 auto 48px;
-    padding: 28px;
-    background: #F2F1ED;
-    border: 1px solid #E2E0D9;
-    border-radius: 20px;
-    box-sizing: border-box;
+.mm-stores__grid {
+    gap: 1rem;
 }
 
-.motomarket-benefits-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.motomarket-benefit-card {
-    min-width: 0;
-    padding: 25px 16px;
-    text-align: center;
-    background: #FFFFFF;
-    border: 1px solid #D8D6CF;
-    border-radius: 15px;
-    box-shadow: 0 4px 14px rgba(32, 35, 38, 0.045);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.motomarket-benefit-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(32, 35, 38, 0.09);
-}
-
-.motomarket-benefit-icon {
+.mm-store-sign {
+    position: relative;
     display: flex;
-    width: 54px;
-    height: 54px;
-    margin: 0 auto 14px;
-    align-items: center;
-    justify-content: center;
-    color: #A99F89;
-    background: #F3F1EC;
-    border: 1px solid #D9D3C6;
-    border-radius: 14px;
-}
-
-.motomarket-benefit-icon svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.motomarket-benefit-card h3 {
-    margin: 0 0 9px;
-    color: #202326;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1.8;
-}
-
-.motomarket-benefit-card p {
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 8.5rem;
     margin: 0;
-    color: #62666A;
-    font-size: 14px;
-    line-height: 2;
+    padding: 1.35rem 1.5rem 1.25rem;
+    background: var(--mm-graphite);
+    color: var(--mm-on-dark);
+    border-block-start: 5px solid var(--mm-red);
+    border-radius: var(--mm-radius);
+    transition: background-color 0.15s ease;
 }
 
-@media (max-width: 900px) {
-    .motomarket-benefits-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.mm-store-sign:hover {
+    background: #2A3135;
 }
 
-@media (max-width: 600px) {
-    .motomarket-benefits-section {
-        padding: 14px;
-        margin-bottom: 32px;
-        border-radius: 15px;
-    }
-
-    .motomarket-benefits-grid {
-        gap: 12px;
-    }
-
-    .motomarket-benefit-card {
-        padding: 19px 10px;
-        border-radius: 12px;
-    }
-
-    .motomarket-benefit-card h3 {
-        font-size: 14px;
-    }
-
-    .motomarket-benefit-card p {
-        font-size: 12px;
-    }
-
-    .motomarket-benefit-icon {
-        width: 46px;
-        height: 46px;
-    }
-
-    .motomarket-benefit-icon svg {
-        width: 26px;
-        height: 26px;
-    }
+.mm-store-sign:focus-within {
+    outline: 3px solid var(--mm-petrol);
+    outline-offset: 2px;
 }
 
+.mm-store-sign__name {
+    margin: 0;
+    color: var(--mm-paper);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.5;
+}
 
-/* MotoMarket - Clickable first benefit card */
-.motomarket-benefit-card {
-    display: block;
-    color: inherit;
+.mm-store-sign__name a {
+    color: var(--mm-paper);
     text-decoration: none;
 }
 
-.motomarket-benefit-card:hover,
-.motomarket-benefit-card:focus {
-    color: #202326;
+.mm-store-sign__name a:focus-visible {
+    outline: none;
 }
 
-.motomarket-benefit-card:focus-visible {
-    outline: 2px solid #A99F89;
-    outline-offset: 4px;
+.mm-store-sign__name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 
-/* MotoMarket - Homepage product search form */
-.motomarket-search-card {
-    cursor: default;
+.mm-store-sign__text,
+.mm-store-sign__text p {
+    margin: 0.6rem 0 0;
+    color: var(--mm-on-dark-muted);
+    font-size: 0.9375rem;
+    line-height: 1.8;
 }
 
-.motomarket-home-search {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    width: 100%;
-    margin-top: 15px;
+.mm-store-sign__text .wp-block-post-excerpt__more-text {
+    display: none;
 }
 
-.motomarket-home-search input[type="search"] {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    min-height: 42px;
-    padding: 9px 12px;
-    border: 1px solid #D8D6CF;
-    border-radius: 8px;
-    background: #FFFFFF;
-    color: #202326;
-    font-family: inherit;
-    font-size: 13px;
-    text-align: right;
-}
-
-.motomarket-home-search button {
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 14px;
-    border: 1px solid #202326;
-    border-radius: 8px;
-    background: #202326;
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 14px;
+.mm-store-sign__cta {
+    margin: 1.1rem 0 0;
+    color: var(--mm-paper);
+    font-size: 0.875rem;
     font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease;
+    text-decoration: underline;
+    text-decoration-color: var(--mm-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
 }
 
-.motomarket-home-search button:hover {
-    background: #3A3E42;
+/* ---------- Buying policies ---------- */
+
+.mm-policies .mm-section__title {
+    margin-block-end: 1.5rem;
 }
 
-.motomarket-home-search input[type="search"]:focus-visible,
-.motomarket-home-search button:focus-visible {
-    outline: 2px solid #A99F89;
-    outline-offset: 3px;
+.mm-policies__list {
+    gap: 2rem;
 }
 
-/* MotoMarket - Individual store page */
+.mm-policy {
+    padding-block-start: 1rem;
+    border-block-start: 3px solid var(--mm-graphite);
+}
+
+.mm-policy__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+}
+
+.mm-policy p {
+    margin: 0;
+    color: var(--mm-steel);
+    line-height: 1.95;
+}
+
+/* ---------- Inner pages ---------- */
+
+.mm-page {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.mm-page__head {
+    margin-block-end: 2rem;
+}
+
+.mm-page__title,
+.mm-catalog .wp-block-query-title,
+.mm-product .wp-block-post-title {
+    margin: 0;
+    font-size: var(--wp--preset--font-size--x-large);
+    font-weight: 900;
+    line-height: 1.4;
+}
+
+.mm-catalog .wp-block-query-title {
+    margin-block-end: 1.75rem;
+}
+
+.mm-catalog .motomarket-category-heading {
+    font-size: var(--wp--preset--font-size--large);
+}
+
+.mm-page__lead {
+    margin: 0.5rem 0 0;
+    color: var(--mm-steel);
+}
+
+.mm-empty {
+    padding: 1.25rem 1.5rem;
+    background: var(--mm-paper);
+    border: 1px dashed var(--mm-field-border);
+    border-radius: var(--mm-radius);
+}
+
+.woocommerce-breadcrumb,
+.wc-block-breadcrumbs,
+.wp-block-woocommerce-breadcrumbs {
+    color: var(--mm-steel);
+    font-size: 0.875rem;
+}
+
+.wp-block-woocommerce-breadcrumbs a,
+.woocommerce-breadcrumb a {
+    color: var(--mm-steel);
+}
+
+/* ---------- Store page ---------- */
+
+.mm-store-banner {
+    margin-block-end: 2rem;
+    padding: 1.5rem 1.75rem;
+    background: var(--mm-graphite);
+    color: var(--mm-on-dark);
+    border-block-start: 6px solid var(--mm-red);
+    border-radius: var(--mm-radius);
+}
+
+.mm-store-banner__kicker {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+}
+
+.mm-store-banner__kicker a {
+    color: var(--mm-on-dark-muted);
+}
+
+.mm-store-banner__kicker a:hover {
+    color: var(--mm-paper);
+}
+
+.mm-store-banner__name {
+    margin: 0;
+    color: var(--mm-paper);
+    font-size: var(--wp--preset--font-size--xx-large);
+    font-weight: 900;
+    line-height: 1.3;
+}
+
 .motomarket-store-page {
     width: 100%;
-    margin: 28px auto 50px;
+    margin: 0 auto;
     direction: rtl;
 }
 
-/* MotoMarket - Store owner management bar */
 .motomarket-store-management {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 0.85rem;
     width: 100%;
     box-sizing: border-box;
-    padding: 18px 20px;
-    margin: 0 0 24px;
-    border: 1px solid #D9D5CA;
-    border-radius: 14px;
-    background: #F8F7F4;
-    direction: rtl;
+    margin: 0 0 1.75rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-inline-start: 4px solid var(--mm-petrol);
+    border-radius: var(--mm-radius-sm);
 }
 
 .motomarket-store-management__title {
-    color: #202326;
-    font-size: 18px;
+    color: var(--mm-graphite);
+    font-size: 1.0625rem;
     font-weight: 800;
     line-height: 1.7;
 }
@@ -376,7 +603,7 @@ Text Domain: motomarket
 .motomarket-store-management__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 0.6rem;
     width: 100%;
 }
 
@@ -384,95 +611,292 @@ Text Domain: motomarket
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
-    padding: 9px 20px;
-    border: 1px solid #202326;
-    border-radius: 9px;
-    background: #202326;
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 14px;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+    border-radius: var(--mm-radius-sm);
+    font-size: 0.9375rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background 0.2s ease;
 }
 
 .motomarket-store-management__link:hover {
-    background: #3A3E42;
-    color: #FFFFFF;
-}
-
-.motomarket-store-management__link:focus-visible {
-    outline: 2px solid #A99F89;
-    outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-    .motomarket-store-management__actions {
-        flex-direction: column;
-    }
-
-    .motomarket-store-management__link {
-        width: 100%;
-        box-sizing: border-box;
-    }
+    background: var(--mm-steel);
+    color: var(--mm-paper);
 }
 
 .motomarket-store-search {
+    position: relative;
     display: flex;
-    gap: 10px;
+    gap: 0;
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto 35px;
+    max-width: 44rem;
+    margin: 0 0 2.5rem;
 }
 
-.motomarket-store-search input[type="search"] {
+.motomarket-store-search input[type="search"],
+.motomarket-category-search input[type="search"] {
     flex: 1;
     min-width: 0;
-    min-height: 48px;
-    padding: 10px 15px;
-    border: 1px solid #AEB4B8;
-    border-radius: 10px;
-    background: #FFFFFF;
-    color: #202326;
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    background: var(--mm-paper);
+    color: var(--mm-graphite);
+    border: 1px solid var(--mm-field-border);
+    border-inline-end: 0;
+    border-start-start-radius: var(--mm-radius-sm);
+    border-end-start-radius: var(--mm-radius-sm);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 1rem;
 }
 
-.motomarket-store-search button {
-    min-width: 110px;
-    padding: 10px 22px;
-    border: 1px solid #202326;
-    border-radius: 10px;
-    background: #202326;
-    color: #FFFFFF;
+.motomarket-store-search button,
+.motomarket-category-search button {
+    min-width: 7rem;
+    padding: 0 1.5rem;
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+    border: 0;
+    border-start-end-radius: var(--mm-radius-sm);
+    border-end-end-radius: var(--mm-radius-sm);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
 }
 
-.motomarket-store-search button:hover {
-    background: #3A3E42;
+.motomarket-store-search button:hover,
+.motomarket-category-search button:hover {
+    background: var(--mm-steel);
+}
+
+.motomarket-category-search {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 0 2rem;
+}
+
+.motomarket-store-back {
+    display: inline-block;
+    margin: 0 0 1.5rem;
+    color: var(--mm-steel);
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.motomarket-store-back:hover {
+    color: var(--mm-red);
 }
 
 .motomarket-store-products {
     width: 100%;
-    margin-top: 42px;
+    margin-top: 2.5rem;
 }
 
 .motomarket-store-products__heading {
-    margin: 0 0 24px;
-    color: #202326;
-    font-size: 25px;
+    margin: 0 0 1.25rem;
+    font-size: var(--wp--preset--font-size--x-large);
     font-weight: 800;
-    line-height: 1.7;
+    line-height: 1.5;
 }
 
+.motomarket-store-no-products {
+    padding: 1.25rem 1.5rem;
+    background: var(--mm-paper);
+    border: 1px dashed var(--mm-field-border);
+    border-radius: var(--mm-radius);
+    text-align: start;
+}
+
+/* ---------- Live search suggestions (all public search forms) ---------- */
+
+.motomarket-public-search {
+    position: relative;
+}
+
+.motomarket-search-suggestions {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    z-index: 100;
+    max-width: none;
+    margin: 4px 0 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius-sm);
+    box-shadow: 0 14px 30px rgba(28, 33, 36, 0.18);
+}
+
+.motomarket-search-suggestions.is-visible {
+    display: block;
+}
+
+.motomarket-search-suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-block-end: 1px solid #E1E5E3;
+    color: var(--mm-graphite);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.motomarket-search-suggestion:last-child {
+    border-block-end: 0;
+}
+
+.motomarket-search-suggestion:hover,
+.motomarket-search-suggestion:focus-visible {
+    background: var(--mm-zinc);
+    color: var(--mm-graphite);
+}
+
+.motomarket-suggestion-title {
+    min-width: 0;
+    font-weight: 600;
+    text-align: start;
+}
+
+.motomarket-suggestion-details {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.motomarket-suggestion-category,
+.motomarket-suggestion-store {
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.motomarket-suggestion-category {
+    background: #F7E3E4;
+    color: var(--mm-red-dark);
+}
+
+.motomarket-suggestion-store {
+    background: var(--mm-zinc);
+    color: var(--mm-steel);
+}
+
+/* ---------- Product cards: block grid (shop) and classic loop (store page) ---------- */
+
+.mm-catalog .wc-block-product-template,
+.motomarket-store-products ul.products {
+    gap: 1rem;
+}
+
+.mm-catalog .wc-block-product,
+.motomarket-store-products ul.products li.product,
+.mm-product .wc-block-product {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.75rem 0.75rem 1rem;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius);
+    transition: border-color 0.15s ease;
+}
+
+.mm-catalog .wc-block-product:hover,
+.motomarket-store-products ul.products li.product:hover {
+    border-color: var(--mm-graphite);
+}
+
+.mm-catalog .wc-block-components-product-image,
+.mm-catalog .wc-block-components-product-image img,
+.motomarket-store-products ul.products li.product img {
+    border-radius: var(--mm-radius-sm);
+    background: var(--mm-zinc);
+}
+
+.mm-catalog .wc-block-product .wp-block-post-title,
+.motomarket-store-products ul.products li.product .woocommerce-loop-product__title {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1rem !important;
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: start;
+}
+
+.mm-catalog .wc-block-product .wp-block-post-title a,
+.motomarket-store-products ul.products li.product a.woocommerce-LoopProduct-link {
+    color: var(--mm-graphite);
+    text-decoration: none;
+}
+
+.mm-catalog .wc-block-product .wp-block-post-title a:hover {
+    color: var(--mm-red);
+}
+
+.mm-catalog .wc-block-components-product-price,
+.motomarket-store-products ul.products li.product .price,
+.mm-product .wc-block-components-product-price,
+.mm-product .price {
+    color: var(--mm-red);
+    font-weight: 800;
+}
+
+.mm-catalog .wc-block-components-product-price {
+    margin-block: 0.25rem 0.9rem !important;
+    font-size: 1rem !important;
+    text-align: start;
+}
+
+.mm-catalog .wc-block-components-product-button {
+    margin-block-start: auto !important;
+    margin-block-end: 0 !important;
+}
+
+.mm-catalog .wc-block-components-product-button .wp-block-button__link,
+.mm-catalog .wc-block-components-product-button__button,
+.motomarket-store-products ul.products li.product .button {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    background: transparent !important;
+    color: var(--mm-graphite) !important;
+    border: 1px solid var(--mm-graphite);
+    border-radius: var(--mm-radius-sm);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.mm-catalog .wc-block-components-product-button .wp-block-button__link:hover,
+.mm-catalog .wc-block-components-product-button__button:hover,
+.motomarket-store-products ul.products li.product .button:hover {
+    background: var(--mm-graphite) !important;
+    color: var(--mm-paper) !important;
+}
+
+.wc-block-components-product-sale-badge,
+.woocommerce span.onsale {
+    background: var(--mm-red);
+    color: var(--mm-paper);
+    border: 0;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+/* Classic loop grid on the store page */
 .motomarket-store-products ul.products {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0 !important;
     padding: 0 !important;
 }
@@ -489,319 +913,16 @@ Text Domain: motomarket
     box-sizing: border-box;
 }
 
-.motomarket-store-no-products {
-    padding: 22px;
-    border: 1px solid #C9C5BA;
-    border-radius: 12px;
-    background: #E8E6E0;
-    color: #202326;
-    text-align: center;
-}
-
-.motomarket-store-pagination {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 30px;
-    direction: ltr;
-}
-
-.motomarket-store-pagination .page-numbers {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 38px;
-    min-height: 38px;
-    padding: 5px 12px;
-    border: 1px solid #AEB4B8;
-    border-radius: 8px;
-    color: #202326;
-    text-decoration: none;
-}
-
-.motomarket-store-pagination .page-numbers.current {
-    background: #202326;
-    border-color: #202326;
-    color: #FFFFFF;
-}
-
-@media (max-width: 768px) {
-    .motomarket-store-search {
-        gap: 7px;
-    }
-
-    .motomarket-store-search button {
-        min-width: 85px;
-        padding: 8px 12px;
-    }
-
-    .motomarket-store-products__heading {
-        font-size: 21px;
-    }
-
-    .motomarket-store-products ul.products {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-}
-
-/* MotoMarket - Store search suggestions and navigation */
-.motomarket-store-search {
-    position: relative;
-}
-
-.motomarket-search-suggestions {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: auto;
-    z-index: 100;
-    max-width: none;
-    margin: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    border: 1px solid #C9C5BA;
-    border-radius: 0 0 12px 12px;
-    background: #FFFFFF;
-    box-shadow: 0 8px 22px rgba(32, 35, 38, 0.12);
-}
-
-.motomarket-search-suggestions.is-visible {
-    display: block;
-}
-
-.motomarket-search-suggestion {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 16px;
-    border-bottom: 1px solid #E8E6E0;
-    color: #202326;
-    text-decoration: none;
-    font-size: 14px;
-    transition: background 0.2s ease;
-}
-
-.motomarket-suggestion-title {
-    min-width: 0;
-    text-align: right;
-}
-
-.motomarket-suggestion-category {
-    flex: 0 0 auto;
-    padding: 4px 9px;
-    border: 1px solid #E8CACA;
-    border-radius: 7px;
-    background: #F8EEEE;
-    color: #A64B4B;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.motomarket-search-suggestion:last-child {
-    border-bottom: 0;
-}
-
-.motomarket-search-suggestion:hover {
-    background: #E8E6E0;
-    color: #202326;
-}
-
-.motomarket-store-back {
-    display: inline-block;
-    margin: 0 0 24px;
-    padding: 9px 16px;
-    border: 1px solid #C9C5BA;
-    border-radius: 9px;
-    color: #202326;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.motomarket-store-back:hover {
-    background: #202326;
-    color: #FFFFFF;
-}
-
-@media (max-width: 768px) {
-    .motomarket-search-suggestion {
-        padding: 12px;
-    }
-}
-
-/* MotoMarket - Premium Gloss Effects | Homepage Only */
-
-body.front-page .motomarket-hero {
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 12px 35px rgba(32, 35, 38, 0.13);
-}
-
-body.front-page .motomarket-hero::after {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    top: -30%;
-    left: -65%;
-    width: 38%;
-    height: 160%;
-    pointer-events: none;
-    background: linear-gradient(
-        110deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.025) 35%,
-        rgba(220, 224, 226, 0.12) 50%,
-        rgba(255, 255, 255, 0.025) 65%,
-        transparent 100%
-    );
-    transform: skewX(-18deg);
-    animation: motomarket-hero-shine 12s ease-in-out infinite;
-}
-
-body.front-page .motomarket-benefits-section {
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.85),
-        0 8px 25px rgba(32, 35, 38, 0.045);
-}
-
-body.front-page .motomarket-benefit-card {
-    position: relative;
-    overflow: hidden;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        0 4px 16px rgba(32, 35, 38, 0.055);
-}
-
-body.front-page .motomarket-benefit-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 65%;
-    height: 100%;
-    pointer-events: none;
-    background: linear-gradient(
-        110deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.10) 42%,
-        rgba(255, 255, 255, 0.48) 50%,
-        rgba(255, 255, 255, 0.10) 58%,
-        transparent 100%
-    );
-    transform: skewX(-18deg);
-    animation: motomarket-card-shine 10s ease-in-out infinite;
-}
-
-body.front-page .motomarket-benefit-card:nth-child(2)::after {
-    animation-delay: 2s;
-}
-
-body.front-page .motomarket-benefit-card:nth-child(3)::after {
-    animation-delay: 4s;
-}
-
-body.front-page .motomarket-benefit-card:nth-child(4)::after {
-    animation-delay: 6s;
-}
-
-body.front-page .motomarket-benefit-icon {
-    box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, 0.9),
-        0 3px 9px rgba(32, 35, 38, 0.045);
-}
-
-@keyframes motomarket-hero-shine {
-    0%, 65% {
-        left: -65%;
-    }
-    100% {
-        left: 135%;
-    }
-}
-
-@keyframes motomarket-card-shine {
-    0%, 65% {
-        left: -100%;
-    }
-    100% {
-        left: 150%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body.front-page .motomarket-hero::after,
-    body.front-page .motomarket-benefit-card::after {
-        animation: none;
-        display: none;
-    }
-}
-
-/* MotoMarket - Public live search suggestions */
-.motomarket-public-search {
-    position: relative;
-}
-
-.motomarket-suggestion-details {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex: 0 0 auto;
-}
-
-.motomarket-suggestion-store {
-    padding: 4px 9px;
-    border: 1px solid #D9DDE0;
-    border-radius: 7px;
-    background: #F2F3F3;
-    color: #4B5359;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-    .motomarket-search-suggestion {
-        gap: 7px;
-        padding: 11px 10px;
-        font-size: 12px;
-    }
-
-    .motomarket-suggestion-details {
-        gap: 5px;
-    }
-
-    .motomarket-suggestion-category,
-    .motomarket-suggestion-store {
-        padding: 3px 6px;
-        font-size: 10px;
-    }
-}
-
-/* MotoMarket: Product card price, cart button and feedback layout */
-.motomarket-store-products ul.products li.product {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 0;
-}
-
 .motomarket-store-products ul.products li.product > a.woocommerce-LoopProduct-link {
     display: flex;
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    text-decoration: none;
 }
 
 .motomarket-store-products ul.products li.product .price {
     display: block;
-    width: 100%;
-    margin: 12px 0;
+    margin: 0.25rem 0 0.9rem;
     line-height: 1.8;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -812,31 +933,27 @@ body.front-page .motomarket-benefit-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 44px;
     box-sizing: border-box;
-    margin: 8px 0 0;
-    padding: 10px 12px;
+    margin: auto 0 0;
     white-space: normal;
-    text-align: center;
     line-height: 1.6;
 }
 
 .motomarket-store-products ul.products li.product > a.added_to_cart {
     display: block;
-    margin: 7px 0 0;
+    margin: 0.5rem 0 0;
     text-align: center;
     line-height: 1.7;
 }
 
 .motomarket-store-products .motomarket-cart-feedback {
     display: none;
-    margin-top: 9px;
-    padding: 8px 6px;
-    border-radius: 7px;
-    background: #F2F1ED;
-    color: #202326;
-    font-size: 12px;
+    margin-top: 0.6rem;
+    padding: 0.45rem 0.5rem;
+    background: var(--mm-zinc);
+    color: var(--mm-graphite);
+    border-radius: var(--mm-radius-sm);
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.8;
     text-align: center;
@@ -847,3 +964,438 @@ body.front-page .motomarket-benefit-icon {
     display: block;
 }
 
+/* ---------- Single product ---------- */
+
+.mm-product .wp-block-columns {
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.mm-product .woocommerce-product-gallery {
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius);
+    overflow: hidden;
+}
+
+.mm-product .wc-block-components-product-price,
+.mm-product .wp-block-woocommerce-product-price {
+    font-size: var(--wp--preset--font-size--x-large) !important;
+    font-weight: 900;
+}
+
+.mm-product .wp-block-post-excerpt {
+    color: var(--mm-steel);
+}
+
+.mm-product form.cart {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.6rem;
+    margin-block: 1.5rem;
+}
+
+.mm-product form.cart .quantity input.qty {
+    width: 4.5rem;
+    min-height: 3.25rem;
+    border: 1px solid var(--mm-field-border);
+    border-radius: var(--mm-radius-sm);
+    background: var(--mm-paper);
+    font-family: inherit;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.single_add_to_cart_button,
+.mm-product form.cart .single_add_to_cart_button {
+    min-height: 3.25rem;
+    padding: 0 2rem !important;
+    background: var(--mm-red) !important;
+    color: var(--mm-paper) !important;
+    border: 0 !important;
+    border-radius: var(--mm-radius-sm) !important;
+    font-family: inherit;
+    font-size: 1.0625rem !important;
+    font-weight: 800 !important;
+}
+
+.single_add_to_cart_button:hover {
+    background: var(--mm-red-dark) !important;
+}
+
+.mm-product .wp-block-woocommerce-product-meta {
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--mm-rule);
+    color: var(--mm-steel);
+    font-size: 0.875rem;
+}
+
+.mm-product .wp-block-woocommerce-product-meta .wp-block-group {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+}
+
+.mm-product .wp-block-woocommerce-product-details {
+    margin-block-start: 3rem;
+}
+
+.mm-product .woocommerce-tabs ul.tabs li a {
+    color: var(--mm-graphite);
+    font-weight: 700;
+}
+
+/* ---------- Forms, cart and checkout ---------- */
+
+:where(input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], input[type="search"], select, textarea) {
+    border-color: var(--mm-field-border);
+    border-radius: var(--mm-radius-sm);
+    font-family: inherit;
+}
+
+.wc-block-components-text-input input,
+.wc-block-components-combobox .wc-block-components-combobox-control input,
+.wc-block-components-select select {
+    border-color: var(--mm-field-border) !important;
+    border-radius: var(--mm-radius-sm) !important;
+}
+
+.wc-block-cart__submit-button,
+.wc-block-components-checkout-place-order-button,
+.wc-block-mini-cart__footer-checkout,
+.woocommerce a.checkout-button {
+    background: var(--mm-red) !important;
+    color: var(--mm-paper) !important;
+    border-radius: var(--mm-radius-sm) !important;
+    font-weight: 800 !important;
+}
+
+.wc-block-cart__submit-button:hover,
+.wc-block-components-checkout-place-order-button:hover {
+    background: var(--mm-red-dark) !important;
+}
+
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value,
+.wc-block-cart-item__total .wc-block-components-product-price {
+    color: var(--mm-graphite);
+    font-weight: 800;
+}
+
+.wp-block-woocommerce-cart,
+.wp-block-woocommerce-checkout {
+    margin-block-end: 3rem;
+}
+
+/* Checkout header and my account */
+
+.mm-header__back {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.mm-header__back a {
+    color: var(--mm-on-dark);
+    text-underline-offset: 0.35em;
+}
+
+.mm-header__back a:hover {
+    color: var(--mm-paper);
+}
+
+.mm-checkout__title {
+    margin-block-end: 1.5rem;
+}
+
+.woocommerce-account .woocommerce {
+    display: grid;
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.woocommerce-account .woocommerce::before,
+.woocommerce-account .woocommerce::after {
+    display: none;
+}
+
+.woocommerce-account .woocommerce > :not(.woocommerce-MyAccount-navigation):not(.woocommerce-MyAccount-content) {
+    grid-column: 1 / -1;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation,
+.woocommerce-account .woocommerce-MyAccount-content {
+    float: none;
+    width: auto;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation ul li {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation ul li + li {
+    border-block-start: 1px solid var(--mm-rule);
+}
+
+.woocommerce-MyAccount-navigation ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius);
+    overflow: hidden;
+}
+
+.woocommerce-MyAccount-navigation li a {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: var(--mm-graphite);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.woocommerce-MyAccount-navigation li a:hover {
+    background: var(--mm-zinc);
+}
+
+.woocommerce-MyAccount-navigation li.is-active a {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+}
+
+.woocommerce-MyAccount-content {
+    min-width: 0;
+}
+
+.woocommerce-account .woocommerce-form-login,
+.woocommerce-account .woocommerce-form-register {
+    padding: 1.5rem;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius);
+}
+
+@media (max-width: 781px) {
+    .woocommerce-account .woocommerce {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+/* ---------- Pagination ---------- */
+
+.mm-pagination,
+.wp-block-query-pagination,
+.motomarket-store-pagination {
+    gap: 0.4rem;
+    margin-top: 2rem;
+}
+
+.motomarket-store-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.wp-block-query-pagination .page-numbers,
+.motomarket-store-pagination .page-numbers {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    background: var(--mm-paper);
+    color: var(--mm-graphite);
+    border: 1px solid var(--mm-rule);
+    border-radius: var(--mm-radius-sm);
+    text-decoration: none;
+}
+
+.wp-block-query-pagination .page-numbers.current,
+.motomarket-store-pagination .page-numbers.current {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+    border-color: var(--mm-graphite);
+}
+
+/* ---------- Footer ---------- */
+
+.mm-footer {
+    padding-block: 3rem 1.5rem;
+    background: var(--mm-graphite);
+    color: var(--mm-on-dark-muted);
+    font-size: 0.9375rem;
+}
+
+.mm-footer a {
+    color: var(--mm-on-dark);
+    text-decoration: none;
+}
+
+.mm-footer a:hover {
+    color: var(--mm-paper);
+    text-decoration: underline;
+    text-decoration-color: var(--mm-red);
+}
+
+.mm-footer__cols {
+    gap: 2.5rem;
+}
+
+.mm-brand--footer {
+    margin-block-end: 0.5rem;
+}
+
+.mm-footer__lead {
+    margin: 0;
+    color: var(--mm-on-dark-muted);
+}
+
+.mm-footer__title {
+    margin: 0 0 0.6rem;
+    color: var(--mm-paper);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.mm-footer__links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mm-footer__links li {
+    margin-block-end: 0.3rem;
+}
+
+.mm-footer__legal {
+    margin: 2.5rem auto 0;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid #3A4246;
+    color: #8C9693;
+    font-size: 0.8125rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+    .motomarket-category-grid,
+    .motomarket-store-products ul.products {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mm-stores__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 781px) {
+    .mm-policies__list {
+        gap: 1.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    /* The WordPress admin bar scrolls away on small screens. */
+    :root {
+        --mm-admin-offset: 0px;
+    }
+
+    .mm-header {
+        padding-block: 0.6rem;
+    }
+
+    .mm-brand {
+        font-size: 1.3rem;
+    }
+
+    .mm-hero {
+        padding-block: 2.75rem 3rem;
+        background-image:
+            linear-gradient(rgba(28, 33, 36, 0.9), rgba(28, 33, 36, 0.9)),
+            url("assets/images/motomarket-hero-background.png");
+    }
+
+    .mm-hero__lead {
+        font-size: 1rem;
+        margin-block-end: 1.5rem;
+    }
+
+    .mm-hero .motomarket-home-search {
+        flex-direction: column;
+        box-shadow: none;
+        gap: 0.5rem;
+    }
+
+    .mm-hero .motomarket-home-search input[type="search"],
+    .mm-hero .motomarket-home-search button {
+        min-height: 3.5rem;
+        border-radius: 8px;
+    }
+
+    .motomarket-category-grid,
+    .motomarket-store-products ul.products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+
+    .motomarket-category-card__title {
+        padding: 0.6rem 0.75rem 0.7rem;
+        font-size: 0.875rem;
+    }
+
+    .mm-stores__grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .mm-store-sign {
+        min-height: 0;
+    }
+
+    .mm-store-banner {
+        padding: 1.25rem;
+    }
+
+    .motomarket-store-search input[type="search"],
+    .motomarket-category-search input[type="search"] {
+        min-height: 3rem;
+    }
+
+    .motomarket-store-search button,
+    .motomarket-category-search button {
+        min-width: 5.5rem;
+        padding: 0 1rem;
+    }
+
+    .motomarket-store-management__actions {
+        flex-direction: column;
+    }
+
+    .motomarket-store-management__link {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .motomarket-search-suggestion {
+        gap: 0.4rem;
+        padding: 0.7rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .motomarket-suggestion-category,
+    .motomarket-suggestion-store {
+        font-size: 0.6875rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
