@@ -135,6 +135,97 @@ function motomarket_find_user_by_mobile( $mobile ) {
 }
 
 /**
+ * M4 (decision 2026-12-19): find the e-mail-era customer account a verified
+ * mobile number belongs to, through its billing phone.
+ *
+ * Stored billing phones come in any format (+98, spaces, dashes, Persian
+ * digits), so candidates are narrowed with the last two digits in ASCII,
+ * Persian and Arabic-Indic forms and then compared after normalization.
+ * Exactly one account across ALL users may match. It is linkable only when
+ * its role is exactly "customer" and it holds no verified number yet.
+ *
+ * @param string $mobile Normalized, verified number.
+ * @return WP_User|null|WP_Error User to link, null when no account has this
+ *                               billing phone, WP_Error when a match exists
+ *                               but must not be linked automatically.
+ */
+function motomarket_find_legacy_customer_by_billing_phone( $mobile ) {
+    global $wpdb;
+
+    $tail   = substr( $mobile, -2 );
+    $fa     = strtr( $tail, array( '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹' ) );
+    $ar     = strtr( $tail, array( '0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩' ) );
+    $cap    = 5000;
+    $rows   = $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT user_id, meta_value FROM {$wpdb->usermeta}
+             WHERE meta_key = 'billing_phone' AND ( meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s )
+             LIMIT %d",
+            '%' . $wpdb->esc_like( $tail ) . '%',
+            '%' . $wpdb->esc_like( $fa ) . '%',
+            '%' . $wpdb->esc_like( $ar ) . '%',
+            $cap + 1
+        )
+    );
+
+    if ( count( $rows ) > $cap ) {
+        return new WP_Error( 'motomarket_mobile_legacy_unknown', 'بررسی حساب قدیمی این شماره ممکن نشد. با پشتیبانی تماس بگیر.' );
+    }
+
+    $ids = array();
+
+    foreach ( $rows as $row ) {
+        if ( motomarket_normalize_mobile( $row->meta_value ) === $mobile ) {
+            $ids[ (int) $row->user_id ] = true;
+        }
+    }
+
+    if ( ! $ids ) {
+        return null;
+    }
+
+    if ( count( $ids ) > 1 ) {
+        return new WP_Error( 'motomarket_mobile_legacy_ambiguous', 'این شماره در بیش از یک حساب ثبت شده است و خودکار وصل نمی‌شود. برای اتصال حساب با پشتیبانی تماس بگیر.' );
+    }
+
+    $user = get_userdata( (int) key( $ids ) );
+
+    if (
+        ! $user
+        || ! motomarket_is_mobile_only_user( $user )
+        || '' !== (string) get_user_meta( $user->ID, MOTOMARKET_MOBILE_META, true )
+    ) {
+        return new WP_Error( 'motomarket_mobile_legacy_not_linkable', 'این شماره در حساب دیگری ثبت شده است و خودکار وصل نمی‌شود. با پشتیبانی تماس بگیر.' );
+    }
+
+    return $user;
+}
+
+/**
+ * Link a verified number to an existing customer account. The only write is
+ * the verified-number meta (plus its timestamp): password, e-mail, names and
+ * addresses of the account stay exactly as they were.
+ *
+ * @param WP_User $user   Account found by motomarket_find_legacy_customer_by_billing_phone().
+ * @param string  $mobile Normalized, verified number.
+ * @return WP_User
+ */
+function motomarket_link_mobile_to_legacy_customer( $user, $mobile ) {
+    update_user_meta( $user->ID, MOTOMARKET_MOBILE_META, $mobile );
+    update_user_meta( $user->ID, '_motomarket_mobile_linked_at', time() );
+
+    /**
+     * Fires after a verified mobile number was linked to an existing account.
+     *
+     * @param int    $user_id User ID.
+     * @param string $mobile  Normalized number.
+     */
+    do_action( 'motomarket_mobile_linked_to_legacy_customer', $user->ID, $mobile );
+
+    return get_userdata( $user->ID );
+}
+
+/**
  * Create a customer account for a verified mobile number.
  *
  * @param string $mobile Normalized number.
@@ -666,7 +757,16 @@ function motomarket_otp_handle_request() {
         $user = motomarket_find_user_by_mobile( $pending['mobile'] );
 
         if ( null === $user ) {
-            $user = motomarket_create_mobile_customer( $pending['mobile'] );
+            // M4: an e-mail-era customer with this billing phone is linked, never duplicated.
+            $legacy = motomarket_find_legacy_customer_by_billing_phone( $pending['mobile'] );
+
+            if ( $legacy instanceof WP_User ) {
+                $user = motomarket_link_mobile_to_legacy_customer( $legacy, $pending['mobile'] );
+            } elseif ( is_wp_error( $legacy ) ) {
+                $user = $legacy;
+            } else {
+                $user = motomarket_create_mobile_customer( $pending['mobile'] );
+            }
         }
 
         if ( is_wp_error( $user ) ) {
