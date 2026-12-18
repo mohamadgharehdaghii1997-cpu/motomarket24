@@ -1222,6 +1222,23 @@ body {
     margin: 0 0 1rem;
 }
 
+.mm-empty-state .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--mm-graphite);
+    border-radius: var(--mm-radius-sm);
+    color: var(--mm-graphite);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mm-empty-state .button:hover {
+    background: var(--mm-graphite);
+    color: var(--mm-paper);
+}
+
 /* ---------- Single product ---------- */
 
 .mm-product .wp-block-columns {
@@ -1465,6 +1482,169 @@ body {
     background: var(--mm-paper);
     border: 1px solid var(--mm-rule);
     border-radius: var(--mm-radius);
+}
+
+/* Mobile sign-in (motomarket-core templates/myaccount-form-login-mobile.php) */
+.woocommerce-account .woocommerce:has(> .mm-auth) {
+    display: block;
+}
+
+.mm-auth {
+    max-width: 26rem;
+    margin: 0;
+    padding: 1.75rem 1.5rem 1.5rem;
+    background: var(--mm-paper);
+    border: 1px solid var(--mm-rule);
+    border-block-start: 3px solid var(--mm-red);
+    border-radius: var(--mm-radius);
+}
+
+.mm-auth__title {
+    margin: 0 0 0.5rem;
+    font-size: var(--wp--preset--font-size--large);
+    font-weight: 900;
+}
+
+.mm-auth__lead {
+    margin: 0 0 1.25rem;
+    color: var(--mm-steel);
+    font-size: 0.9375rem;
+    line-height: 1.9;
+}
+
+.mm-auth__lead strong {
+    color: var(--mm-graphite);
+    unicode-bidi: isolate;
+}
+
+.mm-auth__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mm-auth__label {
+    font-weight: 700;
+    font-size: 0.9375rem;
+}
+
+.mm-auth__input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    border: 1px solid var(--mm-field-border);
+    border-radius: var(--mm-radius-sm);
+    background: var(--mm-paper);
+    color: var(--mm-graphite);
+    font-family: inherit;
+    font-size: 1.125rem;
+    letter-spacing: 0.04em;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.mm-auth__input--code {
+    font-size: 1.5rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+}
+
+.mm-auth__input:focus-visible {
+    outline: 2px solid var(--mm-red);
+    outline-offset: 1px;
+    border-color: var(--mm-graphite);
+}
+
+.mm-auth__submit {
+    min-height: 3.25rem;
+    margin-block-start: 0.5rem;
+    border: 0;
+    border-radius: var(--mm-radius-sm);
+    background: var(--mm-red);
+    color: var(--mm-paper);
+    font-family: inherit;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mm-auth__submit:hover {
+    background: var(--mm-red-dark);
+}
+
+.mm-auth__submit:focus-visible {
+    outline: 2px solid var(--mm-graphite);
+    outline-offset: 2px;
+}
+
+.mm-auth__dev {
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.85rem;
+    background: #FFF4D6;
+    border: 1px dashed #B7791F;
+    border-radius: var(--mm-radius-sm);
+    color: #5C3D0A;
+    font-size: 0.875rem;
+}
+
+.mm-auth__secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-start: 1rem;
+}
+
+.mm-auth__secondary form {
+    margin: 0;
+}
+
+.mm-auth__link {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--mm-graphite);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.mm-auth__link:hover {
+    color: var(--mm-red);
+}
+
+.mm-auth__link:disabled {
+    color: var(--mm-steel);
+    text-decoration: none;
+    cursor: default;
+}
+
+.mm-auth__privacy {
+    margin-block-start: 1rem;
+    color: var(--mm-steel);
+    font-size: 0.8125rem;
+    line-height: 1.9;
+}
+
+.mm-auth__privacy p {
+    margin: 0;
+}
+
+.mm-auth__staff {
+    margin: 1.25rem 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--mm-rule);
+    color: var(--mm-steel);
+    font-size: 0.875rem;
+}
+
+.mm-auth__staff a {
+    color: var(--mm-graphite);
+    font-weight: 700;
 }
 
 @media (max-width: 781px) {
