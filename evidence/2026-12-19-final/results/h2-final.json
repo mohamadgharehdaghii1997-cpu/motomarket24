@@ -1,10 +1,10 @@
 {
  "suite": "h2",
  "label": "final",
- "time": "2026-12-19 01:49:26 +0330",
+ "time": "2026-12-19 02:21:11 +0330",
  "base": "http://localhost:8080",
- "passed": 17,
- "total": 17,
+ "passed": 18,
+ "total": 18,
  "rows": [
   {
    "id": "H2-1",
@@ -18,9 +18,9 @@
     "stock_after": 10,
     "reserved": [
      {
-      "product_id": "5007",
+      "product_id": "5006",
       "stock_quantity": "2",
-      "expires": "2026-12-19 04:44:48"
+      "expires": "2026-12-19 05:18:07"
      }
     ]
    },
@@ -158,14 +158,14 @@
    "type": "HTTP+DB",
    "expect": "new deadline = old + ~600 s; review meta cleared; actions only pending",
    "got": {
-    "old": 1797643083,
-    "new": 1797643685,
-    "delta": 602,
+    "old": 1797644986,
+    "new": 1797645587,
+    "delta": 601,
     "review": null,
     "actions": [
      [
       "pending",
-      "2026-12-19 01:18:03"
+      "2026-12-19 01:49:46"
      ]
     ]
    },
@@ -182,7 +182,7 @@
     "actions": [
      [
       "pending",
-      "2026-12-19 01:18:03"
+      "2026-12-19 01:49:46"
      ]
     ]
    },
@@ -241,6 +241,21 @@
     "http": 409,
     "msg": "تأیید پرداخت مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نی",
     "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-17",
+   "title": "Order confirmed before this code (no marker) moved processing -> completed by the admin: no warning flag, still listed for vendor A",
+   "type": "HTTP+DB",
+   "expect": "completed; no _motomarket_payment_unconfirmed_paid_status; listed",
+   "got": {
+    "http": 302,
+    "status_before": "processing",
+    "status": "completed",
+    "flag": null,
+    "listed_for_vendor": true
    },
    "pass": true,
    "note": ""

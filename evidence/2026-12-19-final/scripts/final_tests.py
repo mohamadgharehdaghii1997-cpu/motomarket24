@@ -272,6 +272,23 @@ if suite == "h2":
     R.add("H2-13", "Deadline passed, no review: confirmation refused", "HTTP+DB", "refused, on-hold", {"http": st, "msg": text(b, 90), "status": d["status"]},
           st in (400, 403, 409) and d["status"] == "on-hold")
 
+    # H2-17 a BACS order confirmed by hand BEFORE this code (no MotoMarket marker) moves processing -> completed:
+    # moving between paid statuses is not a payment event, so no "unconfirmed" flag and still visible to the vendor.
+    o9, st, j = checkout(fx["a_simple_2"], 1, phone="09125550940")
+    setup_eval("wp_set_current_user(1); $o = wc_get_order(%d); $o->update_status('processing'); $o = wc_get_order(%d);"
+               " foreach (array('_motomarket_payment_confirmed','_motomarket_payment_confirmed_by','_motomarket_payment_confirmed_at',"
+               "'_motomarket_payment_confirmed_via','_motomarket_payment_unconfirmed_paid_status') as $k) { $o->delete_meta_data($k); } $o->save(); echo 'ok';" % (o9, o9))
+    before = order(o9)
+    st, loc = mark_status(adm, o9, "completed")
+    d = order(o9)
+    vop2, vjar2 = m.vendor_session("a")
+    st2, body2 = mm_orders_page(vop2)
+    R.add("H2-17", "Order confirmed before this code (no marker) moved processing -> completed by the admin: no warning flag, still listed for vendor A",
+          "HTTP+DB", "completed; no _motomarket_payment_unconfirmed_paid_status; listed",
+          {"http": st, "status_before": before["status"], "status": d["status"], "flag": d["meta"].get("_motomarket_payment_unconfirmed_paid_status"),
+           "listed_for_vendor": o9 in order_numbers(body2)},
+          d["status"] == "completed" and not d["meta"].get("_motomarket_payment_unconfirmed_paid_status") and o9 in order_numbers(body2))
+
     # H2-14 COD stays off.
     s = m.StoreApi()
     s.add(fx["a_simple_2"], 1)

@@ -86,14 +86,14 @@
  {
   "test": "D1 own trash",
   "status": 302,
-  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&trashed=1&ids=5008",
+  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&trashed=1&ids=5007",
   "pass": true,
   "extra": "status=trash"
  },
  {
   "test": "D2 own untrash",
   "status": 302,
-  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&untrashed=1&ids=5008",
+  "info": "http://localhost:8080/wp-admin/edit.php?post_type=product&untrashed=1&ids=5007",
   "pass": true,
   "extra": "status=publish"
  },

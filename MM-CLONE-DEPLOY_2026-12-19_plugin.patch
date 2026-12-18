@@ -902,7 +902,7 @@ index 0000000..f513ff3
 +}
 +add_filter( 'woocommerce_save_account_details_required_fields', 'motomarket_account_email_optional' );
 diff --git a/wp-content/plugins/motomarket-core/motomarket-core.php b/wp-content/plugins/motomarket-core/motomarket-core.php
-index 220d156..6404393 100644
+index 220d156..66b15f9 100644
 --- a/wp-content/plugins/motomarket-core/motomarket-core.php
 +++ b/wp-content/plugins/motomarket-core/motomarket-core.php
 @@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
@@ -2104,7 +2104,7 @@ index 220d156..6404393 100644
      }
  
      $redirect = add_query_arg(
-@@ -3846,6 +4337,286 @@ function motomarket_toggle_bacs_manual_review() {
+@@ -3846,6 +4337,293 @@ function motomarket_toggle_bacs_manual_review() {
  }
  add_action( 'admin_post_motomarket_toggle_bacs_manual_review', 'motomarket_toggle_bacs_manual_review' );
  
@@ -2356,6 +2356,13 @@ index 220d156..6404393 100644
 +    $user  = wp_get_current_user();
 +    $error = null;
 +
++    // Moving between paid statuses (processing <-> completed) is not a payment
++    // event. Orders confirmed by hand before this code have no marker and must
++    // not be flagged (or hidden from the vendor) when they are completed.
++    if ( in_array( $from, wc_get_is_paid_statuses(), true ) ) {
++        return;
++    }
++
 +    if ( ! in_array( $from, array( 'pending', 'on-hold' ), true ) ) {
 +        $error = sprintf( 'وضعیت قبلی «%s» بود؛ فقط سفارش در انتظار پرداخت یا در انتظار بررسی تأیید می‌شود.', $from ? wc_get_order_status_name( $from ) : '-' );
 +    } elseif ( ! current_user_can( 'manage_woocommerce' ) ) {
@@ -2391,7 +2398,7 @@ index 220d156..6404393 100644
  /* MotoMarket: Store-scoped related products context. */
  function motomarket_add_store_context_to_product_link( $link, $product ) {
      if ( ! $product instanceof WC_Product ) {
-@@ -4456,37 +5227,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
+@@ -4456,37 +5234,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
   * Check whether a product belongs to the vendor and their sole owned store.
   */
  function motomarket_rest_vendor_owns_product( $product_id, $user_id ) {
@@ -2432,7 +2439,7 @@ index 220d156..6404393 100644
  }
  
  /**
-@@ -4711,6 +5454,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4711,6 +5461,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
      return true;
  }
  
@@ -2610,7 +2617,7 @@ index 220d156..6404393 100644
  /**
   * Preflight vendor ownership for WooCommerce product and variation REST writes.
   *
-@@ -4718,6 +5632,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4718,6 +5639,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
   * WooCommerce's own permission checks remain active afterward.
   */
  function motomarket_rest_vendor_ownership_preflight( $response, $handler, $request ) {
@@ -2620,7 +2627,7 @@ index 220d156..6404393 100644
      if ( is_wp_error( $response ) ) {
          return $response;
      }
-@@ -4732,13 +5649,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4732,13 +5656,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
      }
  
      $method = strtoupper( $request->get_method() );
@@ -2649,7 +2656,7 @@ index 220d156..6404393 100644
      /*
       * Require exactly one valid published store before vendor product creation
       * through the native WordPress REST product endpoint.
-@@ -4789,6 +5719,84 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4789,6 +5726,84 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
  
      $params = $request->get_params();
  
@@ -2734,7 +2741,7 @@ index 220d156..6404393 100644
      /*
       * WooCommerce V1/V2/V3 product create/update/delete routes.
       */
-@@ -5050,6 +6058,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -5050,6 +6065,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
              if ( is_wp_error( $result ) ) {
                  return $result;
              }
@@ -2743,7 +2750,7 @@ index 220d156..6404393 100644
          }
  
          return $response;
-@@ -5064,6 +6074,68 @@ add_filter(
+@@ -5064,6 +6081,68 @@ add_filter(
      3
  );
  
@@ -2812,7 +2819,7 @@ index 220d156..6404393 100644
  
  /**
   * Restrict product category terms shown in the vendor product editor.
-@@ -5386,7 +6458,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
+@@ -5386,7 +6465,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
          return $response;
      }
  
@@ -2821,7 +2828,7 @@ index 220d156..6404393 100644
  
      $is_product_route = preg_match(
          '#^/wc/v[123]/products(?:/[0-9]+|/batch)?/?$#',
-@@ -5592,3 +6664,8 @@ add_filter(
+@@ -5592,3 +6671,8 @@ add_filter(
      20,
      3
  );

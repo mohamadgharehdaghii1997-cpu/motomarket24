@@ -15,7 +15,7 @@ files are in `results/` (`<suite>-baseline.json` = before the fix,
 | M2 per-number lock | no (18 Dec) | HTTP, 3 parallel PHP processes | before M2: 3 sign-ins with one code → after: 1 | NOT TESTED | no |
 | M3 public names | no (18 Dec) | HTTP + DB | existing account unchanged (M3-1); review author display NOT TESTED | NOT TESTED | no |
 | L2 suggestions | no (18 Dec) | HTTP AJAX | password/hidden/out-of-stock cases pass (L2-1, L2-2) | NOT TESTED | no |
-| H2 manual BACS confirmation | yes (74da516) | HTTP + DB + direct | 7/14 → 17/17 | NOT TESTED | D21 (confirm the status-change path) |
+| H2 manual BACS confirmation | yes (74da516, a012b37) | HTTP + DB + direct | 7/14 → 18/18 (H2-17 found after the first final run: 17/18 → 18/18) | NOT TESTED | D21 (confirm the status-change path) |
 | Review pause (D15) | yes (74da516) | HTTP + direct | H2-9..11, 15, 15b pass | NOT TESTED | no |
 | L6 pointless actions | yes (74da516) | direct + DB | paid order: 1 → 0 actions | NOT TESTED | no |
 | M1 vendor orders | yes (cae9f49) | HTTP + DB | 5/14 → 15/15 (incl. L5) | NOT TESTED | no |
@@ -47,7 +47,7 @@ files are in `results/` (`<suite>-baseline.json` = before the fix,
 | Customer data in orders | fixed (M1) | HTTP M1-2 |
 | Vendor access to other vendors' data | fixed (Abilities, featured, images) | HTTP sec 14/14 |
 | Mobile login, OTP, rate limit, IP | ok; real concurrency tested | HTTP m4, m2-concurrency |
-| Site Editor and silk | pages load without PHP errors | HTTP smoke; Site Editor blocks: 18 Dec UI; **JavaScript console: NOT TESTED** (browser extension not connected) |
+| Site Editor and silk | pages load without PHP or MotoMarket JavaScript errors | HTTP smoke 19/19; headless Chrome console on 14 guest/admin/vendor pages incl. the Site Editor: 0 MotoMarket errors (others: favicon 404, offline wp.com tracking, wc-admin options 403 for the vendor, TinyMCE unload policy); Site Editor blocks: 18 Dec UI |
 | PHP errors | none from MotoMarket code | debug.log after every run (only WordPress.org update checks offline, and WP core `post_view` notices caused by the test's own Quick Edit request) |
 | WooCommerce and HPOS | HPOS on locally; all order tests ran on HPOS | HTTP h2, m1 |
 
@@ -73,4 +73,6 @@ files are in `results/` (`<suite>-baseline.json` = before the fix,
 - `baseline` means "run on the code as it was before this stage's change to that area". For `l2` and `var` there was no change in this stage: `l2-baseline` already ran on the 18 Dec L2 fix (it completes the cases that were NOT TESTED then), and `var-baseline` shows WooCommerce already blocks variations of a draft parent.
 - `sec-baseline` ran after the D4 commit, so SEC-2 (permanent delete through the Abilities API) was already stopped by the D4 backstop (500 "delete failed"); after the security commit it is 403.
 - `m2-concurrency-before-m2-9e803e2` ran with `customer-mobile-login.php` temporarily taken from commit 9e803e2 (before M2) and restored right after (git status clean).
+- `h2-before-h2-17-fab97da` shows the follow-up bug (an order confirmed before this code flagged and hidden when completed), fixed in a012b37.
+- `as-guard-final.tsv`: Action Scheduler log rows from runs and the status of test-created actions, read after each suite before the next restore.
 - `legacy-*` are the 18 Dec suites (H1 REST, L1 wp-admin, Batch) re-run on the 19 Dec fixtures.

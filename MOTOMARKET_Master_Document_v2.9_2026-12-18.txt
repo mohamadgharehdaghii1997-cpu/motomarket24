@@ -4284,7 +4284,7 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 | MM-PAY-02 (نشانگر payment_complete) | PARTIALLY VERIFIED | Clone (§34). Callback مربوط به Action 777: BLOCKED |
 | MM-PAY-03 (Order 110) | BLOCKED | فقط با شواهد مستقل جدید |
 | MM-PAY-05 (لغو فقط pending و on-hold) | PARTIALLY VERIFIED (محلی) | تصمیم تأیید شد (D11). direct H2-12؛ SQL فقط‌خواندنی Clone: NOT RUN |
-| H2 (تأیید دستی BACS و کاهش یک‌باره موجودی) | PARTIALLY VERIFIED (محلی) | HTTP + DB: H2-1 تا H2-16 (۱۷ از ۱۷) |
+| H2 (تأیید دستی BACS و کاهش یک‌باره موجودی) | PARTIALLY VERIFIED (محلی) | HTTP + DB: H2-1 تا H2-17 (۱۸ از ۱۸) |
 | توقف مهلت در بررسی دستی (D15) | PARTIALLY VERIFIED (محلی) | HTTP + direct: H2-9، H2-10، H2-11، H2-15، H2-15b |
 | L6 (Action بی‌اثر پس از تغییر وضعیت) | PARTIALLY VERIFIED (محلی) | direct + DB، پیش و پس (l6-before-after.json) |
 | COD | غیرفعال (بدون تغییر) | HTTP H2-14: درگاه در Checkout در دسترس نیست |
@@ -4302,7 +4302,7 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 | HPOS (MM-HPOS-01) | PARTIALLY VERIFIED | اعلام سازگاری محلی؛ جدول‌های HPOS روی Clone (§35.5) |
 | MM-TZ-01 | PARTIALLY VERIFIED | شواهد مستند و tzdata (۴۱.۸)؛ Q0 روی Clone: NOT RUN |
 | Action Scheduler | 777: BLOCKED | محلی: هیچ اجرایی در این مرحله (۰ رکورد اجرا)؛ نگهبان محلی (§48.2) |
-| بازطراحی silk و daisyUI | PARTIALLY VERIFIED (محلی) | Site Editor ۱۸ دسامبر؛ HTTP smoke صفحات ۱۹ دسامبر؛ Console جاوااسکریپت: NOT TESTED (افزونه مرورگر متصل نبود) |
+| بازطراحی silk و daisyUI | PARTIALLY VERIFIED (محلی) | Site Editor ۱۸ دسامبر؛ HTTP smoke ۱۹ از ۱۹؛ Console جاوااسکریپت با Chrome بدون رابط (DevTools Protocol) روی ۱۴ صفحه مهمان، مدیر و فروشنده: صفر خطا از فایل‌های MotoMarket (console-final.json) |
 | پیش‌نمایش ویرایشگر بدون daisy.css | OPEN (ظاهری، اولویت پایین) | — |
 | انتقال کد ۱۸ و ۱۹ دسامبر به Clone | BLOCKED (دسترسی) | بسته آماده و روی نسخه LF از 197599f آزموده شد (§47) |
 | MM-FIN، بقیه MM-CUST، MM-ORD، MM-VND، MM-STORE، MM-OPS، پیشخوان فرانت‌اند، مرجوعی | OPEN | توسعه مرحله‌ای؛ متن مرجوعی: D10 |
@@ -4376,12 +4376,13 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 - local-before-mobile-login-20261218-192952.sql — SHA256 de44bedaf6a67fa447d62e1d1aeddcecc6bcede509e54a43e94eed9eae2a6dca
 - local-before-stabilization-20261218-211247.sql — SHA256 c96a973db47d9e4dd36f5d722725686e4c4a2e33ea655f8418ceaa1a8877c013
 - local-before-final-stage-20261219-000724.sql — SHA256 e4e7bef41281d2c10438ba402d053e9ce400e1d45e1c2fc19864bc129eef65a8 (پیش از مرحله ۱۹ دسامبر؛ دیتابیس محلی در پایان از همین بازگردانده شد)
-- local-final-fixtures-20261219.sql — SHA256 8ee374a5f260c675c6a26394507f7e17271daf2dbdc2c5a54f7c30a468534824 (Snapshot داده آزمایشی mmfin؛ پیش از هر مجموعه آزمون بازگردانده شد)
+- local-final-fixtures-20261219.sql — SHA256 8ee374a5f260c675c6a26394507f7e17271daf2dbdc2c5a54f7c30a468534824 (Snapshot اول داده آزمایشی mmfin؛ اجراهای پیش و مرحله‌ای)
+- local-final-fixtures-2-20261219.sql — SHA256 a698c315b18cd4bc892a526705fff72f6532fbeee086f5ed13930aaa762bd472 (Snapshot دوم پس از بازسازی داده برای H2-17؛ اجرای نهایی)
 
 پشتیبان‌های Clone: §34.3 و §35.12، بدون تغییر.
 
 Hash فایل‌ها (LF، محتوای git در HEAD این بازنگری). این فهرست جایگزین همه Hashهای قبلی برای همین فایل‌ها است (§37، ۳۹.۷، ۴۰.۹ و نسخه قبلی همین بخش فقط سابقه‌اند). جدول کامل پیش و پس: evidence/2026-12-19-final/results/clone-package-file-hashes.tsv
-3dd743b7a56a2ea83e75d527dd43016c9ef8eecd8c5e333aeab27ff69f7a25d7  plugins/motomarket-core/motomarket-core.php
+d508641b06a1d1abc4d9aad6507521223e8bc42e70e9c2cb56a159872d2ea732  plugins/motomarket-core/motomarket-core.php
 ae82eb520950ca65fc93ad0696031a1fce49d99edd3c7b707dbbc4e5ce300ae9  plugins/motomarket-core/includes/customer-mobile-login.php
 35d48fa891e86dbf5b33bd4ec59e76a4569c50a215a09ed4c5c6ddd7af88ca22  plugins/motomarket-core/templates/myaccount-form-login-mobile.php
 869327c618389faed33ee892793b9ea67d743b576e608e12fb62be7dac7335d0  plugins/motomarket-core/templates/myaccount-form-edit-account-mobile.php
@@ -4389,7 +4390,7 @@ ae82eb520950ca65fc93ad0696031a1fce49d99edd3c7b707dbbc4e5ce300ae9  plugins/motoma
 (فایل‌های Theme از ۱۸ دسامبر تغییر نکرده‌اند و Hash آن‌ها همان مقادیر نسخه قبلی این بخش است؛ در جدول tsv بالا تکرار شده‌اند.)
 
 بسته انتقال (ریشه مخزن، LF):
-2e2673c3f64e674598593b5478e68aed9bac4883a8659306ab4999492e29a5c2  MM-CLONE-DEPLOY_2026-12-19_plugin.patch
+4fb4667de69b2d2043da4d3d9edd5b2e7a53733d8f8b6e8174668ede702836fb  MM-CLONE-DEPLOY_2026-12-19_plugin.patch
 9c77ea4ccf8f0a72f0c8b73028dc8ae514c8e2772ab67b46e0ebc171f0636cd6  MM-CLONE-DEPLOY_2026-12-19_theme.patch (برابر Patch Theme ۱۸ دسامبر)
 cd6596431ecfe2bc18494a10565b0fcb7ec521eef875cc947a15bc3d3c220a40  MM-CLONE-DEPLOY_2026-12-19_L7-move-theme-backups.sh
 7d5db7b1cc4ce5c8b2e6e465a9d9c5e514c86a19538d52083567eb7fd209deb6  MM-CLONE-PRECHECK_READONLY_queries_2026-12-19.sql
@@ -4512,16 +4513,16 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - همه کارها روی نسخه محلی (localhost:8080، PHP 8.3.38، MySQL 8.4.13، WordPress 7.2، WooCommerce 11.3.2 با HPOS) انجام شد. Clone در دسترس نبود؛ هیچ انتقال یا آزمونی روی Clone یا سایت اصلی انجام نشد.
 - هیچ Push، تغییر Remote یا Branch، و هیچ اقدام GitHub انجام نشد. Commitها فقط محلی روی main هستند.
 - هیچ داده محافظت‌شده‌ای (§43) استفاده نشد. Action Scheduler، QueueRunner و WP Cron اجرا نشدند.
-- آزمون‌ها فقط با داده آزمایشی mmfin (شناسه ۵۰۰۰ به بالا) انجام شدند. پیش از هر مجموعه، دیتابیس از local-final-fixtures-20261219.sql بازگردانده شد. در پایان، دیتابیس محلی از local-before-final-stage-20261219-000724.sql بازگردانده شد.
+- آزمون‌ها فقط با داده آزمایشی mmfin (شناسه ۵۰۰۰ به بالا) انجام شدند. پیش از هر مجموعه، دیتابیس از Snapshot داده آزمایشی بازگردانده شد (local-final-fixtures-20261219.sql؛ برای اجرای نهایی local-final-fixtures-2-20261219.sql که پس از اصلاح H2-17 از نو ساخته شد). در پایان، دیتابیس محلی از local-before-final-stage-20261219-000724.sql بازگردانده شد.
 - برای آزمون H2، درگاه BACS فقط در نسخه محلی و فقط با یک فیلتر (بدون نوشتن در دیتابیس) فعال شد (mm-local-test-bacs.php، خارج از git) و در پایان حذف شد. COD دست نخورد.
 
 ۴۸.۲. نگهبان محلی Action Scheduler
 - mu-plugin محلی mm-local-no-queue-runner.php (در .git/info/exclude؛ هرگز Commit یا منتقل نمی‌شود): فقط وقتی WP_ENVIRONMENT_TYPE برابر local است، action_scheduler_allow_async_request_runner را false و action_scheduler_queue_runner_concurrent_batches را صفر می‌کند. زمان‌بندی Action ممکن است ولی اجرا نه.
-- شواهد: پس از ساعت‌ها آزمون، هیچ رکورد اجرای Action در لاگ ثبت نشد (۰)، و همه Actionهای ساخته‌شده توسط آزمون pending ماندند.
+- شواهد (دقیق): فعال بودن هر دو فیلتر با WP-CLI تأیید شد. چون پیش از هر مجموعه دیتابیس، از جمله لاگ Action Scheduler، از Snapshot بازگردانده می‌شود، شواهد لاگ فقط برای پنجره هر مجموعه معتبر است. در اجرای نهایی، پس از هر مجموعه و پیش از بازگردانی بعدی، لاگ و وضعیت Actionهای ساخته‌شده (شناسه ۵۰۰۰ به بالا) خوانده شد (evidence/2026-12-19-final/results/as-guard-final.tsv): تعداد رکوردهای اجرای لاگ در هر ۱۴ پنجره ۳۰۲ ماند، که همان رکوردهای تاریخی داخل Snapshot است (جدیدترین: ۱۸ دسامبر 19:29:53 UTC، پیش از این مرحله)؛ یعنی در هیچ پنجره‌ای اجرای جدیدی نبود. همه Actionهای ساخته‌شده توسط آزمون pending ماندند. برای اجراهای پیش از اجرای نهایی فقط یک بررسی میانی وجود دارد (۰ اجرای جدید)؛ پنجره‌های دیگر با بازگردانی پاک شده‌اند و شواهد لاگ ندارند.
 
 ۴۸.۳. فروشگاه معتبر، مالکیت یکپارچه، سبد خرید و حذف دائمی (Commitهای e216990 و d046ace)
 - D6: motomarket_get_vendor_store_ids( $user_id, $include_unpublished = false ) به‌طور پیش‌فرض فقط فروشگاه منتشرشده برمی‌گرداند. فقط بررسی مالک تکراری در motomarket_save_store_owner() همه فروشگاه‌ها را می‌شمارد. همه محل‌های استفاده یکی‌یکی بازبینی شدند.
-- L3: تابع جدید motomarket_vendor_owns_product(): محصول (یا والد Variation) ← فروشگاه منتشرشده ← مالک فروشگاه = فروشنده ← همان فروشگاه یگانه معتبر فروشنده. post_author دیگر ملاک مالکیت نیست. استفاده در motomarket_map_vendor_product_caps، motomarket_rest_vendor_owns_product، motomarket_filter_vendor_rest_product_read_permission، motomarket_vendor_rest_term_product_scope و محدوده فهرست و SKU در REST. قاعده فروشگاه یگانه تغییر نکرد.
+- L3: تابع جدید motomarket_vendor_owns_product(): محصول (یا والد Variation) ← فروشگاه منتشرشده ← مالک فروشگاه = فروشنده ← همان فروشگاه یگانه معتبر فروشنده. post_author دیگر ملاک مالکیت (ویرایش، حذف، خواندن) نیست. استثناهای عمدی که هنوز نویسنده را می‌سنجند: motomarket_vendor_can_write_product_store_meta (فروشنده فقط به محصولی که خودش نوشته فروشگاه می‌دهد)، motomarket_assign_vendor_store_after_product_insert (انتساب خودکار فروشگاه به محصول جدید خود فروشنده)، motomarket_vendor_media_access و فیلترهای رسانه (رسانه خود فروشنده)، و motomarket_validate_vendor_product_category_after_save (مسئول انتشار از روی نویسنده). استفاده قاعده جدید در motomarket_map_vendor_product_caps، motomarket_rest_vendor_owns_product، motomarket_filter_vendor_rest_product_read_permission، motomarket_vendor_rest_term_product_scope و محدوده فهرست و SKU در REST. قاعده فروشگاه یگانه تغییر نکرد.
 - L4: motomarket_cart_has_valid_store_assignments() انتشار فروشگاه را هم بررسی می‌کند.
 - D4: فیلتر pre_delete_post (motomarket_refuse_vendor_permanent_product_delete) حذف دائمی محصول را وقتی کاربر جاری فروشنده است رد می‌کند؛ Preflight مربوط به REST: DELETE با force=true و Batch دارای delete برای فروشنده 403؛ wp-admin: post.php?action=delete و حذف گروهی یا «خالی کردن زباله‌دان» 403 با پیام روشن؛ پیوند و گزینه گروهی حذف دائمی برای فروشنده مخفی شد. Variationها شامل نیستند (ووکامرس برای Variation سطل زباله ندارد).
 - آزمون HTTP: پیش (d6 5 از 11، l4 1 از 2، del 3 از 8) و پس (d6 11 از 11، l4 2 از 2، del 8 از 8).
@@ -4539,8 +4540,9 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
   - تأیید، payment_complete() خود ووکامرس را اجرا می‌کند؛ موجودی با wc_maybe_reduce_stock_levels و پرچم _order_stock_reduced یک بار کم و رزرو آزاد می‌شود. نتیجه بررسی می‌شود (payment_complete حتی در صورت رد هم true برمی‌گرداند) و در هر دو حالت یادداشت سفارش ثبت می‌شود.
   - تغییر دستی وضعیت از pending یا on-hold به Processing یا Completed توسط کاربر دارای manage_woocommerce، با همان شرایط، تأیید پرداخت است (D21). هر بازیگر دیگر یا شرط ناموفق: پرداخت تأیید نمی‌شود، موجودی کم نمی‌شود، یادداشت هشدار و پرچم _motomarket_payment_unconfirmed_paid_status ثبت می‌شود و سفارش از فروشنده پنهان می‌ماند.
   - بررسی دستی فقط پیش از پایان مهلت شروع می‌شود؛ در مدت آن Callbackهای انقضا لغو نمی‌کنند؛ پایان آن مهلت را به اندازه زمان توقف جلو می‌برد (مقدار اصلی در _motomarket_original_expiry_timestamp). Action قبلی هرگز لغو یا حذف نمی‌شود؛ اگر پیش از مهلت جدید اجرا شود، فقط یک Action بعدی می‌سازد. بررسی دستی رزرو ووکامرس (۱۸۰ دقیقه) را تمدید نمی‌کند؛ به همین دلیل تأیید، موجودی را دوباره می‌سنجد.
+  - تغییر میان وضعیت‌های پرداخت‌شده (processing و completed) رویداد پرداخت نیست و نادیده گرفته می‌شود (Commit a012b37). بدون این، سفارشی که پیش از این کد دستی تأیید شده بود (بدون نشانگر؛ وضع فعلی Clone) هنگام Completed شدن پرچم «تأییدنشده» می‌گرفت و از فهرست فروشنده پنهان می‌شد (H2-17: پیش پرچم و پنهان، پس بدون پرچم و در فهرست).
   - L6: فقط ورود به pending یا on-hold سفارش تأییدنشده و بیرون از بررسی دستی Action می‌سازد.
-- آزمون (مهمان با Store API و Checkout BACS، مدیر با ورود Cookie): پیش ۷ از ۱۴ (تغییر دستی به Processing موجودی را ۱۰ نگه داشت، تأیید ثبت نشد و رزرو ماند؛ دکمه تأیید نبود؛ بررسی دستی متوقف نمی‌کرد) و پس ۱۷ از ۱۷:
+- آزمون (مهمان با Store API و Checkout BACS، مدیر با ورود Cookie): پیش ۷ از ۱۴ (تغییر دستی به Processing موجودی را ۱۰ نگه داشت، تأیید ثبت نشد و رزرو ماند؛ دکمه تأیید نبود؛ بررسی دستی متوقف نمی‌کرد) و پس ۱۸ از ۱۸ (با H2-17):
   - تغییر دستی وضعیت: موجودی ۱۰ به ۸، تأیید با مسیر order-status و آزاد شدن رزرو.
   - دکمه: Processing، موجودی یک واحد کم، date_paid؛ تکرار همان درخواست 409؛ Completed موجودی را دوباره کم نکرد.
   - سفارش لغوشده 409؛ فروشنده 403؛ تغییر وضعیت ووکامرس توسط فروشنده بی‌اثر.
@@ -4594,13 +4596,15 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - 049cce9: یافته‌های بررسی امنیتی
 - 5f6ae13: L7
 - 864cc71: بسته انتقال Clone
+- fab97da: سند مادر (بازنگری ۱)، شواهد و یادداشت الحاقیه‌ها
+- a012b37: اصلاح تکمیلی H2 (تغییر میان وضعیت‌های پرداخت‌شده)، به همراه Patch افزونه بازسازی‌شده
 - Commit اسناد و شواهد: همین بازنگری (پیام Commit: docs: master document v2.9 revision 1, evidence and addenda notes)
 
 ۴۸.۱۲. شواهد (evidence/ در مخزن)
 - evidence/README.md: توضیح پوشه‌ها، برچسب‌ها و روش اجرا.
 - evidence/2026-12-18-stabilization/: اسکریپت‌ها و خروجی‌های JSON مرحله ۱۸ دسامبر (منتقل از پوشه موقت). خروجی H3، M2، M3 و L2 آن روز فایل نداشت و فقط در گزارش جلسه است.
-- evidence/2026-12-19-final/scripts: setup_fixtures.php، probe.php، mmlib.py، final_tests.py، sec_tests.py، otp.py، smoke.py، l6_check.php، h3_check.py، run_all.sh و summary.py.
-- evidence/2026-12-19-final/results: خروجی پیش (baseline) و پس (برچسب final و برچسب‌های مرحله‌ای) هر مجموعه، l6-before-after.json، manifest مربوط به L7 و Hash بسته انتقال. CHECKLIST.md وضعیت هر بند دستور را نشان می‌دهد.
+- evidence/2026-12-19-final/scripts: setup_fixtures.php، probe.php، mmlib.py، final_tests.py، sec_tests.py، otp.py، smoke.py، l6_check.php، h3_check.py، console_check.py و console_check.mjs، run_all.sh و summary.py.
+- evidence/2026-12-19-final/results: خروجی پیش (baseline) و پس (برچسب final و برچسب‌های مرحله‌ای) هر مجموعه، as-guard-final.tsv (شواهد Action Scheduler هر پنجره)، l6-before-after.json، manifest مربوط به L7 و Hash بسته انتقال. CHECKLIST.md وضعیت هر بند دستور را نشان می‌دهد.
 - هیچ گذرواژه، Application Password، Cookie یا Nonce در مخزن نیست؛ اعتبارنامه‌های آزمایشی بیرون از مخزن (motomarket24-runtime/test-secrets) ساخته شدند و پس از بازگردانی دیتابیس بی‌اعتبارند.
 
 ============================================================

@@ -23,7 +23,7 @@
  {
   "test": "B4 REST DELETE own (no force)",
   "status": 200,
-  "summary": "id=5008 status=publish",
+  "summary": "id=5007 status=publish",
   "pass": true,
   "extra": "status=trash"
  },
@@ -51,7 +51,7 @@
  {
   "test": "B8 REST DELETE own variation (behaviour record)",
   "status": 200,
-  "summary": "id=5012 status=publish",
+  "summary": "id=5011 status=publish",
   "pass": true,
   "extra": "status=trash"
  }

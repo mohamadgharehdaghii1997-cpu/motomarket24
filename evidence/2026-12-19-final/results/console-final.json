@@ -1,0 +1,315 @@
+{
+ "suite": "console",
+ "label": "final",
+ "time": "2026-12-19 02:33:36 +0330",
+ "base": "http://localhost:8080",
+ "passed": 15,
+ "total": 15,
+ "rows": [
+  {
+   "id": "guest /",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "source": "http://localhost:8080/favicon.ico"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /shop/",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /product/mmfin-a-variable/",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /my-account/",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /cart/",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /stores/mmfin-store-a/",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "guest /?s=MMFin&post_type=product",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "admin /wp-admin/admin.php?page=motomarket-orders",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "admin /wp-admin/edit.php?post_type=product",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797634944706&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AHdgSCh4Erw1sB9lIOY1H4sIz&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=administrator&can_install_plugins=1&can_activate_plugins=1&can_manage_woocommerce=1&browser_type=php-agent&_rt=1797634945062&_=_"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "admin /wp-admin/post.php?post=5008&action=edit",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     },
+     {
+      "type": "log.violation",
+      "text": "Permissions policy violation: unload is not allowed in this document.",
+      "source": "http://localhost:8080/wp-content/plugins/woocommerce/assets/client/admin/customer-effort-score/index.js?ver=baa2d160d05766be660f"
+     },
+     {
+      "type": "log.violation",
+      "text": "Permissions policy violation: unload is not allowed in this document.",
+      "source": "http://localhost:8080/wp-includes/js/tinymce/tinymce.min.js?ver=49110-20250317"
+     },
+     {
+      "type": "log.violation",
+      "text": "Permissions policy violation: unload is not allowed in this document.",
+      "source": "http://localhost:8080/wp-includes/js/tinymce/tinymce.min.js?ver=49110-20250317"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "admin /wp-admin/site-editor.php",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "vendor /wp-admin/edit.php?post_type=product",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797634992363&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AzVS7OgGizHdsgry%2F0uMs6NLd&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=motomarket_vendor&can_install_plugins=0&can_activate_plugins=0&can_manage_woocommerce=0&browser_type=php-agent&_rt=1797634992609&_=_"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "source": "http://localhost:8080/wp-json/wc-admin/options?options=woocommerce_ces_tracks_queue&_locale=user"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "source": "http://localhost:8080/wp-json/wc-admin/options?options=woocommerce_admin_transient_notices_queue%2Cwoocommerce_admin_install_timestamp&_locale=user"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "vendor /wp-admin/admin.php?page=motomarket-orders",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "vendor /wp-admin/post.php?post=5008&action=edit",
+   "title": "page loads; no JavaScript error from MotoMarket theme/plugin files",
+   "type": "UI (headless Chrome, DevTools protocol)",
+   "expect": "loaded; 0 MotoMarket errors (other errors listed)",
+   "got": {
+    "loaded": true,
+    "motomarket_errors": [],
+    "other_errors": [
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "source": "https://stats.wp.com/w.js?ver=202651"
+     },
+     {
+      "type": "log.violation",
+      "text": "Permissions policy violation: unload is not allowed in this document.",
+      "source": "http://localhost:8080/wp-content/plugins/woocommerce/assets/client/admin/customer-effort-score/index.js?ver=baa2d160d05766be660f"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "source": "http://localhost:8080/wp-json/wc-admin/options?options=woocommerce_ces_tracks_queue&_locale=user"
+     },
+     {
+      "type": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "source": "http://localhost:8080/wp-json/wc-admin/options?options=woocommerce_allow_tracking%2Cwoocommerce_admin_transient_notices_queue%2Cwoocommerce_admin_install_timestamp&_locale=user"
+     }
+    ],
+    "warnings": 0
+   },
+   "pass": true,
+   "note": "other_errors come from WordPress/WooCommerce/browser and are listed for the record"
+  },
+  {
+   "id": "chrome-stopped",
+   "title": "the headless Chrome started for this check was stopped by its own process handle",
+   "type": "setup",
+   "expect": "stopped",
+   "got": {
+    "pid": 2660
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

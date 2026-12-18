@@ -87,10 +87,11 @@ $mkstore = function ( $title, $status, $owner ) {
 $f['store_a']  = $mkstore( 'MMFin Store A', 'publish', $f['vendor_a'] );
 $f['store_b']  = $mkstore( 'MMFin Store B', 'publish', $f['vendor_b'] );
 $f['store_c1'] = $mkstore( 'MMFin Store C1', 'publish', $f['vendor_c'] );
-$f['store_c2'] = $mkstore( 'MMFin Store C2', 'publish', $f['vendor_c'] );
 $f['store_d1'] = $mkstore( 'MMFin Store D1', 'publish', $f['vendor_d'] );
 $f['store_d2'] = $mkstore( 'MMFin Store D2 (draft)', 'draft', $f['vendor_d'] );
-$f['store_e']  = $mkstore( 'MMFin Store E (draft)', 'draft', $f['vendor_e'] );
+// Store E is published while its product is created and becomes a draft at the end
+// (a store taken offline after its products were published: the L4 case).
+$f['store_e']  = $mkstore( 'MMFin Store E (draft)', 'publish', $f['vendor_e'] );
 
 $mksimple = function ( $title, $author, $store, $status = 'publish', $stock = 10, $extra = null ) use ( $f ) {
 	$p = new WC_Product_Simple();
@@ -105,8 +106,10 @@ $mksimple = function ( $title, $author, $store, $status = 'publish', $stock = 10
 		$extra( $p );
 	}
 	$id = $p->save();
-	wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
+	// Store first, then author: a published vendor product must already be in
+	// the vendor's valid store when the author changes (publish rule, 19 Dec).
 	update_post_meta( $id, '_motomarket_shop_id', $store );
+	wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
 	return (int) $id;
 };
 $mkvariable = function ( $title, $author, $store, $status = 'publish' ) use ( $f ) {
@@ -122,8 +125,8 @@ $mkvariable = function ( $title, $author, $store, $status = 'publish' ) use ( $f
 	$a->set_variation( true );
 	$p->set_attributes( array( $a ) );
 	$id = $p->save();
-	wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
 	update_post_meta( $id, '_motomarket_shop_id', $store );
+	wp_update_post( array( 'ID' => $id, 'post_author' => $author ) );
 	$vids = array();
 	foreach ( array( 'black', 'red', 'black' ) as $slug ) {
 		$v = new WC_Product_Variation();
@@ -159,6 +162,10 @@ $f['zeta_hidden']  = $mksimple( 'Zetafin Hidden', $f['vendor_a'], $f['store_a'],
 $f['zeta_locked']  = $mksimple( 'Zetafin Locked', $f['vendor_a'], $f['store_a'] );
 wp_update_post( array( 'ID' => $f['zeta_locked'], 'post_password' => wp_generate_password( 12, false ) ) );
 $f['zeta_out']     = $mksimple( 'Zetafin Out', $f['vendor_a'], $f['store_a'], 'publish', 0, function ( $p ) { $p->set_stock_status( 'outofstock' ); } );
+
+// After the products: vendor C gets a second published store, store E goes offline.
+$f['store_c2'] = $mkstore( 'MMFin Store C2', 'publish', $f['vendor_c'] );
+wp_update_post( array( 'ID' => $f['store_e'], 'post_status' => 'draft' ) );
 
 // M4: legacy (e-mail era) customers and look-alikes.
 $legacy = array(
