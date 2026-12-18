@@ -47,10 +47,12 @@ function motomarket_cart_has_valid_store_assignments() {
             ? absint( get_post_meta( $product_id, '_motomarket_shop_id', true ) )
             : 0;
 
+        // L4: the store must exist and be published (decision D6).
         if (
             ! $product_id
             || ! $store_id
             || 'motomarket_shop' !== get_post_type( $store_id )
+            || 'publish' !== get_post_status( $store_id )
         ) {
             return false;
         }
@@ -412,7 +414,8 @@ function motomarket_save_store_owner( $post_id ) {
     }
 
     $other_store_ids = array_diff(
-        motomarket_get_vendor_store_ids( $owner_id ),
+        // Every store counts here, published or not (decision D6 note).
+        motomarket_get_vendor_store_ids( $owner_id, true ),
         array( absint( $post_id ) )
     );
 
@@ -458,13 +461,22 @@ add_action( 'admin_notices', 'motomarket_show_duplicate_store_owner_error_notice
  */
 
 /**
- * Get store IDs owned by a vendor.
+ * Get the store IDs a vendor owns.
+ *
+ * Decision D6 (2026-12-19): only a published store is a valid store. Every
+ * permission check therefore counts published stores only (the default). The
+ * duplicate-owner check in motomarket_save_store_owner() passes true, so a
+ * vendor can never be given a second store through a draft or pending store.
+ *
+ * @param int  $user_id             Vendor user ID.
+ * @param bool $include_unpublished Also return draft, pending and private stores.
+ * @return int[]
  */
-function motomarket_get_vendor_store_ids( $user_id ) {
+function motomarket_get_vendor_store_ids( $user_id, $include_unpublished = false ) {
     $stores = get_posts(
         array(
             'post_type'      => 'motomarket_shop',
-            'post_status'    => 'any',
+            'post_status'    => $include_unpublished ? 'any' : 'publish',
             'posts_per_page' => -1,
             'fields'         => 'ids',
             'meta_key'       => '_motomarket_owner_user_id',
@@ -496,6 +508,49 @@ function motomarket_add_vendor_product_caps() {
 add_action( 'init', 'motomarket_add_vendor_product_caps', 30 );
 
 /**
+ * The single ownership rule for vendors (audit finding L3, 2026-12-19).
+ *
+ * A vendor owns a product, or a variation through its parent product, when:
+ * - the product's _motomarket_shop_id points to a published motomarket_shop;
+ * - that store's _motomarket_owner_user_id is the vendor; and
+ * - the store is the vendor's one and only valid (published) store
+ *   (single-store policy, master document section 6.1, unchanged).
+ * post_author is not part of the rule: ownership follows the store, as the
+ * master document already describes for wp-admin. Used by map_meta_cap
+ * (wp-admin and AJAX), the REST preflight and the REST read permission.
+ *
+ * @param int $product_id Product or variation ID.
+ * @param int $user_id    Vendor user ID.
+ * @return bool
+ */
+function motomarket_vendor_owns_product( $product_id, $user_id ) {
+    $post = get_post( absint( $product_id ) );
+
+    if ( $post && 'product_variation' === $post->post_type ) {
+        $post = get_post( absint( $post->post_parent ) );
+    }
+
+    if ( ! $post || 'product' !== $post->post_type ) {
+        return false;
+    }
+
+    $store_id = absint( get_post_meta( $post->ID, '_motomarket_shop_id', true ) );
+
+    if (
+        ! $store_id
+        || 'motomarket_shop' !== get_post_type( $store_id )
+        || 'publish' !== get_post_status( $store_id )
+        || absint( get_post_meta( $store_id, '_motomarket_owner_user_id', true ) ) !== absint( $user_id )
+    ) {
+        return false;
+    }
+
+    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
+
+    return 1 === count( $vendor_store_ids ) && absint( $vendor_store_ids[0] ) === $store_id;
+}
+
+/**
  * Enforce store ownership for product editing and deletion.
  */
 function motomarket_map_vendor_product_caps( $caps, $cap, $user_id, $args ) {
@@ -525,61 +580,20 @@ function motomarket_map_vendor_product_caps( $caps, $cap, $user_id, $args ) {
         return $caps;
     }
 
-    $ownership_post = $post;
-
-    if ( 'product_variation' === $post->post_type ) {
-        $parent = get_post( absint( $post->post_parent ) );
-
-        // A vendor may manage a variation only when both the variation
-        // and its parent product are authored by that same vendor.
-        if (
-            ! $parent
-            || 'product' !== $parent->post_type
-            || absint( $post->post_author ) !== absint( $user_id )
-            || absint( $parent->post_author ) !== absint( $user_id )
-        ) {
-            return array( 'do_not_allow' );
-        }
-
-        $ownership_post = $parent;
-    }
-
-    $store_id = absint(
-        get_post_meta( $ownership_post->ID, '_motomarket_shop_id', true )
-    );
-
-    if ( ! $store_id ) {
-        // Preserve the existing initial product auto-draft exception.
-        // Variations without an assigned parent store are never allowed.
-        if (
-            'product' === $post->post_type
-            && 'edit_post' === $cap
-            && 'auto-draft' === $post->post_status
-            && absint( $post->post_author ) === absint( $user_id )
-        ) {
-            return array( 'motomarket_manage_own_products' );
-        }
-
-        return array( 'do_not_allow' );
-    }
-
-    $owner_id = absint(
-        get_post_meta( $store_id, '_motomarket_owner_user_id', true )
-    );
-
-    if ( $owner_id !== absint( $user_id ) ) {
-        return array( 'do_not_allow' );
-    }
-
-    // Single-store policy (master document section 6.1): for products and
-    // variations alike, the vendor must own exactly one store and it must be
-    // the store assigned to the product (or to the variation's parent).
-    $vendor_store_ids = motomarket_get_vendor_store_ids( $user_id );
-
+    // Preserve the initial product auto-draft exception: a new product has no
+    // store yet. Variations without a parent store are never allowed.
     if (
-        1 !== count( $vendor_store_ids )
-        || absint( $vendor_store_ids[0] ) !== $store_id
+        'product' === $post->post_type
+        && 'edit_post' === $cap
+        && 'auto-draft' === $post->post_status
+        && ! absint( get_post_meta( $post->ID, '_motomarket_shop_id', true ) )
+        && absint( $post->post_author ) === absint( $user_id )
     ) {
+        return array( 'motomarket_manage_own_products' );
+    }
+
+    // L3: one ownership model for wp-admin, REST and AJAX.
+    if ( ! motomarket_vendor_owns_product( $post->ID, $user_id ) ) {
         return array( 'do_not_allow' );
     }
 
@@ -638,8 +652,8 @@ add_action( 'pre_get_posts', 'motomarket_filter_vendor_product_admin_list' );
 /**
  * Restrict products returned through the WooCommerce REST API.
  *
- * Vendors may only query products authored by themselves and assigned
- * to their single owned store.
+ * Vendors may only query products assigned to their single valid store
+ * (L3: ownership follows the store, not post_author).
  */
 function motomarket_filter_vendor_rest_products( $args, $request ) {
     $user = wp_get_current_user();
@@ -655,8 +669,7 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
         return $args;
     }
 
-    // Never allow a request parameter to broaden the vendor's author scope.
-    $args['author'] = absint( $user->ID );
+    // L3: the store scope below is the ownership rule; post_author is not.
 
     $is_vendor_sku_search = (
         $request instanceof WP_REST_Request
@@ -668,8 +681,7 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
         // The posts_where filter checks product ownership directly and
         // variation ownership through its parent product.
         $args['motomarket_vendor_sku_scope'] = array(
-            'store_id'  => absint( $store_ids[0] ),
-            'author_id' => absint( $user->ID ),
+            'store_id' => absint( $store_ids[0] ),
         );
 
         return $args;
@@ -708,9 +720,8 @@ add_filter( 'woocommerce_rest_query_vars', 'motomarket_allow_vendor_sku_scope_qu
 /**
  * Restrict vendor SKU searches to owned products and their variations.
  *
- * Product ownership is checked on the product itself. Variation ownership
- * is checked against its parent product, while the variation author is
- * independently restricted by the query's author argument.
+ * Product ownership is checked on the product itself and variation
+ * ownership through its parent product (L3: store-based, not post_author).
  */
 function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
     $scope = $query->get( 'motomarket_vendor_sku_scope' );
@@ -719,10 +730,9 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
         return $where;
     }
 
-    $store_id  = isset( $scope['store_id'] ) ? absint( $scope['store_id'] ) : 0;
-    $author_id = isset( $scope['author_id'] ) ? absint( $scope['author_id'] ) : 0;
+    $store_id = isset( $scope['store_id'] ) ? absint( $scope['store_id'] ) : 0;
 
-    if ( ! $store_id || ! $author_id ) {
+    if ( ! $store_id ) {
         return $where . ' AND 1 = 0';
     }
 
@@ -750,7 +760,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
                         ON motomarket_parent_store.post_id = motomarket_parent.ID
                     WHERE motomarket_parent.ID = {$wpdb->posts}.post_parent
                       AND motomarket_parent.post_type = %s
-                      AND motomarket_parent.post_author = %d
                       AND motomarket_parent_store.meta_key = %s
                       AND motomarket_parent_store.meta_value = %s
                 )
@@ -761,7 +770,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
         (string) $store_id,
         'product_variation',
         'product',
-        $author_id,
         '_motomarket_shop_id',
         (string) $store_id
     );
@@ -813,45 +821,12 @@ function motomarket_filter_vendor_rest_product_read_permission( $permission, $co
 
     $object = get_post( absint( $object_id ) );
 
-    if ( ! $object ) {
+    if ( ! $object || $post_type !== $object->post_type ) {
         return false;
     }
 
-    if ( 'product' === $post_type ) {
-        if (
-            'product' !== $object->post_type
-            || absint( $object->post_author ) !== absint( $user->ID )
-        ) {
-            return false;
-        }
-
-        $ownership_product = $object;
-    } else {
-        if (
-            'product_variation' !== $object->post_type
-            || absint( $object->post_author ) !== absint( $user->ID )
-        ) {
-            return false;
-        }
-
-        $parent = get_post( absint( $object->post_parent ) );
-
-        if (
-            ! $parent
-            || 'product' !== $parent->post_type
-            || absint( $parent->post_author ) !== absint( $user->ID )
-        ) {
-            return false;
-        }
-
-        $ownership_product = $parent;
-    }
-
-    $product_store_id = absint(
-        get_post_meta( $ownership_product->ID, '_motomarket_shop_id', true )
-    );
-
-    return absint( $store_ids[0] ) === $product_store_id;
+    // L3: the same store-based rule as wp-admin and the REST write preflight.
+    return motomarket_vendor_owns_product( $object->ID, $user->ID );
 }
 add_filter(
     'woocommerce_rest_check_permissions',
@@ -999,17 +974,9 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
     }
 
     $product_id = absint( $request->get_param( 'product' ) );
-    $product    = get_post( $product_id );
-    $store_ids  = motomarket_get_vendor_store_ids( $user->ID );
 
-    if (
-        ! $product
-        || 'product' !== $product->post_type
-        || absint( $product->post_author ) !== absint( $user->ID )
-        || 1 !== count( $store_ids )
-        || empty( $store_ids[0] )
-        || absint( get_post_meta( $product_id, '_motomarket_shop_id', true ) ) !== absint( $store_ids[0] )
-    ) {
+    // L3: the same store-based ownership rule as every other vendor path.
+    if ( ! motomarket_rest_vendor_owns_product( $product_id, $user->ID ) ) {
         return new WP_Error(
             'motomarket_vendor_product_scope_denied',
             'دسترسی به اطلاعات termهای این محصول مجاز نیست.',
@@ -4481,37 +4448,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
  * Check whether a product belongs to the vendor and their sole owned store.
  */
 function motomarket_rest_vendor_owns_product( $product_id, $user_id ) {
-    $product = get_post( absint( $product_id ) );
-
-    if (
-        ! $product
-        || 'product' !== $product->post_type
-        || absint( $product->post_author ) !== absint( $user_id )
-    ) {
-        return false;
-    }
-
-    $store_id = absint(
-        get_post_meta( $product->ID, '_motomarket_shop_id', true )
-    );
-
-    if ( ! $store_id || 'motomarket_shop' !== get_post_type( $store_id ) ) {
-        return false;
-    }
-
-    $store_ids = motomarket_get_vendor_store_ids( $user_id );
-
-    if (
-        1 !== count( $store_ids )
-        || absint( $store_ids[0] ) !== $store_id
-    ) {
-        return false;
-    }
-
-    return (
-        absint( get_post_meta( $store_id, '_motomarket_owner_user_id', true ) )
-        === absint( $user_id )
-    );
+    // REST routes name the parent product; a variation ID is not accepted here.
+    return 'product' === get_post_type( absint( $product_id ) )
+        && motomarket_vendor_owns_product( $product_id, $user_id );
 }
 
 /**
