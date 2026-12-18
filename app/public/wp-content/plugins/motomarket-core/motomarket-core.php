@@ -649,6 +649,101 @@ function motomarket_filter_vendor_product_admin_list( $query ) {
 }
 add_action( 'pre_get_posts', 'motomarket_filter_vendor_product_admin_list' );
 
+
+/*
+ * Decision D4 (2026-12-19): vendors may move their products to the Trash and
+ * restore them, but never delete a product permanently. Variations are not
+ * covered: WooCommerce has no Trash for variations and removes them for good
+ * by design (variation editor, REST), so blocking that would break editing.
+ */
+
+/**
+ * Whether the current user is a MotoMarket vendor.
+ */
+function motomarket_current_user_is_vendor() {
+    $user = wp_get_current_user();
+
+    return $user->exists() && in_array( 'motomarket_vendor', (array) $user->roles, true );
+}
+
+/**
+ * Last line of defence: wp_delete_post() refuses to delete a product while a
+ * vendor is the current user, whatever path called it (wp-admin, REST, AJAX,
+ * WP Abilities). Scheduled clean-ups run without a user and are not affected.
+ */
+function motomarket_refuse_vendor_permanent_product_delete( $delete, $post, $force_delete ) {
+    if (
+        null === $delete
+        && $post instanceof WP_Post
+        && 'product' === $post->post_type
+        && motomarket_current_user_is_vendor()
+    ) {
+        return false;
+    }
+
+    return $delete;
+}
+add_filter( 'pre_delete_post', 'motomarket_refuse_vendor_permanent_product_delete', 10, 3 );
+
+/**
+ * Give vendors a clear answer in wp-admin instead of a generic error:
+ * post.php?action=delete and edit.php bulk "Delete permanently" / "Empty Trash".
+ */
+function motomarket_preflight_vendor_permanent_delete() {
+    if ( ! motomarket_current_user_is_vendor() ) {
+        return;
+    }
+
+    global $pagenow;
+
+    $action  = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+    $action2 = isset( $_REQUEST['action2'] ) && is_string( $_REQUEST['action2'] ) ? sanitize_key( wp_unslash( $_REQUEST['action2'] ) ) : '';
+    $refuse  = false;
+
+    if ( 'post.php' === $pagenow && 'delete' === $action ) {
+        $post_id = isset( $_REQUEST['post'] ) && is_scalar( $_REQUEST['post'] ) ? absint( $_REQUEST['post'] ) : 0;
+        $refuse  = 'product' === get_post_type( $post_id );
+    }
+
+    if (
+        'edit.php' === $pagenow
+        && isset( $_REQUEST['post_type'] ) && 'product' === $_REQUEST['post_type']
+        && ( isset( $_REQUEST['delete_all'] ) || isset( $_REQUEST['delete_all2'] ) || 'delete' === $action || 'delete' === $action2 )
+    ) {
+        $refuse = true;
+    }
+
+    if ( $refuse ) {
+        wp_die(
+            esc_html( 'حذف دائمی محصول برای فروشنده مجاز نیست. محصول را به زباله‌دان منتقل کنید؛ حذف نهایی با مدیر سایت است.' ),
+            esc_html( 'عدم دسترسی' ),
+            array( 'response' => 403 )
+        );
+    }
+}
+add_action( 'admin_init', 'motomarket_preflight_vendor_permanent_delete', 0 );
+
+/**
+ * Hide "Delete Permanently" links and the bulk action from vendors.
+ */
+function motomarket_hide_vendor_permanent_delete_row_action( $actions, $post ) {
+    if ( $post instanceof WP_Post && 'product' === $post->post_type && motomarket_current_user_is_vendor() ) {
+        unset( $actions['delete'] );
+    }
+
+    return $actions;
+}
+add_filter( 'post_row_actions', 'motomarket_hide_vendor_permanent_delete_row_action', 20, 2 );
+
+function motomarket_hide_vendor_permanent_delete_bulk_action( $actions ) {
+    if ( motomarket_current_user_is_vendor() ) {
+        unset( $actions['delete'] );
+    }
+
+    return $actions;
+}
+add_filter( 'bulk_actions-edit-product', 'motomarket_hide_vendor_permanent_delete_bulk_action', 20 );
+
 /**
  * Restrict products returned through the WooCommerce REST API.
  *
@@ -4926,6 +5021,30 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
     }
 
     $params = $request->get_params();
+
+    /*
+     * Decision D4: no permanent product delete for vendors. WooCommerce batch
+     * deletes are always permanent (force=true), so a vendor batch may not
+     * delete; a single DELETE may only move the product to the Trash.
+     */
+    if (
+        preg_match( '#^/wc/v[123]/products/batch/?$#', $route )
+        && ! empty( $params['delete'] )
+    ) {
+        return motomarket_rest_ownership_error(
+            'حذف دائمی محصول برای فروشنده مجاز نیست؛ محصولات را یکی‌یکی به زباله‌دان منتقل کنید.'
+        );
+    }
+
+    if (
+        'DELETE' === $method
+        && preg_match( '#^/(?:wc/v[123]/products|wp/v2/product)/[0-9]+/?$#', $route )
+        && rest_sanitize_boolean( $request->get_param( 'force' ) )
+    ) {
+        return motomarket_rest_ownership_error(
+            'حذف دائمی محصول برای فروشنده مجاز نیست؛ بدون force=true آن را به زباله‌دان منتقل کنید.'
+        );
+    }
 
     /*
      * WooCommerce V1/V2/V3 product batch route: validate every item with the
