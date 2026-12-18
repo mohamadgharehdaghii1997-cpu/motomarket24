@@ -2775,6 +2775,57 @@ add_action(
     4
 );
 
+/**
+ * L5 (2026-12-19): line items created outside checkout - the WooCommerce order
+ * screen ("Add item"), the REST API, manual orders - get the same store ID and
+ * the order gets the same store index and 'new' store status as at checkout.
+ *
+ * Item-level only: it runs when a NEW line item is inserted, so existing items
+ * of existing orders are never touched (no backfill of old or protected orders).
+ * Checkout items already carry the store ID and are skipped.
+ */
+function motomarket_assign_store_to_new_order_item( $item_id, $item, $order_id ) {
+    if (
+        ! $item instanceof WC_Order_Item_Product
+        || '' !== (string) $item->get_meta( '_motomarket_shop_id', true )
+    ) {
+        return;
+    }
+
+    $order = wc_get_order( absint( $order_id ) );
+
+    if ( ! $order instanceof WC_Order ) {
+        return; // Refund line items are not store sales.
+    }
+
+    $store_id = absint( get_post_meta( absint( $item->get_product_id() ), '_motomarket_shop_id', true ) );
+
+    if ( ! $store_id || 'motomarket_shop' !== get_post_type( $store_id ) ) {
+        return;
+    }
+
+    $item->add_meta_data( '_motomarket_shop_id', $store_id, true );
+    $item->save_meta_data();
+
+    $changed = false;
+
+    if ( 'yes' !== $order->get_meta( '_motomarket_store_' . $store_id, true ) ) {
+        $order->update_meta_data( '_motomarket_store_' . $store_id, 'yes' );
+        $changed = true;
+    }
+
+    if ( '' === (string) $order->get_meta( '_motomarket_store_status_' . $store_id, true ) ) {
+        $order->update_meta_data( '_motomarket_store_status_' . $store_id, 'new' );
+        $changed = true;
+    }
+
+    if ( $changed ) {
+        // Meta only: no full order save from inside another save.
+        $order->save_meta_data();
+    }
+}
+add_action( 'woocommerce_new_order_item', 'motomarket_assign_store_to_new_order_item', 10, 3 );
+
 
 /**
  * Initialize each store's workflow status on newly created checkout orders.
@@ -2862,6 +2913,22 @@ function motomarket_map_order_management_access( $caps, $cap, $user_id, $args ) 
 add_filter( 'map_meta_cap', 'motomarket_map_order_management_access', 10, 4 );
 
 /**
+ * Order statuses a vendor may see and work on (M1, decision 2026-12-19).
+ */
+function motomarket_vendor_visible_order_statuses() {
+    return array( 'processing', 'completed' );
+}
+
+/**
+ * Whether a vendor may see / work on this order at all (status and payment).
+ */
+function motomarket_order_visible_to_vendor( $order ) {
+    return $order instanceof WC_Order
+        && $order->has_status( motomarket_vendor_visible_order_statuses() )
+        && 'yes' !== $order->get_meta( '_motomarket_payment_unconfirmed_paid_status', true );
+}
+
+/**
  * Render the dedicated MotoMarket order management page.
  */
 function motomarket_render_vendor_orders_page() {
@@ -2909,9 +2976,17 @@ function motomarket_render_vendor_orders_page() {
             );
         }
 
-        $args['meta_query'] = array_merge(
-            array( 'relation' => 'OR' ),
-            $store_queries
+        // M1 (decision 2026-12-19): vendors see paid work only - Processing and
+        // Completed - and never an order whose status was changed without a
+        // confirmed payment (see motomarket_confirm_payment_on_manual_paid_status).
+        $args['status']     = motomarket_vendor_visible_order_statuses();
+        $args['meta_query'] = array(
+            'relation' => 'AND',
+            array_merge( array( 'relation' => 'OR' ), $store_queries ),
+            array(
+                'key'     => '_motomarket_payment_unconfirmed_paid_status',
+                'compare' => 'NOT EXISTS',
+            ),
         );
     }
 
@@ -2919,7 +2994,9 @@ function motomarket_render_vendor_orders_page() {
 
     echo '<div class="wrap">';
     echo '<h1>مدیریت سفارش‌ها</h1>';
-    echo '<p>در این بخش، سفارش‌های مربوط به فروشگاه شما نمایش داده می‌شوند.</p>';
+    echo $is_admin
+        ? '<p>در این بخش، سفارش‌های مربوط به فروشگاه‌ها نمایش داده می‌شوند.</p>'
+        : '<p>در این بخش، سفارش‌های پرداخت‌شده فروشگاه شما (در حال انجام و تکمیل‌شده) نمایش داده می‌شوند.</p>';
 
     if ( $is_admin ) {
         if ( isset( $_GET['motomarket_backfill'] ) ) {
@@ -3482,7 +3559,12 @@ function motomarket_update_store_order_status() {
             || ! in_array( $store_id, $owned_store_ids, true )
             || ! user_can( $user, 'motomarket_manage_own_orders' )
         ) {
-            wp_die( esc_html( 'شما اجازه مدیریت سفارش این فروشگاه را ندارید.' ) );
+            wp_die( esc_html( 'شما اجازه مدیریت سفارش این فروشگاه را ندارید.' ), '', array( 'response' => 403 ) );
+        }
+
+        // M1: a vendor works only on paid orders it may see.
+        if ( ! motomarket_order_visible_to_vendor( $order ) ) {
+            wp_die( esc_html( 'این سفارش هنوز پرداخت‌شده و قابل پردازش نیست؛ فروشنده فقط سفارش‌های در حال انجام و تکمیل‌شده را مدیریت می‌کند.' ), '', array( 'response' => 403 ) );
         }
     }
 
