@@ -809,12 +809,9 @@ function motomarket_preflight_vendor_wc_ajax_actions() {
 
     $action = sanitize_key( wp_unslash( $_REQUEST['action'] ) );
 
+    // D18: featuring products is for administrators only (own products included).
     if ( 'woocommerce_feature_product' === $action ) {
-        $product_id = isset( $_REQUEST['product_id'] ) && is_scalar( $_REQUEST['product_id'] ) ? absint( $_REQUEST['product_id'] ) : 0;
-
-        if ( ! $product_id || ! current_user_can( 'edit_post', $product_id ) ) {
-            wp_die( esc_html( 'شما اجازه تغییر وضعیت ویژه این محصول را ندارید.' ), '', array( 'response' => 403 ) );
-        }
+        wp_die( esc_html( 'ویژه کردن محصول فقط در اختیار مدیر سایت است.' ), '', array( 'response' => 403 ) );
     }
 
     if ( 'woocommerce_term_ordering' === $action ) {
@@ -822,6 +819,65 @@ function motomarket_preflight_vendor_wc_ajax_actions() {
     }
 }
 add_action( 'admin_init', 'motomarket_preflight_vendor_wc_ajax_actions', 0 );
+
+/**
+ * D18 (decision 2026-12-19): only administrators feature products. Whatever
+ * the path (product screen checkbox, Quick Edit, Bulk Edit, REST, CSV, AJAX),
+ * a product saved while a vendor is the current user keeps the featured flag
+ * it had in the database (new products: not featured).
+ */
+function motomarket_keep_vendor_product_featured_flag( $product ) {
+    if (
+        ! $product instanceof WC_Product
+        || $product instanceof WC_Product_Variation
+        || ! motomarket_current_user_is_vendor()
+    ) {
+        return;
+    }
+
+    $stored = $product->get_id() ? has_term( 'featured', 'product_visibility', $product->get_id() ) : false;
+
+    if ( (bool) $product->get_featured() !== (bool) $stored ) {
+        $product->set_featured( (bool) $stored );
+    }
+}
+add_action( 'woocommerce_before_product_object_save', 'motomarket_keep_vendor_product_featured_flag', 1 );
+
+/**
+ * D18 backstop at term level: product_visibility "featured" can also be set
+ * through tax_input (Quick Edit, post.php). Undo such a change by a vendor.
+ */
+function motomarket_keep_vendor_featured_term( $object_id, $terms, $tt_ids, $taxonomy, $append, $old_tt_ids ) {
+    static $busy = false;
+
+    if ( $busy || 'product_visibility' !== $taxonomy || ! motomarket_current_user_is_vendor() ) {
+        return;
+    }
+
+    $featured = get_term_by( 'slug', 'featured', 'product_visibility' );
+
+    if ( ! $featured ) {
+        return;
+    }
+
+    $had = in_array( (int) $featured->term_taxonomy_id, array_map( 'intval', (array) $old_tt_ids ), true );
+    $has = in_array( (int) $featured->term_taxonomy_id, array_map( 'intval', (array) $tt_ids ), true );
+
+    if ( $had === $has ) {
+        return;
+    }
+
+    $busy = true;
+
+    if ( $has ) {
+        wp_remove_object_terms( $object_id, (int) $featured->term_id, 'product_visibility' );
+    } else {
+        wp_add_object_terms( $object_id, (int) $featured->term_id, 'product_visibility' );
+    }
+
+    $busy = false;
+}
+add_action( 'set_object_terms', 'motomarket_keep_vendor_featured_term', 10, 6 );
 
 /**
  * Track WooCommerce product object saves, which already run
@@ -5858,6 +5914,33 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
                     }
                 }
             }
+        }
+    }
+
+    // D18: a vendor REST request may not change the featured flag.
+    $featured_items = array();
+
+    if ( preg_match( '#^/wc/v[123]/products(?:/([0-9]+))?/?$#', $route, $fm ) && array_key_exists( 'featured', $params ) ) {
+        $featured_items[] = array( isset( $fm[1] ) ? absint( $fm[1] ) : 0, $params['featured'] );
+    }
+
+    if ( preg_match( '#^/wc/v[123]/products/batch/?$#', $route ) ) {
+        foreach ( array( 'create', 'update' ) as $group ) {
+            if ( ! empty( $params[ $group ] ) && is_array( $params[ $group ] ) ) {
+                foreach ( $params[ $group ] as $item ) {
+                    if ( is_array( $item ) && array_key_exists( 'featured', $item ) ) {
+                        $featured_items[] = array( 'update' === $group && isset( $item['id'] ) ? absint( $item['id'] ) : 0, $item['featured'] );
+                    }
+                }
+            }
+        }
+    }
+
+    foreach ( $featured_items as $featured_item ) {
+        $stored = $featured_item[0] ? has_term( 'featured', 'product_visibility', $featured_item[0] ) : false;
+
+        if ( (bool) rest_sanitize_boolean( $featured_item[1] ) !== (bool) $stored ) {
+            return motomarket_rest_ownership_error( 'ویژه کردن محصول فقط در اختیار مدیر سایت است.' );
         }
     }
 
