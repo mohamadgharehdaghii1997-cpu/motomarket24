@@ -4713,6 +4713,12 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - مخزن قدیمی تیم (origin: github.com/mohamadgharehdaghii1997-cpu/motomarket24): از حساب GitHub این کامپیوتر (GreatRedem) «Repository not found» است و حساب صاحب آن هیچ مخزن عمومی ندارد؛ بنابراین دیگر عمومی نیست، ولی خصوصی بودن یا حذف آن از اینجا قابل تأیید نیست. تاریخچه قدیمی آن (شامل local.sql) در آن مخزن و هر نسخه برداشته‌شده باقی است. چون اطلاعات محرمانه‌ای در آن پیدا نشد، تعویض اعتبارنامه لازم نیست؛ اقدام مالک: تأیید خصوصی بودن یا حذف آن مخزن، یا جایگزینی با مخزن جدید.
 - مخزن خصوصی جدید: https://github.com/GreatRedem/motomarket24 (visibility: PRIVATE، پیش از Push تأیید شد). فقط شاخه main پاک‌سازی‌شده Push می‌شود؛ شاخه‌های قدیمی محلی، refs/original و origin/* Push نمی‌شوند. remote جدید با نام private اضافه شد و origin برای سابقه دست نخورد. نتیجه Push: بخش ۵۰.۹-ب.
 
+۵۰.۹-ب. نتیجه Push (۱۹ دسامبر ۲۰۲۶)
+- مخزن: https://github.com/GreatRedem/motomarket24 — visibility: PRIVATE (پیش و پس از Push با gh repo view تأیید شد)؛ شاخه پیش‌فرض main؛ تنها شاخه main.
+- Push: git push -u private main (شاخه جدید). پس از fetch: main محلی و private/main یکسان (f4beb1a هنگام نخستین Push؛ اختلاف ۰/۰). main شامل ۵۸ Commit است.
+- بررسی پس از Push: مسیر app/sql در مخزن GitHub وجود ندارد (پاسخ API: Not Found). جست‌وجوی نهایی اسرار روی همه ۱۱۱۳ blob غیرهسته قابل دسترس از main: صفر مورد.
+- origin (مخزن قدیمی تیم) تغییر نکرد و Push نشد. هیچ Force Push لازم نشد (مخزن مقصد خالی بود).
+
 ۵۰.۱۰. Commitهای این مرحله
 | Commit (پس از پاک‌سازی) | قبل | موضوع |
 |---|---|---|

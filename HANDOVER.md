@@ -7,7 +7,7 @@
 - همه کارهای کد این مرحله روی **نسخه محلی** پیاده و با HTTP واقعی آزمایش شده‌اند. **روی Clone و سایت اصلی هیچ چیز منتقل یا آزمایش نشده است** (Clone از کامپیوتر توسعه در دسترس نبود). بنابراین هیچ مورد محلی COMPLETE نیست؛ وضعیت آن‌ها PARTIALLY VERIFIED است.
 - Main و Production تغییر نکرده‌اند. Action Scheduler اجرا نشد؛ داده‌های محافظت‌شده دست نخوردند.
 - شاخه اصلی: `main`. آخرین Commit: Commit سند همین مرحله پس از 35d5f7c (با `git log -1` ببینید؛ پس از پاک‌سازی تاریخچه، شناسه‌های قدیمی در `evidence/git-history-rewrite-commit-map.tsv`).
-- Repository خصوصی: https://github.com/GreatRedem/motomarket24 (PRIVATE). مخزن قدیمی تیم (`origin`) از این حساب در دسترس نیست؛ سند مادر §50.9.
+- Repository خصوصی: https://github.com/GreatRedem/motomarket24 (PRIVATE، شاخه `main`؛ remote محلی با نام `private`). Push تأیید شد (سند مادر §50.9-ب). مخزن قدیمی تیم (`origin`) از این حساب در دسترس نیست و تغییر نکرد؛ §50.9.
 - هش LF فایل‌های اصلی: `motomarket-core.php` `322244d709a932f09c5c2d12d574672658595fd4bc8b0f48615835fb95dcd537`؛ `customer-mobile-login.php` `cfeac1ea9f04725d3a1035dd547d89bab5f8381779335de95ed59799db7db856`.
 
 ## ۲. نقشه مخزن
