@@ -4122,6 +4122,20 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
             return array();
         }
 
+        // D21: a BACS payment is confirmed only by the dedicated action
+        // (motomarket_confirm_bacs_payment_for_order). BACS never calls
+        // payment_complete() itself, so any other caller (REST set_paid,
+        // another plugin) must not mark the order as paid or reduce stock.
+        if (
+            'bacs' === $order->get_payment_method()
+            && (
+                ! isset( $GLOBALS['motomarket_manual_payment_confirmation'] )
+                || absint( $GLOBALS['motomarket_manual_payment_confirmation'] ) !== $order->get_id()
+            )
+        ) {
+            return array();
+        }
+
         $expiry = absint(
             $order->get_meta( '_motomarket_checkout_expiry_timestamp', true )
         );
