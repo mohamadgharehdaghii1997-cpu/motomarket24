@@ -1,7 +1,7 @@
 {
  "suite": "console",
  "label": "final",
- "time": "2026-12-19 02:33:36 +0330",
+ "time": "2026-12-19 03:55:13 +0330",
  "base": "http://localhost:8080",
  "passed": 15,
  "total": 15,
@@ -142,12 +142,12 @@
      {
       "type": "log.network",
       "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
-      "source": "https://stats.wp.com/w.js?ver=202651"
+      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797639835554&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AHdgSCh4Erw1sB9lIOY1H4sIz&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=administrator&can_install_plugins=1&can_activate_plugins=1&can_manage_woocommerce=1&browser_type=php-agent&_rt=1797639835866&_=_"
      },
      {
       "type": "log.network",
       "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
-      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797634944706&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AHdgSCh4Erw1sB9lIOY1H4sIz&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=administrator&can_install_plugins=1&can_activate_plugins=1&can_manage_woocommerce=1&browser_type=php-agent&_rt=1797634945062&_=_"
+      "source": "https://stats.wp.com/w.js?ver=202651"
      }
     ],
     "warnings": 0
@@ -222,11 +222,11 @@
      {
       "type": "log.network",
       "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
-      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797634992363&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AzVS7OgGizHdsgry%2F0uMs6NLd&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=motomarket_vendor&can_install_plugins=0&can_activate_plugins=0&can_manage_woocommerce=0&browser_type=php-agent&_rt=1797634992609&_=_"
+      "source": "https://pixel.wp.com/t.gif?coming_soon=no&feature_email_improvements=enabled&_en=wcadmin_products_view&_ts=1797639884617&_via_ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+HeadlessChrome%2F159.0.0.0+Safari%2F537.36&_via_ip=127.0.0.1&_lg=en-US%2Cen%3Bq%3D0.9&_dr=&_dl=&_ut=anon&_ui=woo%3AunxVpq3DTKXM%2BHVaL4Y6bNYG&url=http%3A%2F%2Flocalhost%3A8080&blog_lang=fa_IR&blog_id=0&store_id=a7849686-b474-4afc-9815-41d5f58085ba&products_count=2&wc_version=11.3.2&role=motomarket_vendor&can_install_plugins=0&can_activate_plugins=0&can_manage_woocommerce=0&browser_type=php-agent&_rt=1797639884860&_=_"
      },
      {
       "type": "log.network",
-      "text": "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+      "text": "Failed to load resource: net::ERR_CONNECTION_TIMED_OUT",
       "source": "https://stats.wp.com/w.js?ver=202651"
      },
      {
@@ -306,7 +306,7 @@
    "type": "setup",
    "expect": "stopped",
    "got": {
-    "pid": 2660
+    "pid": 3020
    },
    "pass": true,
    "note": ""

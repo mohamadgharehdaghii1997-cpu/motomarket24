@@ -38,16 +38,18 @@ def send(op, mobile, base=None):
     return st, ('id="mm_otp_code"' in body), (code.group(1) if code else None), notice(body), body
 
 
-def flow(mobile, right=True):
+def flow(mobile, right=True, return_op=False):
     op, jar = m.opener()
     st, step, code, msg, body = send(op, mobile)
     if not step or not code:
-        return {"signed_in": False, "send": msg or "no code step", "verify": ""}
+        r = {"signed_in": False, "send": msg or "no code step", "verify": ""}
+        return (r, op) if return_op else r
     vn = nonces(body)[0]
     use = code if right else ("000000" if code != "000000" else "111111")
     st, b, h = m.fetch(op, ACCOUNT, {"mm_otp_code": use, "mm_otp_action": "verify", "mm_otp_nonce": vn})
     signed = any(c.name.startswith("wordpress_logged_in_") for c in jar)
-    return {"signed_in": signed, "send": msg, "verify": notice(b) if st != 302 else "redirect"}
+    result = {"signed_in": signed, "send": msg, "verify": notice(b) if st != 302 else "redirect"}
+    return (result, op) if return_op else result
 
 
 def concurrency(label):

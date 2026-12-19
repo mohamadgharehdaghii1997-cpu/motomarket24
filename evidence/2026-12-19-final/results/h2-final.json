@@ -1,10 +1,10 @@
 {
  "suite": "h2",
  "label": "final",
- "time": "2026-12-19 02:21:11 +0330",
+ "time": "2026-12-19 03:43:29 +0330",
  "base": "http://localhost:8080",
- "passed": 18,
- "total": 18,
+ "passed": 20,
+ "total": 20,
  "rows": [
   {
    "id": "H2-1",
@@ -20,7 +20,7 @@
      {
       "product_id": "5006",
       "stock_quantity": "2",
-      "expires": "2026-12-19 05:18:07"
+      "expires": "2026-12-19 06:40:17"
      }
     ]
    },
@@ -29,16 +29,44 @@
   },
   {
    "id": "H2-2",
-   "title": "Admin status change on-hold->processing (order list button) confirms payment and reduces stock once",
+   "title": "D21: admin status change on-hold->processing (order list button) does not confirm the payment",
    "type": "HTTP+DB",
-   "expect": "processing, stock -2, payment confirmed, reservation released",
+   "expect": "processing; not confirmed; warning flag; stock unchanged; reservation kept",
    "got": {
     "http": 302,
     "status": "processing",
+    "stock": 10,
+    "confirmed": null,
+    "flag": "yes",
+    "reserved": 1
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2a",
+   "title": "...and vendor A does not see that order",
+   "type": "HTTP",
+   "expect": "not listed",
+   "got": {
+    "listed": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2b",
+   "title": "The dedicated 'confirm payment' action on that order: confirmed, stock -2 once, flag removed, reservation released, status kept",
+   "type": "HTTP+DB",
+   "expect": "processing; confirmed; stock -2; no flag; no reservation",
+   "got": {
+    "button": true,
+    "status": "processing",
     "stock": 8,
     "confirmed": "yes",
-    "via": "order-status",
-    "reserved": []
+    "flag": null,
+    "reserved": [],
+    "stock_reduced": true
    },
    "pass": true,
    "note": ""
@@ -93,7 +121,7 @@
    "expect": "refused, cancelled, stock same",
    "got": {
     "http": 409,
-    "msg": "تأیید پرداخت فقط سفارش «در انتظار پرداخت» یا «در انتظار بررسی» قابل تأیید است؛ وضعیت فعلی:",
+    "msg": "تأیید پرداخت این سفارش در وضعیت «لغو شده» قابل تأیید پرداخت نیست. « بازگشت",
     "status": "cancelled",
     "stock": 10,
     "reserved": []
@@ -158,14 +186,14 @@
    "type": "HTTP+DB",
    "expect": "new deadline = old + ~600 s; review meta cleared; actions only pending",
    "got": {
-    "old": 1797644986,
-    "new": 1797645587,
+    "old": 1797649925,
+    "new": 1797650526,
     "delta": 601,
     "review": null,
     "actions": [
      [
       "pending",
-      "2026-12-19 01:49:46"
+      "2026-12-19 03:12:05"
      ]
     ]
    },
@@ -182,7 +210,7 @@
     "actions": [
      [
       "pending",
-      "2026-12-19 01:49:46"
+      "2026-12-19 03:12:05"
      ]
     ]
    },

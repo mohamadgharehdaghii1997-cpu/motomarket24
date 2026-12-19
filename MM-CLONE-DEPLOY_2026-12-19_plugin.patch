@@ -1,9 +1,9 @@
 diff --git a/wp-content/plugins/motomarket-core/includes/customer-mobile-login.php b/wp-content/plugins/motomarket-core/includes/customer-mobile-login.php
 new file mode 100644
-index 0000000..f513ff3
+index 0000000..b379382
 --- /dev/null
 +++ b/wp-content/plugins/motomarket-core/includes/customer-mobile-login.php
-@@ -0,0 +1,897 @@
+@@ -0,0 +1,1016 @@
 +<?php
 +/**
 + * MotoMarket Core: customer sign-in with a mobile number and an SMS code.
@@ -901,8 +901,127 @@ index 0000000..f513ff3
 +    return $fields;
 +}
 +add_filter( 'woocommerce_save_account_details_required_fields', 'motomarket_account_email_optional' );
++
++/* ---------------------------------------------------------------------
++ * D20 (decision 2026-12-19): manual linking by an administrator
++ *
++ * Numbers that are never linked automatically (shared by several accounts,
++ * a staff number, an account that already has another number) are linked
++ * only after the customer's identity was checked by hand. An administrator
++ * sets the verified number on the customer's profile and must tick the
++ * confirmation box. The number must be valid and held by no other account;
++ * the account must be a customer-only account. Nothing else is changed and
++ * accounts are never merged.
++ * ------------------------------------------------------------------ */
++
++/**
++ * Field on the user profile screen (administrators only, customer accounts only).
++ *
++ * @param WP_User $user Profile being edited.
++ */
++function motomarket_mobile_manual_link_field( $user ) {
++    if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', $user->ID ) || ! motomarket_is_mobile_only_user( $user ) ) {
++        return;
++    }
++
++    $current = (string) get_user_meta( $user->ID, MOTOMARKET_MOBILE_META, true );
++    $method  = (string) get_user_meta( $user->ID, '_motomarket_mobile_link_method', true );
++
++    echo '<h2>' . esc_html( 'شماره موبایل ورود (اتصال دستی)' ) . '</h2>';
++    echo '<table class="form-table" role="presentation"><tr><th><label for="mm_manual_mobile">' . esc_html( 'شماره تأییدشده' ) . '</label></th><td>';
++    wp_nonce_field( 'motomarket_manual_mobile_' . $user->ID, 'mm_manual_mobile_nonce' );
++    echo '<input type="text" dir="ltr" class="regular-text" id="mm_manual_mobile" name="mm_manual_mobile" value="' . esc_attr( $current ) . '">';
++    echo '<p class="description">' . esc_html( 'فقط پس از بررسی هویت مشتری. شماره نباید در حساب دیگری ثبت باشد. خالی کردن، اتصال را برمی‌دارد.' ) . '</p>';
++    if ( $method ) {
++        echo '<p class="description">' . esc_html( 'روش اتصال فعلی: ' . $method ) . '</p>';
++    }
++    echo '<label><input type="checkbox" name="mm_manual_mobile_confirm" value="1"> ' . esc_html( 'هویت مشتری و مالکیت این شماره را بررسی کرده‌ام.' ) . '</label>';
++    echo '</td></tr></table>';
++}
++add_action( 'edit_user_profile', 'motomarket_mobile_manual_link_field' );
++
++/**
++ * Validate and save the manual link. Errors are reported through
++ * user_profile_update_errors (WordPress then keeps the profile unsaved).
++ *
++ * @param int $user_id User ID.
++ */
++function motomarket_mobile_manual_link_save( $user_id ) {
++    if ( ! isset( $_POST['mm_manual_mobile_nonce'], $_POST['mm_manual_mobile'] ) ) {
++        return;
++    }
++
++    $errors = new WP_Error();
++
++    if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', $user_id ) ) {
++        $errors->add( 'mm_manual_mobile_denied', 'فقط مدیر سایت می‌تواند شماره ورود را دستی وصل کند.' );
++    } elseif ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mm_manual_mobile_nonce'] ) ), 'motomarket_manual_mobile_' . $user_id ) ) {
++        $errors->add( 'mm_manual_mobile_nonce', 'زمان صفحه تمام شده است؛ دوباره امتحان کنید.' );
++    }
++
++    $user    = get_userdata( $user_id );
++    $raw     = trim( sanitize_text_field( wp_unslash( $_POST['mm_manual_mobile'] ) ) );
++    $current = (string) get_user_meta( $user_id, MOTOMARKET_MOBILE_META, true );
++    $mobile  = '' === $raw ? '' : motomarket_normalize_mobile( $raw );
++
++    if ( ! $errors->has_errors() && $mobile === $current ) {
++        return; // Nothing changed.
++    }
++
++    if ( ! $errors->has_errors() ) {
++        if ( ! $user || ! motomarket_is_mobile_only_user( $user ) ) {
++            $errors->add( 'mm_manual_mobile_role', 'شماره ورود فقط به حساب مشتری وصل می‌شود.' );
++        } elseif ( empty( $_POST['mm_manual_mobile_confirm'] ) ) {
++            $errors->add( 'mm_manual_mobile_confirm', 'برای اتصال یا برداشتن شماره، تأیید بررسی هویت لازم است.' );
++        } elseif ( '' !== $raw && '' === $mobile ) {
++            $errors->add( 'mm_manual_mobile_invalid', 'شماره موبایل معتبر نیست (مثال: 09121234567).' );
++        } elseif ( '' !== $mobile ) {
++            $holders = get_users( array( 'meta_key' => MOTOMARKET_MOBILE_META, 'meta_value' => $mobile, 'fields' => 'ID', 'exclude' => array( $user_id ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
++
++            if ( $holders ) {
++                $errors->add( 'mm_manual_mobile_taken', 'این شماره به حساب دیگری وصل است؛ ادغام حساب‌ها انجام نمی‌شود.' );
++            }
++        }
++    }
++
++    if ( $errors->has_errors() ) {
++        $GLOBALS['motomarket_manual_mobile_errors'] = $errors;
++        return;
++    }
++
++    if ( '' === $mobile ) {
++        delete_user_meta( $user_id, MOTOMARKET_MOBILE_META );
++        update_user_meta( $user_id, '_motomarket_mobile_link_method', 'manual-removed' );
++    } else {
++        update_user_meta( $user_id, MOTOMARKET_MOBILE_META, $mobile );
++        update_user_meta( $user_id, '_motomarket_mobile_link_method', 'manual' );
++        update_user_meta( $user_id, '_motomarket_mobile_linked_at', time() );
++    }
++
++    update_user_meta( $user_id, '_motomarket_mobile_linked_by', get_current_user_id() );
++
++    /**
++     * Fires after an administrator linked or unlinked a verified number by hand.
++     *
++     * @param int    $user_id User ID.
++     * @param string $mobile  Normalized number, '' when removed.
++     */
++    do_action( 'motomarket_mobile_manually_linked', $user_id, $mobile );
++}
++add_action( 'edit_user_profile_update', 'motomarket_mobile_manual_link_save' );
++
++function motomarket_mobile_manual_link_errors( $errors ) {
++    if ( ! empty( $GLOBALS['motomarket_manual_mobile_errors'] ) && $GLOBALS['motomarket_manual_mobile_errors'] instanceof WP_Error ) {
++        foreach ( $GLOBALS['motomarket_manual_mobile_errors']->get_error_messages() as $message ) {
++            $errors->add( 'mm_manual_mobile', $message );
++        }
++    }
++
++    return $errors;
++}
++add_filter( 'user_profile_update_errors', 'motomarket_mobile_manual_link_errors' );
 diff --git a/wp-content/plugins/motomarket-core/motomarket-core.php b/wp-content/plugins/motomarket-core/motomarket-core.php
-index 220d156..66b15f9 100644
+index 220d156..286319e 100644
 --- a/wp-content/plugins/motomarket-core/motomarket-core.php
 +++ b/wp-content/plugins/motomarket-core/motomarket-core.php
 @@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
@@ -1099,7 +1218,7 @@ index 220d156..66b15f9 100644
      if ( 'edit_post' === $cap ) {
          return array( 'motomarket_manage_own_products' );
      }
-@@ -622,11 +649,282 @@ function motomarket_filter_vendor_product_admin_list( $query ) {
+@@ -622,11 +649,338 @@ function motomarket_filter_vendor_product_admin_list( $query ) {
  }
  add_action( 'pre_get_posts', 'motomarket_filter_vendor_product_admin_list' );
  
@@ -1263,12 +1382,9 @@ index 220d156..66b15f9 100644
 +
 +    $action = sanitize_key( wp_unslash( $_REQUEST['action'] ) );
 +
++    // D18: featuring products is for administrators only (own products included).
 +    if ( 'woocommerce_feature_product' === $action ) {
-+        $product_id = isset( $_REQUEST['product_id'] ) && is_scalar( $_REQUEST['product_id'] ) ? absint( $_REQUEST['product_id'] ) : 0;
-+
-+        if ( ! $product_id || ! current_user_can( 'edit_post', $product_id ) ) {
-+            wp_die( esc_html( 'شما اجازه تغییر وضعیت ویژه این محصول را ندارید.' ), '', array( 'response' => 403 ) );
-+        }
++        wp_die( esc_html( 'ویژه کردن محصول فقط در اختیار مدیر سایت است.' ), '', array( 'response' => 403 ) );
 +    }
 +
 +    if ( 'woocommerce_term_ordering' === $action ) {
@@ -1276,6 +1392,65 @@ index 220d156..66b15f9 100644
 +    }
 +}
 +add_action( 'admin_init', 'motomarket_preflight_vendor_wc_ajax_actions', 0 );
++
++/**
++ * D18 (decision 2026-12-19): only administrators feature products. Whatever
++ * the path (product screen checkbox, Quick Edit, Bulk Edit, REST, CSV, AJAX),
++ * a product saved while a vendor is the current user keeps the featured flag
++ * it had in the database (new products: not featured).
++ */
++function motomarket_keep_vendor_product_featured_flag( $product ) {
++    if (
++        ! $product instanceof WC_Product
++        || $product instanceof WC_Product_Variation
++        || ! motomarket_current_user_is_vendor()
++    ) {
++        return;
++    }
++
++    $stored = $product->get_id() ? has_term( 'featured', 'product_visibility', $product->get_id() ) : false;
++
++    if ( (bool) $product->get_featured() !== (bool) $stored ) {
++        $product->set_featured( (bool) $stored );
++    }
++}
++add_action( 'woocommerce_before_product_object_save', 'motomarket_keep_vendor_product_featured_flag', 1 );
++
++/**
++ * D18 backstop at term level: product_visibility "featured" can also be set
++ * through tax_input (Quick Edit, post.php). Undo such a change by a vendor.
++ */
++function motomarket_keep_vendor_featured_term( $object_id, $terms, $tt_ids, $taxonomy, $append, $old_tt_ids ) {
++    static $busy = false;
++
++    if ( $busy || 'product_visibility' !== $taxonomy || ! motomarket_current_user_is_vendor() ) {
++        return;
++    }
++
++    $featured = get_term_by( 'slug', 'featured', 'product_visibility' );
++
++    if ( ! $featured ) {
++        return;
++    }
++
++    $had = in_array( (int) $featured->term_taxonomy_id, array_map( 'intval', (array) $old_tt_ids ), true );
++    $has = in_array( (int) $featured->term_taxonomy_id, array_map( 'intval', (array) $tt_ids ), true );
++
++    if ( $had === $has ) {
++        return;
++    }
++
++    $busy = true;
++
++    if ( $has ) {
++        wp_remove_object_terms( $object_id, (int) $featured->term_id, 'product_visibility' );
++    } else {
++        wp_add_object_terms( $object_id, (int) $featured->term_id, 'product_visibility' );
++    }
++
++    $busy = false;
++}
++add_action( 'set_object_terms', 'motomarket_keep_vendor_featured_term', 10, 6 );
 +
 +/**
 + * Track WooCommerce product object saves, which already run
@@ -1384,7 +1559,7 @@ index 220d156..66b15f9 100644
   */
  function motomarket_filter_vendor_rest_products( $args, $request ) {
      $user = wp_get_current_user();
-@@ -642,12 +940,11 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
+@@ -642,12 +996,11 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
          return $args;
      }
  
@@ -1399,7 +1574,7 @@ index 220d156..66b15f9 100644
          && '' !== (string) $request->get_param( 'sku' )
      );
  
-@@ -655,8 +952,7 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
+@@ -655,8 +1008,7 @@ function motomarket_filter_vendor_rest_products( $args, $request ) {
          // The posts_where filter checks product ownership directly and
          // variation ownership through its parent product.
          $args['motomarket_vendor_sku_scope'] = array(
@@ -1409,7 +1584,7 @@ index 220d156..66b15f9 100644
          );
  
          return $args;
-@@ -695,9 +991,8 @@ add_filter( 'woocommerce_rest_query_vars', 'motomarket_allow_vendor_sku_scope_qu
+@@ -695,9 +1047,8 @@ add_filter( 'woocommerce_rest_query_vars', 'motomarket_allow_vendor_sku_scope_qu
  /**
   * Restrict vendor SKU searches to owned products and their variations.
   *
@@ -1421,7 +1596,7 @@ index 220d156..66b15f9 100644
   */
  function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
      $scope = $query->get( 'motomarket_vendor_sku_scope' );
-@@ -706,10 +1001,9 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
+@@ -706,10 +1057,9 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
          return $where;
      }
  
@@ -1434,7 +1609,7 @@ index 220d156..66b15f9 100644
          return $where . ' AND 1 = 0';
      }
  
-@@ -737,7 +1031,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
+@@ -737,7 +1087,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
                          ON motomarket_parent_store.post_id = motomarket_parent.ID
                      WHERE motomarket_parent.ID = {$wpdb->posts}.post_parent
                        AND motomarket_parent.post_type = %s
@@ -1442,7 +1617,7 @@ index 220d156..66b15f9 100644
                        AND motomarket_parent_store.meta_key = %s
                        AND motomarket_parent_store.meta_value = %s
                  )
-@@ -748,7 +1041,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
+@@ -748,7 +1097,6 @@ function motomarket_filter_vendor_sku_scope_posts_where( $where, $query ) {
          (string) $store_id,
          'product_variation',
          'product',
@@ -1450,7 +1625,7 @@ index 220d156..66b15f9 100644
          '_motomarket_shop_id',
          (string) $store_id
      );
-@@ -800,45 +1092,12 @@ function motomarket_filter_vendor_rest_product_read_permission( $permission, $co
+@@ -800,45 +1148,12 @@ function motomarket_filter_vendor_rest_product_read_permission( $permission, $co
  
      $object = get_post( absint( $object_id ) );
  
@@ -1499,7 +1674,7 @@ index 220d156..66b15f9 100644
  }
  add_filter(
      'woocommerce_rest_check_permissions',
-@@ -973,7 +1232,7 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
+@@ -973,7 +1288,7 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
          return $response;
      }
  
@@ -1508,7 +1683,7 @@ index 220d156..66b15f9 100644
  
      if (
          ! preg_match(
-@@ -986,17 +1245,9 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
+@@ -986,17 +1301,9 @@ function motomarket_vendor_rest_term_product_scope( $response, $handler, $reques
      }
  
      $product_id = absint( $request->get_param( 'product' ) );
@@ -1528,7 +1703,7 @@ index 220d156..66b15f9 100644
          return new WP_Error(
              'motomarket_vendor_product_scope_denied',
              'دسترسی به اطلاعات termهای این محصول مجاز نیست.',
-@@ -1691,21 +1942,29 @@ function motomarket_preflight_vendor_product_attribute_request() {
+@@ -1691,21 +1998,29 @@ function motomarket_preflight_vendor_product_attribute_request() {
          return;
      }
  
@@ -1566,7 +1741,7 @@ index 220d156..66b15f9 100644
          return;
      }
  
-@@ -1907,15 +2166,16 @@ function motomarket_preflight_vendor_ajax_product_attributes() {
+@@ -1907,15 +2222,16 @@ function motomarket_preflight_vendor_ajax_product_attributes() {
          return;
      }
  
@@ -1586,7 +1761,7 @@ index 220d156..66b15f9 100644
  
      $nonce_actions = array(
          'woocommerce_save_attributes'               => 'save-attributes',
-@@ -2153,11 +2413,12 @@ function motomarket_preflight_vendor_variation_attribute_request() {
+@@ -2153,11 +2469,12 @@ function motomarket_preflight_vendor_variation_attribute_request() {
          return;
      }
  
@@ -1601,7 +1776,7 @@ index 220d156..66b15f9 100644
          return;
      }
  
-@@ -2409,9 +2670,9 @@ function motomarket_preflight_vendor_link_all_variations() {
+@@ -2409,9 +2726,9 @@ function motomarket_preflight_vendor_link_all_variations() {
  
      if (
          ! wp_doing_ajax()
@@ -1614,11 +1789,14 @@ index 220d156..66b15f9 100644
      ) {
          return;
      }
-@@ -2690,6 +2951,57 @@ add_action(
+@@ -2690,10 +3007,61 @@ add_action(
      4
  );
  
-+/**
+-
+ /**
+- * Initialize each store's workflow status on newly created checkout orders.
+- * Existing statuses are never overwritten; old orders are not backfilled.
 + * L5 (2026-12-19): line items created outside checkout - the WooCommerce order
 + * screen ("Add item"), the REST API, manual orders - get the same store ID and
 + * the order gets the same store index and 'new' store status as at checkout.
@@ -1669,10 +1847,14 @@ index 220d156..66b15f9 100644
 +}
 +add_action( 'woocommerce_new_order_item', 'motomarket_assign_store_to_new_order_item', 10, 3 );
 +
- 
- /**
-  * Initialize each store's workflow status on newly created checkout orders.
-@@ -2776,6 +3088,22 @@ function motomarket_map_order_management_access( $caps, $cap, $user_id, $args )
++
++/**
++ * Initialize each store's workflow status on newly created checkout orders.
++ * Existing statuses are never overwritten; old orders are not backfilled.
+  */
+ function motomarket_initialize_new_order_store_statuses( $order ) {
+     if ( ! $order instanceof WC_Order ) {
+@@ -2776,6 +3144,22 @@ function motomarket_map_order_management_access( $caps, $cap, $user_id, $args )
  }
  add_filter( 'map_meta_cap', 'motomarket_map_order_management_access', 10, 4 );
  
@@ -1695,7 +1877,7 @@ index 220d156..66b15f9 100644
  /**
   * Render the dedicated MotoMarket order management page.
   */
-@@ -2824,9 +3152,17 @@ function motomarket_render_vendor_orders_page() {
+@@ -2824,9 +3208,17 @@ function motomarket_render_vendor_orders_page() {
              );
          }
  
@@ -1704,7 +1886,7 @@ index 220d156..66b15f9 100644
 -            $store_queries
 +        // M1 (decision 2026-12-19): vendors see paid work only - Processing and
 +        // Completed - and never an order whose status was changed without a
-+        // confirmed payment (see motomarket_confirm_payment_on_manual_paid_status).
++        // confirmed payment (see motomarket_flag_unconfirmed_paid_status, D21).
 +        $args['status']     = motomarket_vendor_visible_order_statuses();
 +        $args['meta_query'] = array(
 +            'relation' => 'AND',
@@ -1716,7 +1898,7 @@ index 220d156..66b15f9 100644
          );
      }
  
-@@ -2834,7 +3170,9 @@ function motomarket_render_vendor_orders_page() {
+@@ -2834,7 +3226,9 @@ function motomarket_render_vendor_orders_page() {
  
      echo '<div class="wrap">';
      echo '<h1>مدیریت سفارش‌ها</h1>';
@@ -1727,7 +1909,7 @@ index 220d156..66b15f9 100644
  
      if ( $is_admin ) {
          if ( isset( $_GET['motomarket_backfill'] ) ) {
-@@ -2867,6 +3205,12 @@ function motomarket_render_vendor_orders_page() {
+@@ -2867,6 +3261,12 @@ function motomarket_render_vendor_orders_page() {
          echo '<div class="notice notice-success is-dismissible"><p>تنظیم بررسی دستی سفارش BACS با موفقیت به‌روزرسانی شد.</p></div>';
      }
  
@@ -1740,7 +1922,7 @@ index 220d156..66b15f9 100644
      if ( empty( $orders->orders ) ) {
          echo '<p>هنوز سفارشی برای نمایش وجود ندارد.</p>';
          echo '</div>';
-@@ -3112,29 +3456,41 @@ function motomarket_render_vendor_orders_page() {
+@@ -3112,29 +3512,41 @@ function motomarket_render_vendor_orders_page() {
                  '_motomarket_bacs_manual_review',
                  true
              );
@@ -1795,7 +1977,7 @@ index 220d156..66b15f9 100644
              if (
                  $is_bacs
                  && ( $checkout_expiry || $legacy_bacs_expiry )
-@@ -3158,7 +3514,7 @@ function motomarket_render_vendor_orders_page() {
+@@ -3158,7 +3570,7 @@ function motomarket_render_vendor_orders_page() {
  
                  echo '</form>';
              } elseif ( $payment_confirmed ) {
@@ -1804,7 +1986,7 @@ index 220d156..66b15f9 100644
              }
  
              echo '</td>';
-@@ -3379,7 +3735,12 @@ function motomarket_update_store_order_status() {
+@@ -3379,7 +3791,12 @@ function motomarket_update_store_order_status() {
              || ! in_array( $store_id, $owned_store_ids, true )
              || ! user_can( $user, 'motomarket_manage_own_orders' )
          ) {
@@ -1818,7 +2000,7 @@ index 220d156..66b15f9 100644
          }
      }
  
-@@ -3470,12 +3831,97 @@ function motomarket_keep_checkout_order_until_custom_expiry( $should_cancel, $or
+@@ -3470,12 +3887,97 @@ function motomarket_keep_checkout_order_until_custom_expiry( $should_cancel, $or
  add_filter( 'woocommerce_cancel_unpaid_order', 'motomarket_keep_checkout_order_until_custom_expiry', 10, 2 );
  
  
@@ -1916,7 +2098,7 @@ index 220d156..66b15f9 100644
      ) {
          return;
      }
-@@ -3528,15 +3974,25 @@ add_action( 'woocommerce_checkout_order_created', 'motomarket_schedule_checkout_
+@@ -3528,15 +4030,25 @@ add_action( 'woocommerce_checkout_order_created', 'motomarket_schedule_checkout_
  add_action( 'woocommerce_store_api_checkout_order_processed', 'motomarket_schedule_checkout_order_expiry', 20, 1 );
  
  
@@ -1945,7 +2127,7 @@ index 220d156..66b15f9 100644
          motomarket_schedule_checkout_order_expiry( $order );
  
          if (
-@@ -3551,7 +4007,11 @@ function motomarket_handle_checkout_order_status_change( $order_id, $from, $to,
+@@ -3551,7 +4063,11 @@ function motomarket_handle_checkout_order_status_change( $order_id, $from, $to,
  add_action( 'woocommerce_order_status_changed', 'motomarket_handle_checkout_order_status_change', 20, 4 );
  
  
@@ -1958,7 +2140,7 @@ index 220d156..66b15f9 100644
  function motomarket_expire_unpaid_checkout_order( $order_id ) {
      if ( ! function_exists( 'wc_get_order' ) ) {
          return;
-@@ -3570,13 +4030,22 @@ function motomarket_expire_unpaid_checkout_order( $order_id ) {
+@@ -3570,13 +4086,22 @@ function motomarket_expire_unpaid_checkout_order( $order_id ) {
      if (
          'yes' !== $order->get_meta( '_motomarket_checkout_origin', true )
          || ! $expiry
@@ -1983,7 +2165,7 @@ index 220d156..66b15f9 100644
      $order->update_status(
          'cancelled',
          'لغو خودکار: مهلت سه‌ساعته پرداخت سفارش بدون ثبت پرداخت موفق پایان یافت.'
-@@ -3617,7 +4086,12 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
+@@ -3617,7 +4142,12 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
              $expiry = $created->getTimestamp() + ( 180 * MINUTE_IN_SECONDS );
          }
  
@@ -1997,7 +2179,7 @@ index 220d156..66b15f9 100644
              return array();
          }
  
-@@ -3716,6 +4190,8 @@ function motomarket_schedule_bacs_order_expiry( $order ) {
+@@ -3716,6 +4246,8 @@ function motomarket_schedule_bacs_order_expiry( $order ) {
          || 'on-hold' !== $order->get_status()
          || $order->is_paid()
          || $order->get_date_paid()
@@ -2006,7 +2188,7 @@ index 220d156..66b15f9 100644
          || absint( $order->get_meta( '_motomarket_checkout_expiry_timestamp', true ) )
          || ! function_exists( 'as_schedule_single_action' )
      ) {
-@@ -3772,11 +4248,17 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
+@@ -3772,11 +4304,17 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
          || 'on-hold' !== $order->get_status()
          || $order->is_paid()
          || $order->get_date_paid()
@@ -2025,7 +2207,7 @@ index 220d156..66b15f9 100644
      $order->update_status(
          'cancelled',
          'لغو خودکار: مهلت ۲۴ ساعته پرداخت سفارش قدیمی BACS بدون تأیید پرداخت پایان یافت.'
-@@ -3785,10 +4267,15 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
+@@ -3785,10 +4323,15 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
  add_action( 'motomarket_expire_unpaid_bacs_order', 'motomarket_expire_unpaid_bacs_order', 10, 1 );
  
  
@@ -2043,7 +2225,7 @@ index 220d156..66b15f9 100644
      }
  
      $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-@@ -3796,41 +4283,45 @@ function motomarket_toggle_bacs_manual_review() {
+@@ -3796,55 +4339,453 @@ function motomarket_toggle_bacs_manual_review() {
      check_admin_referer( 'motomarket_bacs_manual_review_' . $order_id );
  
      if ( ! $order_id || ! function_exists( 'wc_get_order' ) ) {
@@ -2071,14 +2253,13 @@ index 220d156..66b15f9 100644
          || $order->get_date_paid()
 -        || 'yes' === $order->get_meta( '_motomarket_payment_confirmed', true )
 +        || motomarket_order_payment_is_confirmed( $order )
-     ) {
--        wp_die( esc_html( 'این سفارش شرایط تغییر وضعیت بررسی دستی را ندارد.' ) );
++    ) {
 +        wp_die( esc_html( 'این سفارش شرایط تغییر وضعیت بررسی دستی را ندارد.' ), '', array( 'response' => 409 ) );
-     }
- 
-     $manual_review = isset( $_POST['manual_review'] )
-         ? sanitize_key( wp_unslash( $_POST['manual_review'] ) )
-         : '';
++    }
++
++    $manual_review = isset( $_POST['manual_review'] )
++        ? sanitize_key( wp_unslash( $_POST['manual_review'] ) )
++        : '';
 +    $in_review     = motomarket_order_in_manual_review( $order );
 +    $user          = wp_get_current_user();
 +
@@ -2086,28 +2267,31 @@ index 220d156..66b15f9 100644
 +        if ( time() >= $deadline ) {
 +            wp_die( esc_html( 'مهلت پرداخت این سفارش تمام شده است؛ بررسی دستی فقط پیش از پایان مهلت شروع می‌شود.' ), '', array( 'response' => 409 ) );
 +        }
- 
--    if ( 'yes' === $manual_review ) {
-         $order->update_meta_data( '_motomarket_bacs_manual_review', 'yes' );
++
++        $order->update_meta_data( '_motomarket_bacs_manual_review', 'yes' );
 +        $order->update_meta_data( '_motomarket_manual_review_started', time() );
 +        $order->update_meta_data( '_motomarket_manual_review_by', $user->ID );
 +        $order->add_order_note( sprintf( 'بررسی دستی پرداخت BACS توسط %s شروع شد؛ مهلت پرداخت تا پایان بررسی متوقف است.', $user->user_login ) );
-         $order->save();
--    } elseif ( 'no' === $manual_review ) {
--        $order->delete_meta_data( '_motomarket_bacs_manual_review' );
--        $order->save();
++        $order->save();
 +    } elseif ( 'no' === $manual_review && $in_review ) {
 +        motomarket_end_manual_review( $order, sprintf( 'بررسی دستی پرداخت BACS توسط %s پایان یافت', $user->user_login ) );
-     } else {
--        wp_die( esc_html( 'درخواست بررسی دستی معتبر نیست.' ) );
++    } else {
 +        wp_die( esc_html( 'درخواست بررسی دستی معتبر نیست.' ), '', array( 'response' => 400 ) );
-     }
- 
-     $redirect = add_query_arg(
-@@ -3846,6 +4337,293 @@ function motomarket_toggle_bacs_manual_review() {
- }
- add_action( 'admin_post_motomarket_toggle_bacs_manual_review', 'motomarket_toggle_bacs_manual_review' );
- 
++    }
++
++    $redirect = add_query_arg(
++        array(
++            'page' => 'motomarket-orders',
++            'motomarket_bacs_review_updated' => 1,
++        ),
++        admin_url( 'admin.php' )
++    );
++
++    wp_safe_redirect( $redirect );
++    exit;
++}
++add_action( 'admin_post_motomarket_toggle_bacs_manual_review', 'motomarket_toggle_bacs_manual_review' );
++
 +/**
 + * End a manual review. Unless the payment was confirmed, move the deadline
 + * forward by the paused time and make sure an expiry action exists for it.
@@ -2154,26 +2338,104 @@ index 220d156..66b15f9 100644
 +
 +
 +/*
-+ * H2 (decision 2026-12-19): manual confirmation of a BACS payment.
++ * H2 + D21 (decisions 2026-12-19): manual confirmation of a BACS payment.
 + *
-+ * Only an explicit action of an authorised manager (manage_woocommerce)
-+ * confirms a BACS payment: the "confirm payment" button on the MotoMarket
-+ * orders page, the order action on the WooCommerce order screen, or a manual
-+ * status change to Processing/Completed. The confirmation runs WooCommerce's
-+ * own payment_complete(), so stock is reduced once by WooCommerce
-+ * (wc_maybe_reduce_stock_levels + the _order_stock_reduced flag) and the
-+ * stock reservation is released. COD is not involved and stays disabled.
++ * The ONLY way to confirm a BACS payment is the dedicated "تأیید پرداخت"
++ * action of an authorised manager (manage_woocommerce + nonce): the button on
++ * the MotoMarket orders page or the order action on the WooCommerce order
++ * screen. A manual status change to Processing/Completed is NOT a payment
++ * confirmation (D21): it is recorded with a warning flag, stock is not
++ * reduced, the order stays hidden from vendors and can be confirmed later
++ * with the dedicated action. Confirmation runs under a per-order lock, so a
++ * double click or simultaneous requests confirm once and reduce stock once.
++ * COD is not involved and stays disabled.
 + */
++
++/**
++ * Per-order lock for payment confirmation (atomic INSERT IGNORE on a unique
++ * option_name, the same technique as the OTP lock). Returns the lock name, or
++ * '' when another request holds it. A lock older than 30 seconds is stale.
++ */
++function motomarket_payment_lock( $order_id ) {
++    global $wpdb;
++
++    $name = 'motomarket_lock_pay_' . absint( $order_id );
++    $now  = time();
++
++    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
++    $got = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $name, (string) $now ) );
++
++    if ( 1 === (int) $got ) {
++        return $name;
++    }
++
++    // Take over a stale lock left by a crashed request (compare-and-swap on the old value).
++    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
++    $held = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
++
++    if ( $held && $now - $held > 30 ) {
++        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
++        $swapped = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $name, (string) $held ) );
++
++        if ( 1 === (int) $swapped ) {
++            return $name;
++        }
++    }
++
++    return '';
++}
++
++function motomarket_payment_unlock( $name ) {
++    global $wpdb;
++
++    if ( $name ) {
++        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
++        $wpdb->delete( $wpdb->options, array( 'option_name' => $name ) );
++    }
++}
++
++/**
++ * Load an order from the database, not from this request's object cache.
++ */
++function motomarket_fresh_order( $order_id ) {
++    $order_id = absint( $order_id );
++
++    if ( class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) && function_exists( 'wc_get_container' ) ) {
++        try {
++            wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
++        } catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
++            // Cache not available: fall through.
++        }
++    }
++
++    wp_cache_delete( $order_id, 'posts' );
++    wp_cache_delete( $order_id, 'post_meta' );
++    wp_cache_delete( 'order-' . $order_id, 'orders' );
++
++    return wc_get_order( $order_id );
++}
++
++/**
++ * Whether the order's status was moved to a paid status by hand without a
++ * confirmed payment (D21 warning flag).
++ */
++function motomarket_order_has_unconfirmed_paid_status( $order ) {
++    return 'yes' === $order->get_meta( '_motomarket_payment_unconfirmed_paid_status', true );
++}
 +
 +/**
 + * Why this order cannot be confirmed now, or null when it can.
 + *
-+ * @param WC_Order $order        Order.
-+ * @param bool     $check_status Also require pending/on-hold (false while a
-+ *                               manual status change is already under way).
++ * Confirmable: a checkout BACS order, not yet confirmed, either
++ * - pending or on-hold: deadline not passed, or the manual review is active; or
++ * - processing or completed with the "status changed without confirmation"
++ *   flag (D21; such an order is no longer subject to the unpaid-order expiry);
++ * and in both cases with enough stock when backorders are not allowed.
++ *
++ * @param WC_Order $order Order.
 + * @return WP_Error|null
 + */
-+function motomarket_bacs_confirmation_error( $order, $check_status = true ) {
++function motomarket_bacs_confirmation_error( $order ) {
 +    if ( ! $order instanceof WC_Order ) {
 +        return new WP_Error( 'motomarket_payment_no_order', 'سفارش پیدا نشد.', array( 'status' => 404 ) );
 +    }
@@ -2185,22 +2447,30 @@ index 220d156..66b15f9 100644
 +        return new WP_Error( 'motomarket_payment_not_bacs', 'تأیید دستی فقط برای سفارش‌های BACS ثبت‌شده از صفحه پرداخت است.', array( 'status' => 409 ) );
 +    }
 +
-+    if ( motomarket_order_payment_is_confirmed( $order ) || ( $check_status && $order->get_date_paid() ) ) {
++    if ( motomarket_order_payment_is_confirmed( $order ) ) {
 +        return new WP_Error( 'motomarket_payment_already_confirmed', 'پرداخت این سفارش قبلاً تأیید شده است.', array( 'status' => 409 ) );
 +    }
 +
-+    if ( $check_status && ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
-+        return new WP_Error(
-+            'motomarket_payment_wrong_status',
-+            sprintf( 'فقط سفارش «در انتظار پرداخت» یا «در انتظار بررسی» قابل تأیید است؛ وضعیت فعلی: %s.', wc_get_order_status_name( $order->get_status() ) ),
-+            array( 'status' => 409 )
-+        );
-+    }
++    $flagged_paid_status = $order->has_status( array( 'processing', 'completed' ) ) && motomarket_order_has_unconfirmed_paid_status( $order );
 +
-+    $deadline = motomarket_order_payment_deadline( $order );
++    if ( ! $flagged_paid_status ) {
++        if ( ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
++            return new WP_Error(
++                'motomarket_payment_wrong_status',
++                sprintf( 'این سفارش در وضعیت «%s» قابل تأیید پرداخت نیست.', wc_get_order_status_name( $order->get_status() ) ),
++                array( 'status' => 409 )
++            );
++        }
 +
-+    if ( $deadline && time() >= $deadline && ! motomarket_order_in_manual_review( $order ) ) {
-+        return new WP_Error( 'motomarket_payment_deadline_passed', 'مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نیست.', array( 'status' => 409 ) );
++        if ( $order->get_date_paid() ) {
++            return new WP_Error( 'motomarket_payment_already_confirmed', 'پرداخت این سفارش قبلاً ثبت شده است.', array( 'status' => 409 ) );
++        }
++
++        $deadline = motomarket_order_payment_deadline( $order );
++
++        if ( $deadline && time() >= $deadline && ! motomarket_order_in_manual_review( $order ) ) {
++            return new WP_Error( 'motomarket_payment_deadline_passed', 'مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نیست.', array( 'status' => 409 ) );
++        }
 +    }
 +
 +    // The stock reservation may have lapsed: never confirm into negative stock.
@@ -2225,56 +2495,99 @@ index 220d156..66b15f9 100644
 +}
 +
 +/**
-+ * Confirm a BACS payment through WooCommerce's payment_complete().
++ * Confirm a BACS payment (the dedicated action). Locked per order, re-reads
++ * the order from the database inside the lock, then:
++ * - pending / on-hold: WooCommerce payment_complete() (status -> processing,
++ *   date_paid, stock reduced once, reservation released);
++ * - processing / completed with the D21 flag: the status is kept; the payment
++ *   marker is set and WooCommerce reduces stock once and releases the
++ *   reservation.
 + *
++ * @param int|WC_Order $order_or_id Order or order ID.
++ * @param string       $via         Where the confirmation came from (order note).
 + * @return true|WP_Error
 + */
-+function motomarket_confirm_bacs_payment_for_order( $order, $via ) {
-+    $error = motomarket_bacs_confirmation_error( $order );
++function motomarket_confirm_bacs_payment_for_order( $order_or_id, $via ) {
++    $order_id = $order_or_id instanceof WC_Order ? $order_or_id->get_id() : absint( $order_or_id );
 +
-+    if ( $error ) {
-+        return $error;
++    if ( ! $order_id ) {
++        return new WP_Error( 'motomarket_payment_no_order', 'سفارش پیدا نشد.', array( 'status' => 404 ) );
 +    }
 +
-+    $user     = wp_get_current_user();
-+    $order_id = $order->get_id();
++    $lock = motomarket_payment_lock( $order_id );
 +
-+    $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
-+    $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
-+    $order->update_meta_data( '_motomarket_payment_confirmed_via', $via );
++    if ( '' === $lock ) {
++        return new WP_Error( 'motomarket_payment_busy', 'درخواست دیگری برای تأیید پرداخت همین سفارش در حال انجام است. چند ثانیه بعد صفحه را تازه کنید.', array( 'status' => 409 ) );
++    }
 +
-+    $GLOBALS['motomarket_manual_payment_confirmation'] = $order_id;
-+    $order->payment_complete();
-+    unset( $GLOBALS['motomarket_manual_payment_confirmation'] );
++    try {
++        $order = motomarket_fresh_order( $order_id );
++        $error = motomarket_bacs_confirmation_error( $order );
 +
-+    $order = wc_get_order( $order_id );
-+
-+    // payment_complete() returns true even when it refused the status change.
-+    if (
-+        ! $order instanceof WC_Order
-+        || ! motomarket_order_payment_is_confirmed( $order )
-+        || ! $order->has_status( wc_get_is_paid_statuses() )
-+    ) {
-+        if ( $order instanceof WC_Order ) {
-+            $order->add_order_note( sprintf( 'تأیید دستی پرداخت BACS توسط %s انجام نشد؛ WooCommerce وضعیت سفارش را تغییر نداد. موجودی کم نشد.', $user->user_login ) );
++        if ( $error ) {
++            return $error;
 +        }
 +
-+        return new WP_Error( 'motomarket_payment_not_completed', 'تأیید پرداخت انجام نشد. یادداشت سفارش را ببینید.', array( 'status' => 500 ) );
++        $user    = wp_get_current_user();
++        $flagged = $order->has_status( array( 'processing', 'completed' ) );
++
++        $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
++        $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
++        $order->update_meta_data( '_motomarket_payment_confirmed_via', $via );
++
++        if ( $flagged ) {
++            $order->update_meta_data( '_motomarket_payment_confirmed', 'yes' );
++            $order->delete_meta_data( '_motomarket_payment_unconfirmed_paid_status' );
++
++            if ( ! $order->get_date_paid( 'edit' ) ) {
++                $order->set_date_paid( time() );
++            }
++
++            $order->save();
++            wc_maybe_reduce_stock_levels( $order_id );
++
++            if ( function_exists( 'wc_release_stock_for_order' ) ) {
++                wc_release_stock_for_order( $order_id );
++            }
++        } else {
++            $GLOBALS['motomarket_manual_payment_confirmation'] = $order_id;
++            $order->payment_complete();
++            unset( $GLOBALS['motomarket_manual_payment_confirmation'] );
++        }
++
++        $order = motomarket_fresh_order( $order_id );
++
++        // payment_complete() returns true even when it refused the status change.
++        if (
++            ! $order instanceof WC_Order
++            || ! motomarket_order_payment_is_confirmed( $order )
++            || ! $order->has_status( wc_get_is_paid_statuses() )
++            || ! $order->get_data_store()->get_stock_reduced( $order_id )
++        ) {
++            if ( $order instanceof WC_Order ) {
++                $order->add_order_note( sprintf( 'تأیید دستی پرداخت BACS توسط %s کامل نشد؛ وضعیت، نشانگر پرداخت یا کاهش موجودی ثبت نشد. یادداشت‌های قبلی را بررسی کنید.', $user->user_login ) );
++            }
++
++            return new WP_Error( 'motomarket_payment_not_completed', 'تأیید پرداخت انجام نشد. یادداشت سفارش را ببینید.', array( 'status' => 500 ) );
++        }
++
++        $order->add_order_note(
++            sprintf(
++                'پرداخت BACS توسط %1$s به‌صورت دستی تأیید شد (مسیر: %2$s%3$s). موجودی یک‌بار و طبق روال WooCommerce کم شد.',
++                $user->user_login,
++                $via,
++                $flagged ? '؛ وضعیت سفارش پیش‌تر بدون تأیید تغییر کرده بود و تغییر نکرد' : ''
++            )
++        );
++
++        if ( motomarket_order_in_manual_review( $order ) ) {
++            motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
++        }
++
++        return true;
++    } finally {
++        motomarket_payment_unlock( $lock );
 +    }
-+
-+    $order->add_order_note(
-+        sprintf(
-+            'پرداخت BACS توسط %1$s به‌صورت دستی تأیید شد (مسیر: %2$s). موجودی یک‌بار و طبق روال WooCommerce کم شد.',
-+            $user->user_login,
-+            $via
-+        )
-+    );
-+
-+    if ( motomarket_order_in_manual_review( $order ) ) {
-+        motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
-+    }
-+
-+    return true;
 +}
 +
 +/**
@@ -2289,7 +2602,8 @@ index 220d156..66b15f9 100644
 +
 +    check_admin_referer( 'motomarket_confirm_bacs_payment_' . $order_id );
 +
-+    $result = motomarket_confirm_bacs_payment_for_order( wc_get_order( $order_id ), 'دکمه تأیید پرداخت (مدیریت سفارش‌ها)' );
++    // The order is loaded inside the lock (fresh from the database).
++    $result = motomarket_confirm_bacs_payment_for_order( $order_id, 'دکمه تأیید پرداخت (مدیریت سفارش‌ها)' );
 +
 +    if ( is_wp_error( $result ) ) {
 +        $data = $result->get_error_data();
@@ -2318,11 +2632,11 @@ index 220d156..66b15f9 100644
 +add_filter( 'woocommerce_order_actions', 'motomarket_add_confirm_bacs_order_action', 10, 2 );
 +
 +function motomarket_run_confirm_bacs_order_action( $order ) {
-+    if ( ! current_user_can( 'manage_woocommerce' ) ) {
++    if ( ! current_user_can( 'manage_woocommerce' ) || ! $order instanceof WC_Order ) {
 +        return;
 +    }
 +
-+    $result = motomarket_confirm_bacs_payment_for_order( $order, 'Order actions صفحه سفارش' );
++    $result = motomarket_confirm_bacs_payment_for_order( $order->get_id(), 'Order actions صفحه سفارش' );
 +
 +    if ( is_wp_error( $result ) && class_exists( 'WC_Admin_Meta_Boxes' ) ) {
 +        WC_Admin_Meta_Boxes::add_error( $result->get_error_message() );
@@ -2331,14 +2645,15 @@ index 220d156..66b15f9 100644
 +add_action( 'woocommerce_order_action_motomarket_confirm_bacs_payment', 'motomarket_run_confirm_bacs_order_action' );
 +
 +/**
-+ * A manager moving an unconfirmed BACS order to Processing/Completed by hand
-+ * (order screen, order list button, bulk action, REST) confirms the payment,
-+ * as in standard WooCommerce. Runs before WooCommerce reduces stock (priority
-+ * 10) and releases the reservation (11). Any other actor, an earlier status
-+ * than pending/on-hold or a failed check leaves the payment unconfirmed: stock
-+ * is not reduced and the order gets a note and a warning flag for the admin.
++ * D21: a status change to Processing/Completed of an unconfirmed checkout BACS
++ * order (order screen, list button, bulk action, REST, any actor) is NOT a
++ * payment confirmation. The order gets a warning note and the flag
++ * _motomarket_payment_unconfirmed_paid_status; stock is not reduced; vendors
++ * do not see it until the dedicated action confirms the payment. Moving
++ * between paid statuses (processing <-> completed) is not a payment event and
++ * is ignored, so orders confirmed by hand before this code are not flagged.
 + */
-+function motomarket_confirm_payment_on_manual_paid_status( $order_id, $order = null, $transition = array() ) {
++function motomarket_flag_unconfirmed_paid_status( $order_id, $order = null, $transition = array() ) {
 +    if ( ! $order instanceof WC_Order ) {
 +        $order = wc_get_order( $order_id );
 +    }
@@ -2348,57 +2663,54 @@ index 220d156..66b15f9 100644
 +        || 'yes' !== $order->get_meta( '_motomarket_checkout_origin', true )
 +        || 'bacs' !== $order->get_payment_method()
 +        || motomarket_order_payment_is_confirmed( $order )
-+    ) {
+     ) {
+-        wp_die( esc_html( 'این سفارش شرایط تغییر وضعیت بررسی دستی را ندارد.' ) );
 +        return;
-+    }
-+
-+    $from  = is_array( $transition ) && isset( $transition['from'] ) ? (string) $transition['from'] : '';
-+    $user  = wp_get_current_user();
-+    $error = null;
-+
-+    // Moving between paid statuses (processing <-> completed) is not a payment
-+    // event. Orders confirmed by hand before this code have no marker and must
-+    // not be flagged (or hidden from the vendor) when they are completed.
+     }
+ 
+-    $manual_review = isset( $_POST['manual_review'] )
+-        ? sanitize_key( wp_unslash( $_POST['manual_review'] ) )
+-        : '';
++    $from = is_array( $transition ) && isset( $transition['from'] ) ? (string) $transition['from'] : '';
+ 
+-    if ( 'yes' === $manual_review ) {
+-        $order->update_meta_data( '_motomarket_bacs_manual_review', 'yes' );
+-        $order->save();
+-    } elseif ( 'no' === $manual_review ) {
+-        $order->delete_meta_data( '_motomarket_bacs_manual_review' );
+-        $order->save();
+-    } else {
+-        wp_die( esc_html( 'درخواست بررسی دستی معتبر نیست.' ) );
 +    if ( in_array( $from, wc_get_is_paid_statuses(), true ) ) {
 +        return;
-+    }
-+
-+    if ( ! in_array( $from, array( 'pending', 'on-hold' ), true ) ) {
-+        $error = sprintf( 'وضعیت قبلی «%s» بود؛ فقط سفارش در انتظار پرداخت یا در انتظار بررسی تأیید می‌شود.', $from ? wc_get_order_status_name( $from ) : '-' );
-+    } elseif ( ! current_user_can( 'manage_woocommerce' ) ) {
-+        $error = 'تغییر وضعیت توسط مدیر مجاز انجام نشد.';
-+    } else {
-+        $check = motomarket_bacs_confirmation_error( $order, false );
-+        $error = $check ? $check->get_error_message() : null;
-+    }
-+
-+    if ( $error ) {
-+        $order->update_meta_data( '_motomarket_payment_unconfirmed_paid_status', 'yes' );
-+        $order->add_order_note( 'هشدار: وضعیت سفارش BACS بدون تأیید پرداخت به «' . wc_get_order_status_name( $order->get_status() ) . '» تغییر کرد. پرداخت تأیید نشد و موجودی کم نشد. علت: ' . $error );
-+        $order->save();
-+        return;
-+    }
-+
-+    $order->update_meta_data( '_motomarket_payment_confirmed', 'yes' );
-+    $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
-+    $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
-+    $order->update_meta_data( '_motomarket_payment_confirmed_via', 'order-status' );
-+    $order->delete_meta_data( '_motomarket_payment_unconfirmed_paid_status' );
-+    $order->add_order_note( sprintf( 'پرداخت BACS با تغییر دستی وضعیت توسط %s تأیید شد؛ موجودی یک‌بار و طبق روال WooCommerce کم می‌شود.', $user->user_login ) );
-+
-+    if ( motomarket_order_in_manual_review( $order ) ) {
-+        motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
-+    } else {
-+        $order->save();
-+    }
-+}
-+add_action( 'woocommerce_order_status_processing', 'motomarket_confirm_payment_on_manual_paid_status', 5, 3 );
-+add_action( 'woocommerce_order_status_completed', 'motomarket_confirm_payment_on_manual_paid_status', 5, 3 );
-+
+     }
+ 
+-    $redirect = add_query_arg(
+-        array(
+-            'page' => 'motomarket-orders',
+-            'motomarket_bacs_review_updated' => 1,
+-        ),
+-        admin_url( 'admin.php' )
++    $order->update_meta_data( '_motomarket_payment_unconfirmed_paid_status', 'yes' );
++    $order->add_order_note(
++        sprintf(
++            'هشدار: وضعیت سفارش BACS از «%1$s» به «%2$s» تغییر کرد. تغییر وضعیت تأیید پرداخت نیست؛ پرداخت تأیید نشد و موجودی کم نشد. پس از بررسی پرداخت، از «تأیید پرداخت» استفاده کنید.',
++            $from ? wc_get_order_status_name( $from ) : '-',
++            wc_get_order_status_name( $order->get_status() )
++        )
+     );
+-
+-    wp_safe_redirect( $redirect );
+-    exit;
++    $order->save();
+ }
+-add_action( 'admin_post_motomarket_toggle_bacs_manual_review', 'motomarket_toggle_bacs_manual_review' );
++add_action( 'woocommerce_order_status_processing', 'motomarket_flag_unconfirmed_paid_status', 5, 3 );
++add_action( 'woocommerce_order_status_completed', 'motomarket_flag_unconfirmed_paid_status', 5, 3 );
+ 
  /* MotoMarket: Store-scoped related products context. */
  function motomarket_add_store_context_to_product_link( $link, $product ) {
-     if ( ! $product instanceof WC_Product ) {
-@@ -4456,37 +5234,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
+@@ -4456,37 +5397,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
   * Check whether a product belongs to the vendor and their sole owned store.
   */
  function motomarket_rest_vendor_owns_product( $product_id, $user_id ) {
@@ -2439,7 +2751,7 @@ index 220d156..66b15f9 100644
  }
  
  /**
-@@ -4711,6 +5461,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4711,6 +5624,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
      return true;
  }
  
@@ -2617,7 +2929,7 @@ index 220d156..66b15f9 100644
  /**
   * Preflight vendor ownership for WooCommerce product and variation REST writes.
   *
-@@ -4718,6 +5639,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4718,6 +5802,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
   * WooCommerce's own permission checks remain active afterward.
   */
  function motomarket_rest_vendor_ownership_preflight( $response, $handler, $request ) {
@@ -2627,7 +2939,7 @@ index 220d156..66b15f9 100644
      if ( is_wp_error( $response ) ) {
          return $response;
      }
-@@ -4732,13 +5656,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4732,13 +5819,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
      }
  
      $method = strtoupper( $request->get_method() );
@@ -2656,7 +2968,7 @@ index 220d156..66b15f9 100644
      /*
       * Require exactly one valid published store before vendor product creation
       * through the native WordPress REST product endpoint.
-@@ -4789,6 +5726,84 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4789,6 +5889,111 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
  
      $params = $request->get_params();
  
@@ -2685,6 +2997,33 @@ index 220d156..66b15f9 100644
 +                    }
 +                }
 +            }
++        }
++    }
++
++    // D18: a vendor REST request may not change the featured flag.
++    $featured_items = array();
++
++    if ( preg_match( '#^/wc/v[123]/products(?:/([0-9]+))?/?$#', $route, $fm ) && array_key_exists( 'featured', $params ) ) {
++        $featured_items[] = array( isset( $fm[1] ) ? absint( $fm[1] ) : 0, $params['featured'] );
++    }
++
++    if ( preg_match( '#^/wc/v[123]/products/batch/?$#', $route ) ) {
++        foreach ( array( 'create', 'update' ) as $group ) {
++            if ( ! empty( $params[ $group ] ) && is_array( $params[ $group ] ) ) {
++                foreach ( $params[ $group ] as $item ) {
++                    if ( is_array( $item ) && array_key_exists( 'featured', $item ) ) {
++                        $featured_items[] = array( 'update' === $group && isset( $item['id'] ) ? absint( $item['id'] ) : 0, $item['featured'] );
++                    }
++                }
++            }
++        }
++    }
++
++    foreach ( $featured_items as $featured_item ) {
++        $stored = $featured_item[0] ? has_term( 'featured', 'product_visibility', $featured_item[0] ) : false;
++
++        if ( (bool) rest_sanitize_boolean( $featured_item[1] ) !== (bool) $stored ) {
++            return motomarket_rest_ownership_error( 'ویژه کردن محصول فقط در اختیار مدیر سایت است.' );
 +        }
 +    }
 +
@@ -2741,7 +3080,7 @@ index 220d156..66b15f9 100644
      /*
       * WooCommerce V1/V2/V3 product create/update/delete routes.
       */
-@@ -5050,6 +6065,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -5050,6 +6255,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
              if ( is_wp_error( $result ) ) {
                  return $result;
              }
@@ -2750,7 +3089,7 @@ index 220d156..66b15f9 100644
          }
  
          return $response;
-@@ -5064,6 +6081,68 @@ add_filter(
+@@ -5064,6 +6271,68 @@ add_filter(
      3
  );
  
@@ -2819,7 +3158,7 @@ index 220d156..66b15f9 100644
  
  /**
   * Restrict product category terms shown in the vendor product editor.
-@@ -5386,7 +6465,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
+@@ -5386,7 +6655,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
          return $response;
      }
  
@@ -2828,7 +3167,7 @@ index 220d156..66b15f9 100644
  
      $is_product_route = preg_match(
          '#^/wc/v[123]/products(?:/[0-9]+|/batch)?/?$#',
-@@ -5592,3 +6671,8 @@ add_filter(
+@@ -5592,3 +6861,8 @@ add_filter(
      20,
      3
  );

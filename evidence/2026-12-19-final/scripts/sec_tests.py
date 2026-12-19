@@ -92,4 +92,52 @@ R.add("SEC-9", "Vendor A reorders global product categories", "HTTP+DB", "refuse
 # 8) wc/v4 is not registered in this WooCommerce version.
 st, j, b = rest("a", "GET", "/wc/v4/products")
 R.add("SEC-10", "Vendor A on /wc/v4/products (route not registered in WC 11.3.2)", "HTTP", "404 or 403", {"http": st}, st in (403, 404))
+# ---- D17: tags are managed by the administrator only.
+tag = int(setup_eval("wp_set_current_user(1); $t = wp_insert_term('MMFin Admin Tag', 'product_tag'); echo 'ID=' . (is_wp_error($t) ? 0 : $t['term_id']);").split("ID=")[-1])
+st1, j, b = rest("a", "POST", "/wp/v2/product_tag/%d" % tag, {"name": "renamed by vendor"})
+st2, j, b = rest("a", "DELETE", "/wp/v2/product_tag/%d?force=true" % tag)
+st3, j, b = rest("a", "POST", "/wc/v3/products/tags", {"name": "MMFin vendor tag via wc"})
+st4, j, b = rest("a", "PUT", "/wc/v3/products/tags/%d" % tag, {"name": "renamed via wc"})
+st5, j, b = rest("a", "DELETE", "/wc/v3/products/tags/%d?force=true" % tag)
+name = setup_eval("$t = get_term(%d, 'product_tag'); echo $t && ! is_wp_error($t) ? $t->name : 'GONE';" % tag).strip().splitlines()[-1]
+R.add("D17-1", "Vendor A cannot rename/delete a tag (/wp/v2) or create/rename/delete tags (/wc/v3)", "HTTP+DB", "all 401/403; tag unchanged",
+      {"wp_rename": st1, "wp_delete": st2, "wc_create": st3, "wc_rename": st4, "wc_delete": st5, "tag_now": name},
+      all(x in (401, 403) for x in (st1, st2, st3, st4, st5)) and name == "MMFin Admin Tag")
+st, j, b = rest("a", "PUT", "/wc/v3/products/%d" % fx["a_simple"], {"tags": [{"id": tag}]})
+R.add("D17-2", "Vendor A can still assign an existing tag to its own product (positive)", "HTTP", "200", {"http": st}, st == 200)
+st, body, h = fetch(vop, "/wp-admin/edit-tags.php?taxonomy=product_tag&post_type=product")
+R.add("D17-3", "Vendor A cannot open the tag management screen", "HTTP", "403", {"http": st}, st == 403)
+
+# ---- D18: featuring is for the administrator only (own products included).
+def featured(pid):
+    return setup_eval("echo wc_get_product(%d)->get_featured() ? 'Y' : 'N';" % pid).strip()[-1:]
+
+own = fx["a_simple_2"]
+nonce_f = m.server_nonce(vjar, VA, "woocommerce-feature-product")
+st, b, h = fetch(vop, "/wp-admin/admin-ajax.php?action=woocommerce_feature_product&product_id=%d&_wpnonce=%s" % (own, nonce_f))
+R.add("D18-1", "Vendor A toggles 'featured' on its OWN product (AJAX)", "HTTP+DB", "403, not featured", {"http": st, "featured": featured(own)}, st == 403 and featured(own) == "N")
+st, j, b = rest("a", "PUT", "/wc/v3/products/%d" % own, {"featured": True})
+R.add("D18-2", "Vendor A sets featured:true on its own product (REST)", "HTTP+DB", "403, not featured", {"http": st, "featured": featured(own)}, st == 403 and featured(own) == "N")
+st, j, b = rest("a", "POST", "/wc/v3/products/batch", {"update": [{"id": own, "featured": True}]})
+R.add("D18-3", "Vendor A sets featured through the products batch", "HTTP+DB", "403, not featured", {"http": st, "featured": featured(own)}, st == 403 and featured(own) == "N")
+qe = m.server_nonce(vjar, VA, "woocommerce_quick_edit_nonce")
+st, b, h = fetch(vop, "/wp-admin/admin-ajax.php", {"action": "inline-save", "_inline_edit": nonce, "post_ID": own, "post_type": "product", "screen": "edit-product",
+                                                    "post_title": "MMFin A Simple 2", "_status": "publish", "woocommerce_quick_edit": "1",
+                                                    "woocommerce_quick_edit_nonce": qe, "_featured": "on", "post_view": "list"})
+R.add("D18-4", "Vendor A ticks 'featured' in Quick Edit", "HTTP+DB", "not featured", {"http": st, "featured": featured(own)}, featured(own) == "N")
+fid = setup_eval("$t = get_term_by('slug','featured','product_visibility'); echo 'ID=' . ($t ? $t->term_id : 0);").split("ID=")[-1]
+st, b, h = fetch(vop, "/wp-admin/admin-ajax.php", {"action": "inline-save", "_inline_edit": nonce, "post_ID": own, "post_type": "product", "screen": "edit-product",
+                                                    "post_title": "MMFin A Simple 2", "_status": "publish", "tax_input[product_visibility][]": fid, "post_view": "list"})
+R.add("D18-5", "Vendor A adds the product_visibility 'featured' term through Quick Edit tax_input", "HTTP+DB", "not featured", {"http": st, "featured": featured(own)}, featured(own) == "N")
+setup_eval("wp_set_current_user(1); $p = wc_get_product(%d); $p->set_featured(true); $p->save(); echo 'ok';" % own)
+st, j, b = rest("a", "PUT", "/wc/v3/products/%d" % own, {"regular_price": "1100"})
+st2, j, b = rest("a", "PUT", "/wc/v3/products/%d" % own, {"featured": False})
+st3, b, h = fetch(vop, "/wp-admin/admin-ajax.php", {"action": "inline-save", "_inline_edit": nonce, "post_ID": own, "post_type": "product", "screen": "edit-product",
+                                                     "post_title": "MMFin A Simple 2", "_status": "publish", "woocommerce_quick_edit": "1",
+                                                     "woocommerce_quick_edit_nonce": qe, "post_view": "list"})
+R.add("D18-6", "Product featured by the admin: vendor edits (REST price, Quick Edit without the box) keep it featured; featured:false refused",
+      "HTTP+DB", "price edit 200; featured:false 403; still featured", {"rest_edit": st, "rest_unfeature": st2, "quick_edit": st3, "featured": featured(own)},
+      st == 200 and st2 == 403 and featured(own) == "Y")
+setup_eval("wp_set_current_user(1); $p = wc_get_product(%d); $p->set_featured(false); $p->save(); echo 'ok';" % own)
+R.add("D18-7", "The administrator can still feature and unfeature (positive control, direct)", "direct", "N after admin unfeature", {"featured": featured(own)}, featured(own) == "N")
 R.save()

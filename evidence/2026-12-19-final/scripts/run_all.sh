@@ -14,6 +14,9 @@ for s in h2 m1 m4 d6 l4 var del l2; do bash "$RESTORE" >/dev/null && python -I f
 bash "$RESTORE" >/dev/null && python -I sec_tests.py $L; asg sec
 bash "$RESTORE" >/dev/null && python -I otp.py concurrency $L; asg m2-concurrency
 bash "$RESTORE" >/dev/null && python -I smoke.py $L; asg smoke
+bash "$RESTORE" >/dev/null && python -I pay_concurrency.py $L; asg pay-concurrency
+bash "$RESTORE" >/dev/null && python -I h3_check.py $L; asg h3
+bash "$RESTORE" >/dev/null && python -I console_check.py $L; asg console
 for t in rest_tests.py admin_tests.py batch_tests.py; do bash "$RESTORE" >/dev/null && (cd "$LEGACY" && python -I $t $L); asg legacy-$t; done
 cp "$LEGACY/results-$L.json" "../results/legacy-h1-rest-27-$L.json"
 cp "$LEGACY/admin-results-$L.json" "../results/legacy-l1-admin-$L.json"

@@ -10,7 +10,7 @@ Every row is labelled with its evidence type:
 Requires: fixtures from setup_fixtures.php, the local guard mu-plugin (no queue
 runner) and, for h2/m1/l4/var, the local BACS switch flag.
 """
-import json, re, sys, time
+import html, json, re, sys, time
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mmlib as m
@@ -112,15 +112,29 @@ if suite == "h2":
           {"order": o1, "status": d["status"], "stock_before": s0, "stock_after": stock(fx["a_simple"]), "reserved": rs},
           d["status"] == "on-hold" and stock(fx["a_simple"]) == s0 and rs and rs[0]["stock_quantity"] == "2")
 
-    # H2-2 admin moves the order to processing with the list action button.
+    # H2-2 (D21) admin moves the order to processing with the list action button: NOT a payment confirmation.
     st, loc = mark_status(adm, o1, "processing")
     d = order(o1)
-    R.add("H2-2", "Admin status change on-hold->processing (order list button) confirms payment and reduces stock once", "HTTP+DB",
-          "processing, stock -2, payment confirmed, reservation released",
+    R.add("H2-2", "D21: admin status change on-hold->processing (order list button) does not confirm the payment", "HTTP+DB",
+          "processing; not confirmed; warning flag; stock unchanged; reservation kept",
           {"http": st, "status": d["status"], "stock": stock(fx["a_simple"]), "confirmed": d["meta"].get("_motomarket_payment_confirmed"),
-           "via": d["meta"].get("_motomarket_payment_confirmed_via"), "reserved": probe(["reserved", o1])["reserved:%d" % o1]},
-          d["status"] == "processing" and stock(fx["a_simple"]) == s0 - 2 and d["meta"].get("_motomarket_payment_confirmed") == "yes"
-          and not probe(["reserved", o1])["reserved:%d" % o1])
+           "flag": d["meta"].get("_motomarket_payment_unconfirmed_paid_status"), "reserved": len(probe(["reserved", o1])["reserved:%d" % o1])},
+          d["status"] == "processing" and stock(fx["a_simple"]) == s0 and not d["meta"].get("_motomarket_payment_confirmed")
+          and d["meta"].get("_motomarket_payment_unconfirmed_paid_status") == "yes")
+    vop0, vjar0 = m.vendor_session("a")
+    R.add("H2-2a", "...and vendor A does not see that order", "HTTP", "not listed", {"listed": o1 in order_numbers(mm_orders_page(vop0)[1])},
+          o1 not in order_numbers(mm_orders_page(vop0)[1]))
+    st, body = mm_orders_page(adm)
+    f = find_form(body, "motomarket_confirm_bacs_payment", o1)
+    if f:
+        fetch(adm, "/wp-admin/admin-post.php", f)
+    d = order(o1)
+    R.add("H2-2b", "The dedicated 'confirm payment' action on that order: confirmed, stock -2 once, flag removed, reservation released, status kept",
+          "HTTP+DB", "processing; confirmed; stock -2; no flag; no reservation",
+          {"button": bool(f), "status": d["status"], "stock": stock(fx["a_simple"]), "confirmed": d["meta"].get("_motomarket_payment_confirmed"),
+           "flag": d["meta"].get("_motomarket_payment_unconfirmed_paid_status"), "reserved": probe(["reserved", o1])["reserved:%d" % o1], "stock_reduced": d["stock_reduced"]},
+          bool(f) and d["status"] == "processing" and stock(fx["a_simple"]) == s0 - 2 and d["meta"].get("_motomarket_payment_confirmed") == "yes"
+          and not d["meta"].get("_motomarket_payment_unconfirmed_paid_status") and not probe(["reserved", o1])["reserved:%d" % o1])
 
     # H2-3 explicit confirm button on the MotoMarket orders page.
     s0 = stock(fx["a_simple_2"])
@@ -304,10 +318,14 @@ elif suite == "m1":
     for i, sname in enumerate(statuses):
         oid, st, j = checkout(fx["a_simple_2"], 1, phone="0912555%04d" % (910 + i))
         oids[sname] = oid
-        if sname != "on-hold":
+        if sname in ("processing", "completed"):
+            # Paid orders: confirmed through the dedicated action (D21), then completed if needed.
+            setup_eval("wp_set_current_user(1); $r = motomarket_confirm_bacs_payment_for_order(%d, 'test setup');"
+                       " if ('completed' === '%s') { wc_get_order(%d)->update_status('completed'); } echo is_wp_error($r) ? 'ERR' : 'ok';" % (oid, sname, oid))
+        elif sname != "on-hold":
             setup_eval("wp_set_current_user(1); $o = wc_get_order(%d); $o->update_status('%s'); echo 'ok';" % (oid, sname))
     ob, st, j = checkout(fx["b_simple"], 1, phone="09125550930")
-    setup_eval("wp_set_current_user(1); wc_get_order(%d)->update_status('processing'); echo 'ok';" % ob)
+    setup_eval("wp_set_current_user(1); motomarket_confirm_bacs_payment_for_order(%d, 'test setup'); echo 'ok';" % ob)
     # An order moved to Processing without a manager (no user): payment stays unconfirmed (H2 flag).
     ou, st, j = checkout(fx["a_simple_2"], 1, phone="09125550931")
     setup_eval("wc_get_order(%d)->update_status('processing'); echo 'ok';" % ou)
@@ -423,6 +441,115 @@ elif suite == "m4":
         else:
             ok = res["signed_in"] and after["user_count:0"] == before["user_count:0"] + 1
         R.add(tid, title, "HTTP+DB", expect, got, ok)
+    # ---- D20: manual linking by the administrator after an identity check.
+    def full_form(body, form_id):
+        mm = re.search(r'<form[^>]*id="%s"[^>]*>(.*?)</form>' % form_id, body, re.S)
+        f, data = (mm.group(1) if mm else ""), {}
+        def attr(tag, a):
+            mm2 = re.search(r"""\b%s=(["'])(.*?)\1""" % a, tag, re.S)
+            return mm2.group(2) if mm2 else None
+        for tag in re.findall(r"<input\b[^>]*>", f):
+            n, t, v = attr(tag, "name"), attr(tag, "type"), attr(tag, "value")
+            typ = t or "text"
+            if not n or typ in ("submit", "button", "password", "file"):
+                continue
+            if typ in ("checkbox", "radio") and not re.search(r"\bchecked\b", tag):
+                continue
+            data[n] = html.unescape(v) if v is not None else ""
+        for sel_tag, inner in re.findall(r"(<select\b[^>]*>)(.*?)</select>", f, re.S):
+            name = attr(sel_tag, "name")
+            opts = re.findall(r"<option\b[^>]*>", inner)
+            chosen = [o for o in opts if re.search(r"\bselected\b", o)] or opts[:1]
+            if name and chosen and attr(chosen[0], "value") is not None:
+                data[name] = html.unescape(attr(chosen[0], "value"))
+        for name, inner in re.findall(r'<textarea[^>]*name="([^"]+)"[^>]*>(.*?)</textarea>', f, re.S):
+            data[name] = html.unescape(inner)
+        return data
+
+    adm, ajar = m.admin_session()
+
+    def admin_link(uid, number, confirm):
+        st, body, h = fetch(adm, "/wp-admin/user-edit.php?user_id=%d" % uid)
+        data = full_form(body, "your-profile")
+        data["mm_manual_mobile"] = number
+        if confirm:
+            data["mm_manual_mobile_confirm"] = "1"
+        st, body, h = fetch(adm, "/wp-admin/user-edit.php", data)
+        err = re.findall(r'<div[^>]*class="[^"]*error[^"]*"[^>]*>(.*?)</div>', body, re.S)
+        return st, html.unescape(re.sub(r"<[^>]+>|\s+", " ", " ".join(err))).strip()[:120], "mm_manual_mobile" in data
+
+    st, err, field = admin_link(fx["legacy_dup1"], "09125550704", False)
+    meta = probe(["user", fx["legacy_dup1"]])["user:%d" % fx["legacy_dup1"]]["mobile_meta"]
+    R.add("D20-1", "Admin links 0704 to one of two accounts WITHOUT ticking the identity check", "HTTP+DB", "error, not linked",
+          {"field_shown": field, "http": st, "error": err, "mobile_meta": meta}, field and not meta and bool(err))
+    st, err, field = admin_link(fx["legacy_dup1"], "0912 555 0704", True)
+    u = probe(["user", fx["legacy_dup1"]])["user:%d" % fx["legacy_dup1"]]
+    R.add("D20-2", "Admin links it with the identity check ticked", "HTTP+DB", "linked (normalized), method manual",
+          {"http": st, "error": err, "mobile_meta": u["mobile_meta"]}, u["mobile_meta"] == "09125550704")
+    st, err, field = admin_link(fx["legacy_dup2"], "09125550704", True)
+    meta = probe(["user", fx["legacy_dup2"]])["user:%d" % fx["legacy_dup2"]]["mobile_meta"]
+    R.add("D20-3", "The same number on the second account is refused (no merge)", "HTTP+DB", "error, not linked", {"http": st, "error": err, "mobile_meta": meta},
+          not meta and bool(err))
+    vop, vjar = m.vendor_session("a")
+    st, body, h = fetch(vop, "/wp-admin/user-edit.php?user_id=%d" % fx["legacy_dup1"])
+    R.add("D20-4", "A vendor cannot open a customer's profile (WordPress answers with wp_die)", "HTTP", "refused (403/500), no profile form",
+          {"http": st, "form": "your-profile" in body}, st in (403, 500) and "your-profile" not in body)
+    role = probe(["user", fx["legacy_dup1"]])["user:%d" % fx["legacy_dup1"]]["roles"]
+    R.add("D20-2b", "Saving the profile kept the customer's role", "DB", ["customer"], role, role == ["customer"])
+    otp_reset_limits()
+    before = probe(["user_count", 0])["user_count:0"]
+    res = otp.flow("09125550704", right=True)
+    after = probe(["user_count", 0], ["users_by_mobile", "09125550704"])
+    R.add("D20-5", "After the manual link, signing in with 0704 opens that account (no new account)", "HTTP+DB", "signed in; holder = legacy_dup1",
+          {"login": res, "users": [before, after["user_count:0"]], "holders": after["users_by_mobile:09125550704"]},
+          res["signed_in"] and before == after["user_count:0"] and after["users_by_mobile:09125550704"] == [fx["legacy_dup1"]])
+
+    # ---- M3: the number never shows up with a review.
+    otp_reset_limits()
+    res, cop = otp.flow("09125550791", right=True, return_op=True)
+    pid = fx["zeta_visible"]
+    slug = setup_eval("echo get_post_field('post_name', %d);" % pid).strip().splitlines()[-1]
+    # Reviews need a verified owner on this site: buy the product (Store API as the
+    # signed-in customer), the admin confirms the payment (setup), then review.
+    shop = m.StoreApi(cop, None)
+    shop.add(pid, 1)
+    stc, jc = shop.checkout()
+    bought = jc.get("order_id") if isinstance(jc, dict) else None
+    setup_eval("wp_set_current_user(1); motomarket_confirm_bacs_payment_for_order(%d, 'test setup'); echo 'ok';" % (bought or 0))
+    st, body, h = fetch(cop, "/product/%s/" % slug)
+    time.sleep(16)  # WordPress comment-flood window (order notes from the same IP are comments too)
+    st, body, h = fetch(cop, "/wp-comments-post.php", {"comment_post_ID": pid, "comment": "MMFin review text", "rating": "5", "submit": "Submit", "comment_parent": "0"})
+    setup_eval("$c = get_comments(array('post_id'=>%d,'number'=>1,'orderby'=>'comment_ID','order'=>'DESC')); if ($c) { wp_set_comment_status($c[0]->comment_ID, 'approve'); } echo 'ok';" % pid)
+    stored = setup_eval("$c = get_comments(array('post_id'=>%d,'number'=>1,'orderby'=>'comment_ID','order'=>'DESC')); echo $c ? $c[0]->comment_author : 'NONE';" % pid).strip().splitlines()[-1]
+    g = m.opener()[0]
+    st, page, h = fetch(g, "/product/%s/" % slug)
+    st2, cj, cb = rest("guest", "GET", "/wp/v2/comments?post=%d" % pid)
+    st3, uj, ub = rest("guest", "GET", "/wp/v2/users?per_page=100")
+    R.add("M3-2", "A mobile customer's review: author shown as 'مشتری موتومارکت'; the number is in no public page or REST output",
+          "HTTP+DB", "author = مشتری موتومارکت; number absent", {"signed_in": res["signed_in"], "order": bought, "stored_author": stored, "on_product_page": "مشتری موتومارکت" in page,
+          "number_on_page": "09125550791" in page, "number_in_rest_comments": "09125550791" in cb, "number_in_rest_users": "09125550791" in ub},
+          res["signed_in"] and stored == "مشتری موتومارکت" and "09125550791" not in page and "09125550791" not in cb and "09125550791" not in ub)
+
+    # ---- Account recovery and registration.
+    op2, jar2 = m.opener()
+    fetch(op2, "/wp-login.php?action=lostpassword")
+    st, body, h = fetch(op2, "/wp-login.php?action=lostpassword", {"user_login": "09125550791", "redirect_to": "", "wp-submit": "Get New Password"})
+    R.add("ACC-1", "Password reset for a mobile-only customer at wp-login.php is refused", "HTTP", "no 'check your email' redirect",
+          {"http": st, "location": h.get("Location", "")[:60], "msg": text(body, 400)[-140:]}, "checkemail" not in h.get("Location", ""))
+    st, body, h = fetch(op2, "/my-account/lost-password/")
+    n = re.search(r'name="woocommerce-lost-password-nonce" value="([0-9a-f]+)"', body)
+    st, body, h = fetch(op2, "/my-account/lost-password/", {"user_login": "mmfin_legacy_unique@example.invalid", "wc_reset_password": "true",
+                                                           "woocommerce-lost-password-nonce": n.group(1) if n else "", "_wp_http_referer": "/my-account/lost-password/"})
+    R.add("ACC-2", "Password reset for a linked legacy customer (by e-mail) in My Account is refused", "HTTP", "no 'reset link sent'",
+          {"http": st, "location": h.get("Location", "")[:70]}, "reset-link-sent" not in h.get("Location", ""))
+    reg = setup_eval("echo (int) get_option('users_can_register');").strip()[-1:]
+    st, body, h = fetch(m.opener()[0], "/wp-login.php?action=register")
+    R.add("ACC-3", "WordPress registration (wp-login.php?action=register)", "HTTP", "disabled", {"users_can_register": reg, "http": st, "location": h.get("Location", "")[:70]},
+          reg == "0" and "registration=disabled" in h.get("Location", ""))
+    st, body, h = fetch(m.opener()[0], "/my-account/")
+    R.add("ACC-4", "My Account shows no e-mail registration form", "HTTP", "no register form", {"http": st, "register_form": "woocommerce-form-register" in body},
+          "woocommerce-form-register" not in body)
+
     # M3: an account created before M3 keeps its fields.
     otp_reset_limits()
     b = probe(["user", fx["old_mobile_customer"]])["user:%d" % fx["old_mobile_customer"]]

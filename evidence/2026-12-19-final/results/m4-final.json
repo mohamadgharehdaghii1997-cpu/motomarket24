@@ -1,10 +1,10 @@
 {
  "suite": "m4",
  "label": "final",
- "time": "2026-12-19 02:24:31 +0330",
+ "time": "2026-12-19 03:47:55 +0330",
  "base": "http://localhost:8080",
- "passed": 10,
- "total": 10,
+ "passed": 21,
+ "total": 21,
  "rows": [
   {
    "id": "M4-0",
@@ -182,6 +182,160 @@
     "holders": [
      513
     ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-1",
+   "title": "Admin links 0704 to one of two accounts WITHOUT ticking the identity check",
+   "type": "HTTP+DB",
+   "expect": "error, not linked",
+   "got": {
+    "field_shown": true,
+    "http": 200,
+    "error": "Connection lost.  Saving has been disabled until you are reconnected.    برای اتصال یا برداشتن شماره، تأیید بررسی هویت ل",
+    "mobile_meta": ""
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-2",
+   "title": "Admin links it with the identity check ticked",
+   "type": "HTTP+DB",
+   "expect": "linked (normalized), method manual",
+   "got": {
+    "http": 302,
+    "error": "",
+    "mobile_meta": "09125550704"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-3",
+   "title": "The same number on the second account is refused (no merge)",
+   "type": "HTTP+DB",
+   "expect": "error, not linked",
+   "got": {
+    "http": 200,
+    "error": "Connection lost.  Saving has been disabled until you are reconnected.    این شماره به حساب دیگری وصل است؛ ادغام حساب‌ها ",
+    "mobile_meta": ""
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-4",
+   "title": "A vendor cannot open a customer's profile (WordPress answers with wp_die)",
+   "type": "HTTP",
+   "expect": "refused (403/500), no profile form",
+   "got": {
+    "http": 500,
+    "form": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-2b",
+   "title": "Saving the profile kept the customer's role",
+   "type": "DB",
+   "expect": [
+    "customer"
+   ],
+   "got": [
+    "customer"
+   ],
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D20-5",
+   "title": "After the manual link, signing in with 0704 opens that account (no new account)",
+   "type": "HTTP+DB",
+   "expect": "signed in; holder = legacy_dup1",
+   "got": {
+    "login": {
+     "signed_in": true,
+     "send": "",
+     "verify": "redirect"
+    },
+    "users": [
+     17,
+     17
+    ],
+    "holders": [
+     508
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M3-2",
+   "title": "A mobile customer's review: author shown as 'مشتری موتومارکت'; the number is in no public page or REST output",
+   "type": "HTTP+DB",
+   "expect": "author = مشتری موتومارکت; number absent",
+   "got": {
+    "signed_in": true,
+    "order": 5031,
+    "stored_author": "مشتری موتومارکت",
+    "on_product_page": true,
+    "number_on_page": false,
+    "number_in_rest_comments": false,
+    "number_in_rest_users": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "ACC-1",
+   "title": "Password reset for a mobile-only customer at wp-login.php is refused",
+   "type": "HTTP",
+   "expect": "no 'check your email' redirect",
+   "got": {
+    "http": 200,
+    "location": "",
+    "msg": " کرد. این نام کاربری اجازهٔ بازسازی رمز عبور را ندارد نام کاربری یا نشانی ایمیل ورود → رفتن به motomarket زبان English (United States) فارسی"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "ACC-2",
+   "title": "Password reset for a linked legacy customer (by e-mail) in My Account is refused",
+   "type": "HTTP",
+   "expect": "no 'reset link sent'",
+   "got": {
+    "http": 200,
+    "location": ""
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "ACC-3",
+   "title": "WordPress registration (wp-login.php?action=register)",
+   "type": "HTTP",
+   "expect": "disabled",
+   "got": {
+    "users_can_register": "0",
+    "http": 302,
+    "location": "http://localhost:8080/wp-login.php?registration=disabled"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "ACC-4",
+   "title": "My Account shows no e-mail registration form",
+   "type": "HTTP",
+   "expect": "no register form",
+   "got": {
+    "http": 200,
+    "register_form": false
    },
    "pass": true,
    "note": ""
