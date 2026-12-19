@@ -11,24 +11,35 @@ function motomarket_enqueue_styles() {
         get_template_directory_uri() . '/style.css'
     );
 
+    // daisyUI 5 + silk theme, built from assets/src/daisy.css (npm run build:css).
+    $child_deps = array( 'motomarket-parent-style' );
+    $daisy_path = get_stylesheet_directory() . '/assets/css/daisy.css';
+
+    if ( file_exists( $daisy_path ) ) {
+        wp_enqueue_style(
+            'motomarket-daisyui',
+            get_stylesheet_directory_uri() . '/assets/css/daisy.css',
+            array( 'motomarket-parent-style' ),
+            filemtime( $daisy_path )
+        );
+        $child_deps[] = 'motomarket-daisyui';
+    }
+
     wp_enqueue_style(
         'motomarket-child-style',
         get_stylesheet_uri(),
-        array( 'motomarket-parent-style' ),
-        wp_get_theme()->get( 'Version' )
+        $child_deps,
+        filemtime( get_stylesheet_directory() . '/style.css' )
     );
 }
 
 
 /**
- * MotoMarket: Load live product suggestions on public search pages.
+ * MotoMarket: Load live product suggestions on every public page, because the
+ * header search form ([motomarket_header_search]) is part of the site header.
  */
 function motomarket_enqueue_live_suggestions() {
-    if (
-        ! is_front_page()
-        && ! is_product_category()
-        && ! is_singular( 'motomarket_shop' )
-    ) {
+    if ( is_admin() ) {
         return;
     }
 
@@ -51,8 +62,8 @@ add_action( 'wp_enqueue_scripts', 'motomarket_enqueue_live_suggestions' );
  */
 if ( ! function_exists( 'motomarket_render_product_categories' ) ) {
     function motomarket_render_product_categories() {
-        // Display category cards only on the main WooCommerce shop page.
-        if ( ! function_exists( 'is_shop' ) || ! is_shop() ) {
+        // Display category cards on the main WooCommerce shop page and the homepage.
+        if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_front_page() ) ) {
             return '';
         }
 
@@ -133,9 +144,11 @@ function motomarket_render_category_search() {
     $output .= ' data-nonce="' . esc_attr( wp_create_nonce( 'motomarket_public_suggest' ) ) . '"';
     $output .= ' data-category-id="' . esc_attr( (int) $category->term_id ) . '">';
     $output .= '<label class="screen-reader-text" for="motomarket-category-search-input">جست‌وجو در این دسته</label>';
-    $output .= '<input id="motomarket-category-search-input" type="search" name="s" value="' . esc_attr( $search ) . '" placeholder="نام قطعه موردنظر را در این دسته جست‌وجو کن..." />';
+    $output .= '<div class="mm-search__bar tw:join">';
+    $output .= '<input id="motomarket-category-search-input" class="tw:input tw:join-item" type="search" name="s" value="' . esc_attr( $search ) . '" placeholder="نام قطعه موردنظر را در این دسته جست‌وجو کن..." />';
+    $output .= '<button type="submit" class="mm-search__submit tw:btn tw:btn-primary tw:join-item">جست‌وجو</button>';
+    $output .= '</div>';
     $output .= '<input type="hidden" name="post_type" value="product" />';
-    $output .= '<button type="submit">جست‌وجو</button>';
     $output .= '<div class="motomarket-search-suggestions" role="listbox" aria-label="پیشنهادهای محصولات"></div>';
     $output .= '</form>';
 
@@ -151,15 +164,48 @@ function motomarket_render_home_search_form() {
     $output .= ' data-ajax-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"';
     $output .= ' data-nonce="' . esc_attr( wp_create_nonce( 'motomarket_public_suggest' ) ) . '"';
     $output .= ' data-category-id="0">';
-    $output .= '<input type="search" name="s" placeholder="مثلاً لنت ترمز..." aria-label="نام قطعه موردنظر" required>';
+    $output .= '<div class="mm-search__bar tw:join">';
+    $output .= '<input class="tw:input tw:input-lg tw:join-item" type="search" name="s" placeholder="مثلاً لنت ترمز..." aria-label="نام قطعه موردنظر" required>';
+    $output .= '<button type="submit" class="mm-search__submit tw:btn tw:btn-primary tw:btn-lg tw:join-item">جستجو</button>';
+    $output .= '</div>';
     $output .= '<input type="hidden" name="post_type" value="product">';
-    $output .= '<button type="submit">جستجو</button>';
     $output .= '<div class="motomarket-search-suggestions" role="listbox" aria-label="پیشنهادهای محصولات"></div>';
     $output .= '</form>';
 
     return $output;
 }
 add_shortcode( 'motomarket_home_search_form', 'motomarket_render_home_search_form' );
+
+/**
+ * MotoMarket: Compact product search for the site header, on every page that
+ * uses the header template part except the homepage. Same live suggestions as the
+ * homepage form (class motomarket-public-search).
+ */
+function motomarket_render_header_search() {
+    // The homepage hero already has the main search form.
+    if ( is_front_page() ) {
+        return '';
+    }
+
+    $current = ( is_search() && 'product' === get_query_var( 'post_type' ) ) ? get_search_query() : '';
+
+    $output  = '<form role="search" method="get" class="mm-header-search motomarket-public-search" action="' . esc_url( home_url( '/' ) ) . '" autocomplete="off"';
+    $output .= ' data-ajax-url="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '"';
+    $output .= ' data-nonce="' . esc_attr( wp_create_nonce( 'motomarket_public_suggest' ) ) . '"';
+    $output .= ' data-category-id="0">';
+    $output .= '<div class="mm-search__bar tw:join">';
+    $output .= '<input class="tw:input tw:join-item" type="search" name="s" value="' . esc_attr( $current ) . '" placeholder="جستجوی قطعه..." aria-label="جستجوی قطعه در همه فروشگاه‌ها" required>';
+    $output .= '<button type="submit" class="mm-search__submit tw:btn tw:btn-primary tw:btn-square tw:join-item" aria-label="جستجو">';
+    $output .= '<svg class="mm-search__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>';
+    $output .= '</button>';
+    $output .= '</div>';
+    $output .= '<input type="hidden" name="post_type" value="product">';
+    $output .= '<div class="motomarket-search-suggestions" role="listbox" aria-label="پیشنهادهای محصولات"></div>';
+    $output .= '</form>';
+
+    return $output;
+}
+add_shortcode( 'motomarket_header_search', 'motomarket_render_header_search' );
 
 /**
  * MotoMarket: Store taxonomy for WooCommerce products.
@@ -392,7 +438,7 @@ function motomarket_render_single_store_page() {
 
     if ( $current_user_id && $current_user_id === $store_owner_id ) {
         echo '<nav class="motomarket-store-management" aria-label="مدیریت فروشگاه">';
-        echo '<a class="motomarket-store-management__title" href="' . esc_url( admin_url() ) . '">مدیریت فروشگاه من</a>';
+        echo '<a class="motomarket-store-management__title tw:btn tw:btn-primary tw:btn-sm" href="' . esc_url( admin_url() ) . '">مدیریت فروشگاه من</a>';
         echo '</nav>';
     }
 
@@ -404,8 +450,10 @@ function motomarket_render_single_store_page() {
     echo ' data-store-id="' . esc_attr( $store_id ) . '"';
     echo ' data-category="' . esc_attr( $category_slug ) . '">';
 
-    echo '<input type="search" name="shop_search" value="' . esc_attr( $search ) . '" placeholder="نام قطعه موردنظر را جست‌وجو کن..." aria-label="جست‌وجوی محصولات این فروشگاه">';
-    echo '<button type="submit">جست‌وجو</button>';
+    echo '<div class="mm-search__bar tw:join">';
+    echo '<input class="tw:input tw:join-item" type="search" name="shop_search" value="' . esc_attr( $search ) . '" placeholder="نام قطعه موردنظر را جست‌وجو کن..." aria-label="جست‌وجوی محصولات این فروشگاه">';
+    echo '<button type="submit" class="mm-search__submit tw:btn tw:btn-primary tw:join-item">جست‌وجو</button>';
+    echo '</div>';
     echo '<div class="motomarket-search-suggestions" role="listbox" aria-label="پیشنهادهای محصولات"></div>';
 
     if ( '' !== $category_slug ) {
@@ -499,7 +547,7 @@ function motomarket_render_single_store_page() {
             echo '<h2 class="motomarket-store-products__heading">نتایج جست‌وجو برای: ' . esc_html( $search ) . '</h2>';
         }
 
-        echo '<a class="motomarket-store-back" href="' . esc_url( $base_url ) . '">بازگشت به دسته‌بندی‌ها</a>';
+        echo '<a class="motomarket-store-back tw:link" href="' . esc_url( $base_url ) . '">بازگشت به دسته‌بندی‌ها</a>';
 
         if ( $products_query->have_posts() ) {
             wc_setup_loop(
@@ -569,6 +617,25 @@ add_shortcode( 'motomarket_single_store', 'motomarket_render_single_store_page' 
 
 
 /**
+ * MotoMarket: product_visibility terms that WooCommerce keeps out of search
+ * results; live suggestions follow the same rules (audit finding L2).
+ */
+function motomarket_suggestion_visibility_exclusions() {
+    $names = array( 'exclude-from-search' );
+
+    if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+        $names[] = 'outofstock';
+    }
+
+    return array(
+        'taxonomy' => 'product_visibility',
+        'field'    => 'name',
+        'terms'    => $names,
+        'operator' => 'NOT IN',
+    );
+}
+
+/**
  * MotoMarket: AJAX live product suggestions for a specific store.
  */
 function motomarket_ajax_store_suggestions() {
@@ -595,6 +662,8 @@ function motomarket_ajax_store_suggestions() {
         'posts_per_page' => 6,
         's'              => $term,
         'no_found_rows'  => true,
+        'has_password'   => false,
+        'tax_query'      => array( motomarket_suggestion_visibility_exclusions() ),
         'meta_query'     => array(
             array(
                 'key'     => '_motomarket_shop_id',
@@ -615,6 +684,7 @@ function motomarket_ajax_store_suggestions() {
             in_array( (int) $category->term_id, $allowed_category_ids, true )
         ) {
             $args['tax_query'] = array(
+                motomarket_suggestion_visibility_exclusions(),
                 array(
                     'taxonomy'         => 'product_cat',
                     'field'            => 'term_id',
@@ -680,6 +750,7 @@ function motomarket_ajax_public_suggestions() {
     }
 
     $tax_query = array(
+        motomarket_suggestion_visibility_exclusions(),
         array(
             'taxonomy'         => 'product_cat',
             'field'            => 'term_id',
@@ -694,6 +765,7 @@ function motomarket_ajax_public_suggestions() {
         }
 
         $tax_query = array(
+            motomarket_suggestion_visibility_exclusions(),
             array(
                 'taxonomy'         => 'product_cat',
                 'field'            => 'term_id',
@@ -710,6 +782,7 @@ function motomarket_ajax_public_suggestions() {
             'posts_per_page' => 6,
             's'              => $term,
             'no_found_rows'  => true,
+            'has_password'   => false,
             'tax_query'      => $tax_query,
             'meta_query'     => array(
                 array(
@@ -858,3 +931,8 @@ function motomarket_enqueue_cart_feedback_script() {
 }
 add_action( 'wp_enqueue_scripts', 'motomarket_enqueue_cart_feedback_script', 30 );
 
+
+/**
+ * MotoMarket: product card details, product facts and bookmarks.
+ */
+require_once get_stylesheet_directory() . '/inc/product-extras.php';

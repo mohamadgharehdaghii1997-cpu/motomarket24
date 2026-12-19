@@ -1,0 +1,3 @@
+# Patch files must keep LF line endings so git apply works on the Linux Clone.
+*.patch -text
+*.sh text eol=lf

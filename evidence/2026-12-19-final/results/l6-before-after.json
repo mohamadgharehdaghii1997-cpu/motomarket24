@@ -1,0 +1,1 @@
+{"suite":"l6","type":"direct+DB (wc_create_order test orders, actions only counted, never run)","before_d046ace":{"paid_order_actions_after_completed_and_refunded":[1,1],"reopened_unpaid_on_hold_actions":1},"after":{"paid_order_actions_after_completed_and_refunded":[0,0],"reopened_unpaid_on_hold_actions":1}}

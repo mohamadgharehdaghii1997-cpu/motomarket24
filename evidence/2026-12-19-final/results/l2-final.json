@@ -1,0 +1,40 @@
+{
+ "suite": "l2",
+ "label": "final",
+ "time": "2026-12-19 04:35:31 +0330",
+ "base": "http://localhost:8080",
+ "passed": 2,
+ "total": 2,
+ "rows": [
+  {
+   "id": "L2-1",
+   "title": "Logged-in user: suggestions skip hidden and password-protected products",
+   "type": "HTTP",
+   "expect": "Visible, Out (stock option off)",
+   "got": {
+    "http": 200,
+    "names": [
+     "Zetafin Out",
+     "Zetafin Visible"
+    ],
+    "nonce": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L2-2",
+   "title": "Guest with 'hide out of stock' on: out-of-stock product is skipped",
+   "type": "HTTP",
+   "expect": "Visible only",
+   "got": {
+    "http": 200,
+    "names": [
+     "Zetafin Visible"
+    ]
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

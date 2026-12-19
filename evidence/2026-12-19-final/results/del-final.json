@@ -1,0 +1,130 @@
+{
+ "suite": "del",
+ "label": "final",
+ "time": "2026-12-19 04:35:18 +0330",
+ "base": "http://localhost:8080",
+ "passed": 8,
+ "total": 8,
+ "rows": [
+  {
+   "id": "DEL-1",
+   "title": "Vendor A moves own product to Trash over REST (positive)",
+   "type": "HTTP+DB",
+   "expect": "200 trash",
+   "got": {
+    "http": 200,
+    "post": {
+     "status": "trash",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-2",
+   "title": "Vendor A permanent delete over REST (force=true)",
+   "type": "HTTP+DB",
+   "expect": "403, product kept",
+   "got": {
+    "http": 403,
+    "post": {
+     "status": "trash",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-3",
+   "title": "Vendor A batch delete (always permanent in WooCommerce)",
+   "type": "HTTP+DB",
+   "expect": "403, product kept",
+   "got": {
+    "http": 403,
+    "post": {
+     "status": "publish",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-4",
+   "title": "Vendor A 'Delete permanently' in wp-admin (post.php, valid nonce)",
+   "type": "HTTP+DB",
+   "expect": "refused, product kept",
+   "got": {
+    "http": 403,
+    "msg": "عدم دسترسی حذف دائمی محصول برای فروشنده مجاز نیست. محصول را ",
+    "post": {
+     "status": "trash",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-5",
+   "title": "Vendor A 'Empty Trash' in wp-admin",
+   "type": "HTTP+DB",
+   "expect": "product kept",
+   "got": {
+    "http": 403,
+    "post": {
+     "status": "trash",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-6",
+   "title": "Vendor A restores own product from Trash (positive)",
+   "type": "HTTP+DB",
+   "expect": "restored",
+   "got": {
+    "http": 302,
+    "post": {
+     "status": "publish",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "DEL-7",
+   "title": "Vendor A removes own variation (WooCommerce has no variation trash)",
+   "type": "HTTP",
+   "expect": "documented behaviour",
+   "got": {
+    "http": 200
+   },
+   "pass": true,
+   "note": "variations are deleted permanently by WooCommerce design; decision D4 is applied to products"
+  },
+  {
+   "id": "DEL-8",
+   "title": "Administrator can still delete permanently (positive control)",
+   "type": "HTTP+DB",
+   "expect": "200 GONE",
+   "got": {
+    "http": 200,
+    "post": "GONE"
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

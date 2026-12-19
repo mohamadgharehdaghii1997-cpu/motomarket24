@@ -1,0 +1,334 @@
+{
+ "suite": "h2",
+ "label": "final",
+ "time": "2026-12-19 04:28:11 +0330",
+ "base": "http://localhost:8080",
+ "passed": 22,
+ "total": 22,
+ "rows": [
+  {
+   "id": "H2-1",
+   "title": "BACS checkout: on-hold, stock not reduced, 2 reserved",
+   "type": "HTTP+DB",
+   "expect": "on-hold, stock same, reserved 2",
+   "got": {
+    "order": 5031,
+    "status": "on-hold",
+    "stock_before": 10,
+    "stock_after": 10,
+    "reserved": [
+     {
+      "product_id": "5006",
+      "stock_quantity": "2",
+      "expires": "2026-12-19 07:24:06"
+     }
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2",
+   "title": "D21: admin status change on-hold->processing (order list button) does not confirm the payment",
+   "type": "HTTP+DB",
+   "expect": "processing; not confirmed; warning flag; stock unchanged; reservation kept",
+   "got": {
+    "http": 302,
+    "status": "processing",
+    "stock": 10,
+    "confirmed": null,
+    "flag": "yes",
+    "reserved": 1
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2a",
+   "title": "...and vendor A does not see that order",
+   "type": "HTTP",
+   "expect": "not listed",
+   "got": {
+    "listed": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-2b",
+   "title": "The dedicated 'confirm payment' action on that order: confirmed, stock -2 once, flag removed, reservation released, status kept",
+   "type": "HTTP+DB",
+   "expect": "processing; confirmed; stock -2; no flag; no reservation",
+   "got": {
+    "button": true,
+    "status": "processing",
+    "stock": 8,
+    "confirmed": "yes",
+    "flag": null,
+    "reserved": [],
+    "stock_reduced": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-3",
+   "title": "Explicit admin 'confirm payment' button",
+   "type": "HTTP+DB",
+   "expect": "button present; processing; stock -1 exactly once; date_paid set",
+   "got": {
+    "button": true,
+    "status": "processing",
+    "stock": 9,
+    "date_paid": true,
+    "confirmed": "yes",
+    "by": "1",
+    "reduced_item": "1"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-4",
+   "title": "Replay of the same confirmation is refused, stock unchanged",
+   "type": "HTTP+DB",
+   "expect": "refused (4xx), stock unchanged",
+   "got": {
+    "http": 409,
+    "msg": "تأیید پرداخت پرداخت این سفارش قبلاً تأیید شده است. « بازگشت",
+    "stock": 9
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-5",
+   "title": "processing -> completed does not reduce stock again",
+   "type": "HTTP+DB",
+   "expect": "completed, stock unchanged",
+   "got": {
+    "http": 302,
+    "status": "completed",
+    "stock": 9
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-6",
+   "title": "Cancelled order: confirmation refused, reservation released, stock unchanged",
+   "type": "HTTP+DB",
+   "expect": "refused, cancelled, stock same",
+   "got": {
+    "http": 409,
+    "msg": "تأیید پرداخت این سفارش در وضعیت «لغو شده» قابل تأیید پرداخت نیست. « بازگشت",
+    "status": "cancelled",
+    "stock": 10,
+    "reserved": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-7",
+   "title": "Vendor (valid nonce) cannot confirm a payment",
+   "type": "HTTP+DB",
+   "expect": "refused, order still on-hold",
+   "got": {
+    "http": 403,
+    "msg": "وردپرس › خطا شما اجازه تأیید پرداخت را ندارید.",
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-8",
+   "title": "Vendor cannot change WooCommerce order status (mark_order_status)",
+   "type": "HTTP+DB",
+   "expect": "refused, on-hold",
+   "got": {
+    "http": 302,
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-9",
+   "title": "Review flag set over HTTP; expiry callback (direct call, after the deadline) does not cancel",
+   "type": "HTTP+direct",
+   "expect": "on-hold",
+   "got": {
+    "review_form": true,
+    "status_after_callback": "on-hold",
+    "review": "yes"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-10",
+   "title": "Order under review past its deadline can still be confirmed",
+   "type": "HTTP+DB",
+   "expect": "processing, stock -1",
+   "got": {
+    "button": true,
+    "status": "processing",
+    "stock_delta": -1
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-11",
+   "title": "Review on then off (10 min of review): deadline moves by the paused time; a pending expiry action exists; nothing ran",
+   "type": "HTTP+DB",
+   "expect": "new deadline = old + ~600 s; review meta cleared; actions only pending",
+   "got": {
+    "old": 1797652563,
+    "new": 1797653164,
+    "delta": 601,
+    "review": null,
+    "actions": [
+     [
+      "pending",
+      "2026-12-19 03:56:03"
+     ]
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-15",
+   "title": "Callback before the moved deadline (direct call) while the old action is pending: no cancel, no duplicate action",
+   "type": "direct+DB",
+   "expect": "on-hold; still exactly 1 pending action",
+   "got": {
+    "status": "on-hold",
+    "actions": [
+     [
+      "pending",
+      "2026-12-19 03:56:03"
+     ]
+    ]
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-15b",
+   "title": "Test order (wc_create_order, no pending action, deadline in 15 min): callback (direct call) schedules exactly one action at the deadline, no cancel",
+   "type": "direct+DB",
+   "expect": "0 -> 1 pending at the deadline; on-hold",
+   "got": {
+    "order": 5036,
+    "pending_before": 0,
+    "pending_after": 1,
+    "at_deadline": true,
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-16",
+   "title": "Stock fell below the ordered quantity: confirmation refused, stock unchanged",
+   "type": "HTTP+DB",
+   "expect": "409 stock message, on-hold, stock 1",
+   "got": {
+    "button_shown": false,
+    "http": 409,
+    "msg": "تأیید پرداخت موجودی کافی نیست: MMFin B Simple (موجودی 1، تعداد سفارش 2). پرداخت تأیید نشد.",
+    "status": "on-hold",
+    "stock": 1
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-12",
+   "title": "Expired, no review: callback (direct call) cancels; reservation released; stock unchanged",
+   "type": "direct+DB",
+   "expect": "cancelled",
+   "got": {
+    "status": "cancelled",
+    "stock": 0,
+    "reserved": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-13",
+   "title": "Deadline passed, no review: confirmation refused",
+   "type": "HTTP+DB",
+   "expect": "refused, on-hold",
+   "got": {
+    "http": 409,
+    "msg": "تأیید پرداخت مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نی",
+    "status": "on-hold"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-17",
+   "title": "Order confirmed before this code (no marker) moved processing -> completed by the admin: no warning flag, still listed for vendor A",
+   "type": "HTTP+DB",
+   "expect": "completed; no _motomarket_payment_unconfirmed_paid_status; listed",
+   "got": {
+    "http": 302,
+    "status_before": "processing",
+    "status": "completed",
+    "flag": null,
+    "listed_for_vendor": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-19",
+   "title": "D21: admin REST PUT /wc/v3/orders/<BACS on-hold> {set_paid:true} does not confirm the payment",
+   "type": "HTTP+DB",
+   "expect": "not confirmed; on-hold; stock unchanged",
+   "got": {
+    "http": 200,
+    "status": "on-hold",
+    "confirmed": null,
+    "stock_delta": 0,
+    "date_paid": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-19b",
+   "title": "D21: admin REST {set_paid:true} on a PENDING BACS order does not confirm the payment either",
+   "type": "HTTP+DB",
+   "expect": "not confirmed; not paid; stock unchanged",
+   "got": {
+    "http": 200,
+    "status": "pending",
+    "confirmed": null,
+    "stock_delta": 0,
+    "date_paid": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-14",
+   "title": "COD is not available at checkout",
+   "type": "HTTP",
+   "expect": "error",
+   "got": {
+    "http": 400,
+    "code": "woocommerce_rest_checkout_payment_method_disabled"
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

@@ -18,3 +18,13 @@
 /app/public/true,
 /app/public/_motomarket_shop_id,
 /app/public/dashicons-store,
+
+# Node build tooling (theme CSS)
+/node_modules/
+
+# Python bytecode from the local test harness
+__pycache__/
+
+# Database dumps never go into git (removed from history on 2026-12-19)
+app/sql/
+*.sql.gz

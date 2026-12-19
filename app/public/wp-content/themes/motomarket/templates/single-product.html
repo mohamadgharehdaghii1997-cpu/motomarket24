@@ -1,7 +1,7 @@
-<!-- wp:template-part {"slug":"header"} /-->
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"inherit":true,"type":"constrained"}} -->
-<main class="wp-block-group">
+<!-- wp:group {"tagName":"main","className":"mm-page mm-product","layout":{"inherit":true,"type":"constrained"}} -->
+<main class="wp-block-group mm-page mm-product">
 	<!-- wp:woocommerce/breadcrumbs /-->
 	<!-- wp:woocommerce/store-notices /-->
 
@@ -25,20 +25,9 @@
 
 			<!-- wp:woocommerce/add-to-cart-form /-->
 
-			<!-- wp:woocommerce/product-meta -->
-			<div class="wp-block-woocommerce-product-meta">
-				<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} -->
-				<div class="wp-block-group">
-					<!-- wp:woocommerce/product-sku /-->
-
-					<!-- wp:post-terms {"term":"product_cat","prefix":"Category: "} /-->
-
-					<!-- wp:post-terms {"term":"product_tag","prefix":"Tags: "} /-->
-
-				</div>
-				<!-- /wp:group -->
-			</div>
-			<!-- /wp:woocommerce/product-meta -->
+			<!-- wp:shortcode -->
+			[motomarket_product_facts]
+			<!-- /wp:shortcode -->
 		</div>
 		<!-- /wp:column -->
 	</div>
@@ -50,4 +39,4 @@
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer"} /-->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

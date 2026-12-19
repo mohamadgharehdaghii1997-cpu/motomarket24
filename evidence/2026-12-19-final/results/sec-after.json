@@ -1,0 +1,182 @@
+{
+ "suite": "sec",
+ "label": "after",
+ "time": "2026-12-19 01:32:57 +0330",
+ "base": "http://localhost:8080",
+ "passed": 14,
+ "total": 14,
+ "rows": [
+  {
+   "id": "SEC-0",
+   "title": "Setup: administrator-owned image attachment",
+   "type": "setup",
+   "expect": "-",
+   "got": {
+    "attachment": 5031
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-1",
+   "title": "Vendor A runs the products-query ability (WP Abilities REST)",
+   "type": "HTTP",
+   "expect": "403, no store-B product",
+   "got": {
+    "http": 403,
+    "store_b_products_seen": []
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-2",
+   "title": "Vendor A runs product-delete (force) on own product through the ability",
+   "type": "HTTP+DB",
+   "expect": "refused, product kept",
+   "got": {
+    "http": 403,
+    "post": {
+     "status": "publish",
+     "type": "product",
+     "parent": 0
+    }
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-3",
+   "title": "Vendor A re-parents own variation under B's product (inline-save)",
+   "type": "HTTP+DB",
+   "expect": "parent unchanged",
+   "got": {
+    "http": 200,
+    "parent_after": 5009,
+    "own_parent": 5009,
+    "victim": 5019
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-3b",
+   "title": "Quick Edit of own variation without a parent change still works (positive)",
+   "type": "HTTP",
+   "expect": "not a 4xx/5xx refusal",
+   "got": {
+    "http": 200
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-4",
+   "title": "Vendor A publishes own product with a forbidden category via /wp/v2/product",
+   "type": "HTTP+DB",
+   "expect": "back to draft",
+   "got": {
+    "http": 200,
+    "status": "draft"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-4b",
+   "title": "Same route with an allowed category stays published (positive)",
+   "type": "HTTP+DB",
+   "expect": "publish",
+   "got": {
+    "http": 200,
+    "status": "publish"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-5",
+   "title": "Vendor A creates a global product tag via REST",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 403,
+    "code": "motomarket_vendor_term_denied"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-6",
+   "title": "Vendor A creates an attribute value and a tag through Quick Edit tax_input",
+   "type": "HTTP+DB",
+   "expect": "no new terms",
+   "got": {
+    "http": 200,
+    "created [pa, tag]": "[0,0]"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-7",
+   "title": "Vendor A toggles 'featured' on B's product",
+   "type": "HTTP+DB",
+   "expect": "unchanged",
+   "got": {
+    "http": 403,
+    "before": "N",
+    "after": "N"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-8",
+   "title": "Vendor A renames the administrator's image via images[] on own product",
+   "type": "HTTP+DB",
+   "expect": "403, title unchanged",
+   "got": {
+    "http": 403,
+    "title|alt": "MMFin Admin Image|"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-8b",
+   "title": "Vendor A sets title/alt of its own image (positive)",
+   "type": "HTTP+DB",
+   "expect": "200, updated",
+   "got": {
+    "http": 200,
+    "title|alt": "own title|own alt"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-9",
+   "title": "Vendor A reorders global product categories",
+   "type": "HTTP+DB",
+   "expect": "refused, no 'order' meta",
+   "got": {
+    "http": 403,
+    "order_meta": ""
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "SEC-10",
+   "title": "Vendor A on /wc/v4/products (route not registered in WC 11.3.2)",
+   "type": "HTTP",
+   "expect": "404 or 403",
+   "got": {
+    "http": 404
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

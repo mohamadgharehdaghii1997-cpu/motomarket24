@@ -1,0 +1,36 @@
+/*
+ * MotoMarket theme: daisyUI 5 with the "silk" theme, on Tailwind CSS 4.
+ *
+ * Build from the repository root:  npm install && npm run build:css
+ * Output: assets/css/daisy.css (committed, so servers need no Node).
+ *
+ * - Every generated class carries the Tailwind prefix "tw:" (tw:btn,
+ *   tw:card, tw:badge ...). No generated rule can match a WordPress or
+ *   WooCommerce class name such as .hidden, .table, .tabs or .menu.
+ * - No Tailwind preflight and no daisyUI reset: WordPress keeps its own
+ *   base styles.
+ * - Only the files listed below are scanned (the *.backup* copies in the
+ *   theme folder are not).
+ * - daisyUI output is inside @layer, so unlayered CSS (style.css,
+ *   theme.json global styles, WooCommerce) wins over it. Do not style an
+ *   element both with a daisyUI class and with a style.css rule.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+
+@plugin "daisyui" {
+    themes: silk --default;
+    exclude: reset, rootscrollgutter, rootscrolllock;
+    logs: false;
+}
+
+@source "../../templates/*.html";
+@source "../../parts/*.html";
+@source "../../inc/*.php";
+@source "../../functions.php";
+@source "../js/*.js";
+@source "../../../../plugins/motomarket-core/includes/*.php";
+@source "../../../../plugins/motomarket-core/templates/*.php";

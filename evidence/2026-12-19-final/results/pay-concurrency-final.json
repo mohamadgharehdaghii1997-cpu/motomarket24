@@ -1,0 +1,71 @@
+{
+ "suite": "pay-concurrency",
+ "label": "final",
+ "time": "2026-12-19 04:38:35 +0330",
+ "base": "http://localhost:8080",
+ "passed": 4,
+ "total": 4,
+ "rows": [
+  {
+   "id": "PC-0",
+   "title": "Setup: guest BACS checkout and the admin's confirm form",
+   "type": "setup",
+   "expect": "-",
+   "got": {
+    "order": 5031,
+    "stock_before": 10,
+    "form": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "PC-1",
+   "title": "6 simultaneous confirm requests over 3 PHP processes: one confirmation, the others refused (busy / already confirmed)",
+   "type": "HTTP (parallel, 3 processes) + DB",
+   "expect": "1 x 302; 5 x 409; 1 confirmation note; stock -1",
+   "got": {
+    "http": [
+     302,
+     409,
+     409,
+     409,
+     409,
+     409
+    ],
+    "answers": [
+     "CONFIRMED-REDIRECT",
+     "تأیید پرداخت پرداخت این سفارش قبلاً تأیید شده است. « بازگشت",
+     "ی برای تأیید پرداخت همین سفارش در حال انجام است. چند ثانیه بعد صفحه را تازه کنید. « بازگشت"
+    ],
+    "confirmation_notes": 1,
+    "stock_after": 9,
+    "status": "processing",
+    "stock_reduced": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "PC-2",
+   "title": "No payment lock row is left behind",
+   "type": "DB",
+   "expect": "0",
+   "got": "0",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "PC-9",
+   "title": "Extra servers stopped by their own handles",
+   "type": "setup",
+   "expect": "stopped",
+   "got": [
+    true,
+    true
+   ],
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

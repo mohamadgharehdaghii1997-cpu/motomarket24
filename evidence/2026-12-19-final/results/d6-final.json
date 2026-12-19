@@ -1,0 +1,136 @@
+{
+ "suite": "d6",
+ "label": "final",
+ "time": "2026-12-19 04:34:01 +0330",
+ "base": "http://localhost:8080",
+ "passed": 11,
+ "total": 11,
+ "rows": [
+  {
+   "id": "D6-1",
+   "title": "Vendor D (1 published + 1 draft store) edits own product over REST",
+   "type": "HTTP",
+   "expect": "200",
+   "got": {
+    "http": 200,
+    "code": null
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-2",
+   "title": "Vendor D creates a product over REST (assigned to the published store)",
+   "type": "HTTP+DB",
+   "expect": "201",
+   "got": {
+    "http": 201,
+    "id": 5031
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-3",
+   "title": "Vendor D opens own product in wp-admin",
+   "type": "HTTP",
+   "expect": "200 editor",
+   "got": {
+    "http": 200,
+    "editor": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-4",
+   "title": "Vendor C (two published stores) cannot edit over REST",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-5",
+   "title": "Vendor E (only a draft store) cannot create",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-6",
+   "title": "Vendor E cannot edit the product of its draft store",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "D6-7",
+   "title": "Vendor E cannot open that product in wp-admin",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L3-1",
+   "title": "Product in store A authored by the admin: wp-admin and REST give the same answer to vendor A",
+   "type": "HTTP",
+   "expect": "same answer (both allowed)",
+   "got": {
+    "wp_admin": 200,
+    "rest": 200
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L3-2",
+   "title": "Vendor A on B's product: denied in both",
+   "type": "HTTP",
+   "expect": "403 / 403",
+   "got": {
+    "wp_admin": 403,
+    "rest": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L3-3",
+   "title": "Vendor A on own variation over REST (positive)",
+   "type": "HTTP",
+   "expect": "200",
+   "got": {
+    "rest": 200
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L3-4",
+   "title": "Vendor A on B's variation over REST",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "rest": 403
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

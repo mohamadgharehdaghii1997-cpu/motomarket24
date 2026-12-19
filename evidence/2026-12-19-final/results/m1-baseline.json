@@ -1,0 +1,221 @@
+{
+ "suite": "m1",
+ "label": "baseline",
+ "time": "2026-12-19 00:46:58 +0330",
+ "base": "http://localhost:8080",
+ "passed": 5,
+ "total": 14,
+ "rows": [
+  {
+   "id": "M1-0",
+   "title": "Setup: one A order per status + one B order (Store API checkouts, statuses set on test orders)",
+   "type": "setup",
+   "expect": "-",
+   "got": {
+    "a": {
+     "pending": 5031,
+     "on-hold": 5032,
+     "processing": 5033,
+     "completed": 5034,
+     "cancelled": 5035,
+     "failed": 5036,
+     "refunded": 5037
+    },
+    "b": 5039
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-1",
+   "title": "Vendor A orders page lists only Processing/Completed orders of A",
+   "type": "HTTP",
+   "expect": [
+    5033,
+    5034
+   ],
+   "got": {
+    "http": 200,
+    "seen": [
+     5031,
+     5032,
+     5033,
+     5034,
+     5035,
+     5036,
+     5037
+    ]
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-2",
+   "title": "No customer phone of unpaid/cancelled/failed/refunded orders or of store B on vendor A's page",
+   "type": "HTTP",
+   "expect": [],
+   "got": [
+    "09125550910",
+    "09125550911",
+    "09125550914",
+    "09125550915",
+    "09125550916"
+   ],
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-3",
+   "title": "Vendor A store-status change on an unpaid (on-hold) order is refused",
+   "type": "HTTP+DB",
+   "expect": "refused, status new",
+   "got": {
+    "http": 302,
+    "msg": "",
+    "store_status": "preparing"
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-4",
+   "title": "Vendor A moves own processing order one step (positive)",
+   "type": "HTTP+DB",
+   "expect": "preparing",
+   "got": {
+    "form": true,
+    "store_status": "preparing"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-5",
+   "title": "Vendor A cannot change store B's status on B's order",
+   "type": "HTTP+DB",
+   "expect": "refused",
+   "got": {
+    "http": 500,
+    "store_status": "new"
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-6",
+   "title": "Vendor A: WooCommerce orders screen",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 500,
+    "msg": "وردپرس › خطا"
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-7",
+   "title": "Vendor A: edit screen of B's order",
+   "type": "HTTP",
+   "expect": "403",
+   "got": {
+    "http": 500,
+    "msg": "وردپرس › خطا"
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "M1-8",
+   "title": "Vendor A: GET /wc/v3/orders",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403,
+    "code": "woocommerce_rest_cannot_view"
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-9",
+   "title": "Vendor A: GET /wc/v3/orders/<B order>",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "M1-10",
+   "title": "Vendor A: GET /wc/v3/customers",
+   "type": "HTTP",
+   "expect": "401/403",
+   "got": {
+    "http": 403
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "L5-1",
+   "title": "Admin creates an order over REST: items carry their store, order has both store indexes and 'new' statuses",
+   "type": "HTTP+DB",
+   "expect": "store on both items; _motomarket_store_A/B=yes; statuses new",
+   "got": {
+    "http": 201,
+    "order": 5040,
+    "items": [
+     {
+      "product": 5007,
+      "qty": 1,
+      "store": "",
+      "reduced": "1"
+     },
+     {
+      "product": 5017,
+      "qty": 1,
+      "store": "",
+      "reduced": "1"
+     }
+    ],
+    "meta": {}
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "L5-2",
+   "title": "Vendor A sees the admin-created processing order",
+   "type": "HTTP",
+   "expect": "listed",
+   "got": {
+    "listed": false
+   },
+   "pass": false,
+   "note": ""
+  },
+  {
+   "id": "L5-3",
+   "title": "Admin adds an item on the order screen (AJAX): the new item gets its store and the order gets store D's index",
+   "type": "HTTP+DB",
+   "expect": "store D on item; index yes",
+   "got": {
+    "nonce": true,
+    "item": [
+     {
+      "product": 5024,
+      "qty": 1,
+      "store": "",
+      "reduced": ""
+     }
+    ],
+    "index": null
+   },
+   "pass": false,
+   "note": ""
+  }
+ ]
+}

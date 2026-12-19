@@ -1,0 +1,53 @@
+{
+ "suite": "h3",
+ "label": "final",
+ "time": "2026-12-19 04:39:01 +0330",
+ "base": "http://localhost:8080",
+ "passed": 3,
+ "total": 3,
+ "rows": [
+  {
+   "id": "H3-1",
+   "title": "local, constant removed: no code on screen, sending refused",
+   "type": "HTTP",
+   "expect": "no code, no code step",
+   "got": {
+    "http": 200,
+    "code_step": false,
+    "code_on_screen": false,
+    "notice": "ارسال پیامک فعلاً ممکن نیست. چند دقیقه دیگر دوباره امتحان کن."
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H3-2",
+   "title": "production with the constant: no code on screen, sending refused",
+   "type": "HTTP",
+   "expect": "no code, no code step",
+   "got": {
+    "http": 200,
+    "code_step": false,
+    "code_on_screen": false,
+    "notice": "ارسال پیامک فعلاً ممکن نیست. چند دقیقه دیگر دوباره امتحان کن."
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H3-3",
+   "title": "local with the constant (restored wp-config): code shown (positive)",
+   "type": "HTTP",
+   "expect": "code shown; wp-config restored byte for byte",
+   "got": {
+    "http": 302,
+    "code_step": true,
+    "code_on_screen": true,
+    "notice": "",
+    "wp_config_restored": true
+   },
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

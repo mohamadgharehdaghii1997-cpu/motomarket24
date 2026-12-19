@@ -1,0 +1,435 @@
+[12/18/26 7:35 PM] mohamad_gh: الحاقیه ـ بررسی تکمیلی Product Batch در WooCommerce
+تاریخ: ۱۷ دسامبر ۲۰۲۶
+محیط: Clone ـ motomarket24-test.local
+نوع بررسی: فقط‌خواندنی و استاتیک
+۱. بررسی‌های انجام‌شده
+بررسی مسیر Product Batch در WooCommerce REST V3.
+بررسی تابع batch_items() و نحوه پردازش جداگانه Create، Update و Delete.
+تأیید اجرای Permission Callback مستقل برای هر آیتم.
+بررسی تابع wc_rest_check_post_permissions().
+شناسایی نگاشت context برابر batch به قابلیت edit_others_posts.
+بررسی ثبت نوع نوشته product و تأیید capability_type = product و map_meta_cap = true.
+بررسی نگاشت مجوزهای Update و Delete با شناسه محصول.
+بررسی الگوی Preflight اختصاصی MotoMarket و مشخص‌شدن اینکه الگوی Product Batch را پوشش نمی‌دهد.
+۲. نتیجه
+با توجه به تنظیمات فعلی نقش فروشنده و آزمون‌های قبلی که ردشدن مجوز کلی Batch با HTTP 403 را نشان داده‌اند، مسیر Product Batch برای فروشنده در وضعیت فعلی مسدود است.
+در بررسی استاتیک، مسیر مشخصی برای عبور فروشنده از این محدودیت شناسایی نشد.
+۳. محدودیت شواهد
+در این مرحله درخواست واقعی Product Batch اجرا نشد.
+Update و Delete واقعی Product Batch آزمایش نشدند.
+هیچ محصول یا Variation جدیدی ایجاد یا تغییر داده نشد.
+هیچ تغییری در افزونه، نقش‌ها، Capabilityها یا دیتابیس انجام نشد.
+آزمون قبلی Variation Batch با HTTP 403 که در بخش ۳۲.۲ سند ثبت شده، سابقه مستقلی است و نباید با بررسی فعلی Product Batch یکی تلقی شود.
+۴. تصمیم معماری باز
+تصمیم درباره پشتیبانی یا عدم پشتیبانی Batch برای فروشندگان همچنان باز است.
+در صورت نیاز به پشتیبانی، باید Capability اختصاصی و محدود طراحی شود و مالکیت محصول والد و تمام شناسه‌های Variation کنترل شود.
+اعطای عمومی edit_others_products به فروشندگان راه‌حل پیشنهادی نیست.
+وضعیت نهایی: بررسی استاتیک تکمیلی انجام شد؛ آزمون واقعی Product Batch انجام نشده؛ تصمیم محصولی درباره پشتیبانی Batch باز است.
+[12/18/26 7:42 PM] mohamad_gh: الحاقیه ـ بررسی استاتیک Action Scheduler QueueRunner
+شناسه: MM-PAY-02
+محیط: Clone
+نوع بررسی: فقط خواندن سورس (Static Code Review)
+تاریخ: 18 دسامبر 2026
+فایل‌های بررسی‌شده
+woocommerce/packages/action-scheduler/classes/ActionScheduler_QueueRunner.php
+woocommerce/packages/action-scheduler/classes/abstracts/ActionScheduler_Abstract_QueueRunner.php
+یافته‌ها
+متد run() پردازش عمومی صف را آغاز می‌کند، عملیات پاک‌سازی را اجرا می‌کند و در صورت امکان وارد حلقه پردازش Batch می‌شود.
+متد do_batch() با stake_claim($size) مجموعه‌ای از Actionهای Pending را Claim کرده و به‌ترتیب پردازش می‌کند.
+متد process_action($action_id) با وجود دریافت شناسه مشخص، یک عملیات ساده و بدون اثر جانبی نیست:
+اجرای Hookهای قبل و حین پردازش
+بررسی وضعیت Action
+بازیابی اطلاعات Action
+اجرای $action->execute()
+ثبت وضعیت Complete یا Failed
+مدیریت خطا و ثبت Log
+برای Actionهای تکرارشونده، امکان ایجاد نمونه بعدی از طریق schedule_next_instance() و ActionScheduler::factory()->repeat() وجود دارد.
+مسیر تشخیص شکست‌های متوالی، Actionهای دیگری با همان Hook را از Store جست‌وجو می‌کند.
+مسیرهای عمومی QueueRunner و اجرای مستقیم process_action() برای آزمایش Action شماره 777 ایزوله و بدون اثر جانبی اثبات نشدند.
+نتیجه امنیتی و عملیاتی
+اجرای run() ممنوع باقی می‌ماند؛ زیرا می‌تواند چندین Action را پردازش کند.
+اجرای do_batch() ممنوع باقی می‌ماند؛ زیرا مجموعه‌ای از Actionها را Claim می‌کند.
+اجرای مستقیم process_action(777) نیز مجاز نیست؛ زیرا Callback و عملیات جانبی Action Scheduler را اجرا می‌کند.
+هیچ Action محافظت‌شده‌ای اجرا، تغییر یا لغو نشده است.
+هیچ تغییری در دیتابیس، افزونه یا تنظیمات Clone انجام نشده است.
+وضعیت نهایی
+بررسی استاتیک QueueRunner انجام شد.
+مسیر ایمن و مستقل برای اجرای Runtime مربوط به Callback انقضای سفارش اثبات نشد.
+MM-PAY-02 همچنان PARTIALLY VERIFIED است.
+اثبات Runtime اجرای Callback و رعایت نشانگر پرداخت‌شدن سفارش همچنان باز است. تا زمان اثبات ایزوله‌سازی کامل و دریافت مجوز صریح، هیچ Action Scheduler اجرا نخواهد شد.
+[12/18/26 7:45 PM] mohamad_gh: بررسی استاتیک ترتیب اجرای payment_complete در WooCommerce
+محیط: Clone
+نوع بررسی: فقط خواندن سورس WooCommerce و افزونه MotoMarket
+فایل بررسی‌شده: woocommerce/includes/class-wc-order.php
+تابع: WC_Order::payment_complete()
+یافته‌ها:
+WooCommerce ابتدا فیلتر woocommerce_valid_order_statuses_for_payment_complete را اجرا می‌کند.
+
+
+
+
+
+تابع اختصاصی motomarket_mark_checkout_payment_confirmed() به همین فیلتر متصل است و در صورت معتبر بودن پرداخت، نشانگر _motomarket_payment_confirmed=yes را روی سفارش تنظیم می‌کند.
+پس از عبور از بررسی وضعیت مجاز، WooCommerce تاریخ پرداخت را ثبت می‌کند.
+وضعیت بعدی سفارش تعیین و سفارش با $this->save() ذخیره می‌شود.
+سپس Action مربوط به woocommerce_payment_complete اجرا می‌شود.
+اگر وضعیت سفارش از نظر فیلتر مجاز نباشد، مسیر موفقیت پرداخت اجرا نمی‌شود و Hook مربوط به وضعیت فعلی سفارش فراخوانی می‌شود.
+نتیجه:
+از نظر ترتیب اجرای سورس، نشانگر پرداخت MotoMarket پیش از ثبت نهایی سفارش و اجرای Hookهای بعد از پرداخت تنظیم می‌شود. این ترتیب با استفاده از نشانگر برای کنترل کاهش موجودی و آزادسازی رزرو سازگار است.
+محدودیت‌ها:
+این بررسی استاتیک است و به‌تنهایی اثبات‌کننده رفتار Runtime نیست.
+اجرای واقعی Callback انقضای سفارش برای Order125 همچنان اثبات نشده است.
+اجرای Action777 یا QueueRunner انجام نشده و همچنان ممنوع است.
+هیچ سفارش، Action، محصول، موجودی، تنظیمات یا فایل افزونه‌ای تغییر نکرده است.
+وضعیت MM-PAY-02: PARTIALLY VERIFIED
+[12/18/26 7:47 PM] mohamad_gh: بررسی استاتیک انقضای قدیمی BACS و نشانگر بررسی دستی مدیر
+محیط: Clone
+نوع بررسی: فقط خواندن سورس افزونه MotoMarket
+فایل: wp-content/plugins/motomarket-core/motomarket-core.php
+۱. مسیر انقضای قدیمی BACS
+تابع motomarket_schedule_bacs_order_expiry() یک Action مستقل با مشخصات زیر ثبت می‌کند:
+Hook: motomarket_expire_unpaid_bacs_order
+آرگومان: order_id
+گروه: motomarket
+مهلت پیش‌فرض: ۲۴ ساعت از زمان ایجاد سفارش
+این مسیر فقط برای سفارش Checkout نوراچین با روش پرداخت BACS، وضعیت on-hold، بدون پرداخت و بدون مهلت سه‌ساعته جدید قابل استفاده است.
+Callback مربوطه پیش از لغو سفارش، نشانگر Checkout، زمان انقضا، روش پرداخت، وضعیت سفارش، وضعیت پرداخت و سپری‌شدن مهلت را کنترل می‌کند.
+اگر هر یک از شروط لازم برقرار نباشد، Callback بدون لغو سفارش خاتمه می‌یابد.
+۲. نشانگر بررسی دستی مدیر
+تابع motomarket_toggle_bacs_manual_review():
+دسترسی را به کاربران دارای manage_options محدود می‌کند.
+Nonce درخواست را بررسی می‌کند.
+فقط سفارش BACS متعلق به Checkout نوراچین را می‌پذیرد.
+سفارش باید on-hold، پرداخت‌نشده و دارای زمان انقضا باشد.
+وجود نشانگر پرداخت موفق، درخواست را رد می‌کند.
+فقط متای _motomarket_bacs_manual_review را ثبت یا حذف می‌کند.
+این متا صرفاً نشانگر اطلاعاتی بررسی دستی است و در منطق Callback انقضا، شرطی برای توقف یا حذف Action ایجاد نمی‌کند.
+۳. نتیجه معماری
+دو مکانیزم انقضای سفارش مستقل‌اند:
+انقضای سه‌ساعته Checkout جدید.
+انقضای ۲۴ ساعته سفارش‌های قدیمی BACS.
+نشانگر بررسی دستی مدیر هیچ‌یک از این دو مکانیزم را متوقف نمی‌کند.
+۴. محدودیت و وضعیت آزمون
+این بررسی فقط استاتیک است.
+هیچ Callback یا Action Scheduler اجرا نشده است.
+Action777 و سفارش‌های محافظت‌شده دست‌نخورده باقی مانده‌اند.
+هیچ سفارش، موجودی، تنظیمات، فایل افزونه یا داده‌ای تغییر نکرده است.
+اجرای Runtime انقضای سفارش و رفتار محافظتی آن همچنان اثبات نشده است.
+وضعیت MM-PAY-02: PARTIALLY VERIFIED
+[12/18/26 7:52 PM] mohamad_gh: MM-PAY-02 — تطبیق نشانگر پرداخت، تاریخ پرداخت و وضعیت کاهش موجودی در HPOS
+تاریخ بررسی: ۱۸ دسامبر ۲۰۲۶
+محیط: Clone سایت MotoMarket
+نوع بررسی: فقط خواندنی (Read-only)
+وضعیت: بررسی دیتابیس تکمیل شد؛ Runtime مربوط به Action Scheduler همچنان اثبات‌نشده است.
+۱. هدف بررسی
+تطبیق وضعیت سفارش‌های محافظت‌شده با اطلاعات واقعی HPOS و بررسی موارد زیر:
+وضعیت سفارش و روش پرداخت
+نشانگر اختصاصی تأیید پرداخت MotoMarket
+زمان انقضای Checkout
+تاریخ واقعی پرداخت
+وضعیت ثبت کاهش موجودی
+وضعیت ثبت فروش
+۲. ساختار واقعی HPOS
+در بررسی ساختار دیتابیس مشخص شد:
+جدول wp_wc_orders شامل وضعیت، مبلغ، روش پرداخت و تاریخ ایجاد سفارش است.
+ستون date_paid_gmt در جدول wp_wc_orders وجود ندارد.
+تاریخ پرداخت در جدول wp_wc_order_operational_data و ستون date_paid_gmt ذخیره شده است.
+وضعیت کاهش موجودی در ستون order_stock_reduced همین جدول ثبت می‌شود.
+وضعیت ثبت فروش در ستون recorded_sales ذخیره می‌شود.
+متاهای اختصاصی سفارش‌ها در جدول wp_wc_orders_meta قرار دارند.
+بنابراین بررسی تاریخ پرداخت و کاهش موجودی باید با اتصال wp_wc_orders به wp_wc_order_operational_data انجام شود.
+۳. نتایج سفارش‌های بررسی‌شده
+سفارش
+وضعیت
+روش پرداخت
+نشانگر تأیید پرداخت
+تاریخ پرداخت UTC
+کاهش موجودی
+85
+Processing
+COD
+ندارد
+ندارد
+1
+86
+Processing
+COD
+ندارد
+ندارد
+1
+93
+On-hold
+BACS
+ندارد
+ندارد
+1
+110
+
+
+
+Processing
+motomarket_test_manual
+ندارد
+2026-12-15 15:12:08
+1
+112
+Cancelled
+motomarket_test_manual
+ندارد
+ندارد
+0
+125
+Processing
+motomarket_mm_pay_02
+yes
+2026-12-18 15:35:19
+1
+126
+Pending
+motomarket_test_manual
+ندارد
+ندارد
+0
+مقادیر order_stock_reduced و recorded_sales برای سفارش‌های 85، 86، 93، 110، 112، 125 و 126 نیز استخراج شدند.
+۴. یافته مهم سفارش 125
+اطلاعات سفارش 125:
+وضعیت: wc-processing
+روش پرداخت: motomarket_mm_pay_02
+متای _motomarket_checkout_origin: مقدار yes
+متای _motomarket_payment_confirmed: مقدار yes
+تاریخ پرداخت UTC: 2026-12-18 15:35:19
+تاریخ پرداخت محلی با اختلاف +03:00: 2026-12-18 18:35:19
+زمان انقضای ثبت‌شده: 1797611013
+زمان انقضای محلی: 2026-12-18 19:23:33
+order_stock_reduced: مقدار 1
+recorded_sales: مقدار 1
+پرداخت سفارش حدود ۴۸ دقیقه پیش از انقضای ثبت‌شده انجام شده است.
+این اطلاعات نشان می‌دهند:
+نشانگر اختصاصی تأیید پرداخت در دیتابیس ثبت شده است.
+تاریخ پرداخت واقعی در HPOS وجود دارد.
+کاهش موجودی سفارش در HPOS ثبت شده است.
+ثبت فروش نیز انجام شده است.
+این یافته‌ها با سابقه آزمایش قبلی که کاهش موجودی محصول 77 از ۶ به ۵ را نشان می‌داد، سازگارند.
+محدودیت مهم: این اطلاعات موفقیت ثبت پرداخت و کاهش موجودی را تأیید می‌کنند، اما اجرای Callback انقضا یا رفتار واقعی Action777 را اثبات نمی‌کنند.
+۵. یافته تاریخی سفارش 110
+سفارش 110:
+وضعیت: wc-processing
+تاریخ پرداخت UTC: 2026-12-15 15:12:08
+_motomarket_checkout_origin: مقدار yes
+_motomarket_payment_confirmed: فاقد مقدار
+زمان انقضای Checkout: 1797358167
+order_stock_reduced: مقدار 1
+این سفارش با وجود ثبت تاریخ پرداخت، نشانگر اختصاصی _motomarket_payment_confirmed را ندارد.
+این تفاوت به‌عنوان یافته تاریخی ثبت می‌شود و به‌تنهایی اثبات‌کننده وجود خطا یا رفتار صحیح نیست.
+موضوع MM-PAY-03 و سابقه کاهش موجودی سفارش 110 نباید بدون شواهد مستقل جدید دوباره بررسی یا دست‌کاری شود.
+۶. وضعیت سفارش 112
+وضعیت: wc-cancelled
+تاریخ پرداخت: ندارد
+نشانگر تأیید پرداخت: ندارد
+order_stock_reduced: مقدار 0
+recorded_sales: مقدار 0
+Action755: complete
+Action755 قبلاً اجرا و تکمیل شده است.
+ممنوعیت قطعی: Action755 نباید مجدداً اجرا شود.
+۷. وضعیت سفارش 126
+وضعیت: wc-pending
+نشانگر تأیید پرداخت: ندارد
+تاریخ پرداخت: ندارد
+زمان انقضای محلی: 2026-12-18 19:25:49
+order_stock_reduced: مقدار 0
+recorded_sales: مقدار 0
+این سفارش در زمان بررسی هنوز به مرحله انقضا نرسیده بود.
+Action778 همچنان محافظت‌شده است و نباید اجرا یا دست‌کاری شود.
+۸. تطبیق با Action Scheduler
+آخرین وضعیت استخراج‌شده از Action Scheduler:
+Action ID
+Hook
+سفارش
+وضعیت
+751
+woocommerce_cancel_unpaid_orders
+عمومی WooCommerce
+pending
+753
+motomarket_expire_unpaid_checkout_order
+110
+pending
+755
+motomarket_expire_unpaid_checkout_order
+112
+complete
+777
+motomarket_expire_unpaid_checkout_order
+125
+pending
+778
+motomarket_expire_unpaid_checkout_order
+126
+pending
+برای Actionهای 753، 777 و 778 مقدار last_attempt_gmt برابر با 0000-00-00 00:00:00 بود.
+Action751 عمومی WooCommerce است و نباید دست‌کاری شود.
+۹. اصلاح سابقه زمانی سفارش 125
+[12/18/26 7:52 PM] mohamad_gh: در یادداشت قبلی ساعت پرداخت سفارش 125 برابر با 19:05:19 محلی ذکر شده بود.
+مقدار صحیح استخراج‌شده از HPOS:
+UTC: 15:35:19
+محلی با اختلاف +03:00: 18:35:19
+از این پس مقدار مستقیم دیتابیس مبنای گزارش است.
+۱۰. محدودیت‌های بررسی و اقدامات انجام‌نشده
+این مرحله صرفاً شامل Queryهای خواندنی روی دیتابیس Clone بود.
+موارد زیر انجام نشدند:
+اجرای Action Scheduler
+اجرای WP Cron
+اجرای Async Request Runner
+اجرای مستقیم Action777
+اجرای Callback انقضا
+تغییر وضعیت سفارش‌ها
+تغییر متاهای سفارش‌ها
+تغییر یا لغو Actionهای محافظت‌شده
+تغییر فایل افزونه یا MU-plugin
+تغییر تنظیمات یا اطلاعات دیتابیس
+هیچ داده‌ای تغییر نکرد.
+۱۱. تصمیم و وضعیت نهایی MM-PAY-02
+موضوع
+وضعیت
+ثبت نشانگر پرداخت سفارش 125
+تأییدشده در دیتابیس
+ثبت تاریخ پرداخت سفارش 125
+تأییدشده در HPOS
+ثبت کاهش موجودی سفارش 125
+تأییدشده در HPOS
+ثبت فروش سفارش 125
+تأییدشده در HPOS
+تطبیق زمان پرداخت با مهلت انقضا
+تأییدشده
+اجرای Callback انقضای سفارش 125
+اثبات‌نشده
+اجرای Action777
+اثبات‌نشده
+ایمنی اجرای QueueRunner عمومی
+اثبات‌نشده و غیرمجاز
+اجرای مستقیم Callback
+انجام نشده و غیرمجاز
+وضعیت کلی MM-PAY-02
+PARTIALLY VERIFIED
+
+
+
+
+
+اصل حفاظتی: تا زمانی که یک مسیر اجرای کاملاً ایزوله و بدون امکان Claim یا اجرای Actionهای دیگر اثبات نشده و مجوز جداگانه صادر نشده باشد، هیچ Action محافظت‌شده‌ای اجرا نشود.
+این الحاقیه تکمیل‌کننده بررسی‌های استاتیک قبلی MM-PAY-02 و بررسی QueueRunner است و جایگزین آن‌ها نیست.
+[12/18/26 8:02 PM] mohamad_gh: تکمیل بررسی امنیتی Quick Edit و Bulk Edit
+محیط: Clone
+نوع بررسی: Static Code Review
+تاریخ: 2026-12-18
+موارد زیر بررسی شدند:
+وردپرس در wp_ajax_inline_save() برای Quick Edit، Nonce و قابلیت edit_post محصول را بررسی می‌کند.
+تابع bulk_edit_posts() برای تک‌تک محصولات قابلیت edit_post را کنترل می‌کند و محصولات غیرمجاز را از عملیات کنار می‌گذارد.
+ووکامرس در bulk_and_quick_edit_save_post() علاوه بر کنترل edit_post، Nonce اختصاصی خود را بررسی می‌کند.
+ذخیره اطلاعات اختصاصی محصول در Quick Edit و Bulk Edit از طریق WooCommerce CRUD و $product->save() انجام می‌شود.
+وردپرس در _wp_translate_postdata() تغییر post_author به کاربر دیگر را به قابلیت edit_others_posts محدود می‌کند.
+فروشندگان MotoMarket فاقد edit_others_posts هستند.
+محافظت اختصاصی _motomarket_shop_id و اعتبارسنجی دسته‌بندی محصول در چرخه ذخیره ووکامرس قبلاً بررسی شده‌اند.
+نتیجه: در مسیرهای استاندارد Quick Edit و Bulk Edit، شکاف مشخصی برای تغییر مالک محصول یا فروشگاه از بررسی استاتیک مشاهده نشد.
+محدودیت: آزمون Runtime مستقل برای Quick Edit و Bulk Edit انجام نشده است. این نتیجه صرفاً Static Review است و نباید به‌عنوان تأیید عملیاتی کامل ثبت شود.
+وضعیت: بررسی استاتیک تکمیل شد؛ آزمون Runtime انجام‌نشده.
+[12/18/26 9:46 PM] mohamad_gh: MM-PROD-DELETE — Product Delete / Trash / Restore Authorization Audit
+Environment: Test Clone
+Plugin: motomarket-core
+Audit type: Static code review + Runtime capability verification
+Data mutation: None
+1. Role capabilities
+نقش motomarket_vendor دارای قابلیت‌های زیر است:
+motomarket_manage_own_products
+motomarket_delete_own_products
+قابلیت‌های استاندارد حذف محصولات WooCommerce به نقش فروشنده اعطا نشده‌اند:
+delete_products
+delete_published_products
+delete_private_products
+delete_others_products
+همچنین manage_woocommerce و manage_options در اختیار این نقش نیستند.
+2. Ownership enforcement
+تابع motomarket_map_vendor_product_caps() قابلیت delete_post را برای محصولات و Variationها بررسی می‌کند.
+نتایج:
+محصول متصل به فروشگاه متعلق به فروشنده: مجاز
+محصول متعلق به فروشنده دیگر: do_not_allow
+محصول بدون فروشگاه معتبر: do_not_allow
+Variation با نویسنده یا والد نامعتبر: do_not_allow
+Variation متعلق به فروشنده و والد متعلق به همان فروشنده: مجاز
+نکته: در مسیر محصول اصلی، مالکیت فروشگاه متصل بررسی می‌شود؛ اما تعداد فروشگاه‌های فروشنده مجدداً کنترل نمی‌شود. این تفاوت با الزام دقیقاً یک فروشگاه در منطق Variation باید در بازبینی بعدی تعیین تکلیف شود.
+3. Runtime verification
+برای Userهای 2، 3 و 4، قابلیت حذف محصولات و Variationهای موجود با map_meta_cap() و user_can() محاسبه شد.
+نتایج:
+User 2 فقط برای محصولات و Variationهای فروشگاه 36 مجاز بود.
+User 3 فقط برای محصولات فروشگاه 44 مجاز بود.
+User 4 بدون فروشگاه برای تمام موارد بررسی‌شده غیرمجاز بود.
+محصولات بدون فروشگاه نیز برای فروشندگان غیرمجاز بودند.
+هیچ محصولی در این آزمون حذف یا تغییر داده نشد.
+4. WordPress AJAX handlers
+توابع زیر در wp-admin/includes/ajax-actions.php بررسی شدند:
+wp_ajax_delete_post
+wp_ajax_trash_post
+wp_ajax_untrash_post
+هر Handler از Nonce و current_user_can('delete_post', $id) استفاده می‌کند.
+در wp-admin/admin-ajax.php نیز Actionهای delete-post، trash-post و untrash-post به Handlerهای متناظر متصل می‌شوند.
+5. WordPress post.php routes
+مسیرهای زیر در wp-admin/post.php بررسی شدند:
+trash
+untrash
+delete
+هر سه مسیر پیش از اجرای عملیات، current_user_can('delete_post', $post_id) را بررسی می‌کنند.
+6. Final status
+Authorization layer: STATIC + RUNTIME VERIFIED
+Actual HTTP/AJAX execution: NOT TESTED
+Permanent deletion runtime: NOT TESTED
+Overall status: PARTIALLY VERIFIED — awaiting isolated HTTP/AJAX tests.
+هیچ عملیات حذف، انتقال به زباله‌دان یا بازیابی واقعی در این ممیزی اجرا نشده است.
+[12/18/26 10:44 PM] mohamad_gh: MM-PROD-DELETE — آزمون Runtime مسیر Trash و Restore
+محیط: Test Clone
+تاریخ: 2026-12-18
+محصول آزمایشی: ID 127
+عنوان: MM DELETE RESTORE TEST 20261218
+مالک: User ID 2 (test_vendor)
+
+
+
+
+
+فروشگاه: ID 36 — رهرو یدک مهدی
+نوع محصول: Simple
+وضعیت اولیه: Draft
+قیمت: 12345
+Backup پیش از آزمون:
+motomarket-testclone-before-delete-restore-20261218-223151.sql
+SHA256:
+7496d265eb17c76435ddc4d8eb50a9dc44c2171e9d193dccec855ffec6cefee2
+مراحل اجرا و نتایج
+ساخت محصول مستقل با WooCommerce API: PASS
+تأیید Author=2 و Store ID=36: PASS
+اجرای Trash از پیشخوان فروشنده: PASS
+مشاهده پیام موفقیت WordPress مبنی بر انتقال یک محصول به زباله‌دان: PASS
+بررسی مستقیم دیتابیس:
+ID=127
+post_type=product
+post_status=trash
+post_author=2
+_motomarket_shop_id=36
+Result=PASS
+اجرای Restore از زباله‌دان پیشخوان فروشنده: PASS
+بررسی مستقیم دیتابیس پس از Restore:
+ID=127
+post_type=product
+post_status=draft
+post_author=2
+_motomarket_shop_id=36
+Product type=simple
+Result=PASS
+نتیجه
+مسیر استاندارد Trash و Restore برای محصول متعلق به فروشنده، در محیط Clone به‌صورت Runtime و با تأیید دیتابیس آزمایش شد. مالکیت، اتصال فروشگاه، نوع محصول و وضعیت Draft پس از Restore حفظ شدند.
+موارد خارج از دامنه و باز
+Permanent Delete اجرا نشده است.
+درخواست مستقیم AJAX به‌صورت مستقل Runtime تست نشده است.
+حذف محصول فروشنده دیگر به‌صورت درخواست واقعی منفی تست نشده است.
+Bulk Trash و Bulk Restore تست نشده‌اند.
+کنترل تعداد دقیق فروشگاه در map_meta_cap برای محصولات عادی نیازمند بررسی جداگانه است.
+وضعیت MM-PROD-DELETE: مسیر استاندارد Trash/Restore برای محصول متعلق به فروشنده تأیید شد؛ کل ممیزی حذف هنوز بسته نشده است.
