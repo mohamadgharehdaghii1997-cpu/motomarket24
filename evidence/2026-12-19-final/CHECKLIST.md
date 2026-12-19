@@ -1,5 +1,7 @@
 # Final stage 19 Dec 2026: checklist
 
+Updated for the handover stage (master document v3.0): D21 replaces the "status change confirms the payment" path; D17–D20 added at the end.
+
 Local copy only. "Clone" is never done: the Clone is not reachable from this
 machine. Evidence types: HTTP, DB, direct, static (see `../README.md`). Result
 files are in `results/` (`<suite>-baseline.json` = before the fix,
@@ -76,3 +78,20 @@ files are in `results/` (`<suite>-baseline.json` = before the fix,
 - `h2-before-h2-17-fab97da` shows the follow-up bug (an order confirmed before this code flagged and hidden when completed), fixed in a012b37.
 - `as-guard-final.tsv`: Action Scheduler log rows from runs and the status of test-created actions, read after each suite before the next restore.
 - `legacy-*` are the 18 Dec suites (H1 REST, L1 wp-admin, Batch) re-run on the 19 Dec fixtures.
+
+## Handover stage (owner decisions D7, D10, D17–D21)
+
+| Item | Code changed | Test | Result | Clone |
+|---|---|---|---|---|
+| D21 only the "confirm payment" action confirms | yes (a7b814c) | HTTP + DB; real concurrency (3 PHP processes) | h2 20/20; 6 simultaneous confirms → 1 confirmation, stock −1 (pay-concurrency 4/4) | NOT TESTED |
+| D18 featuring admin-only | yes (dfef7e2) | HTTP + DB | D18-1..7 pass (sec 24/24) | NOT TESTED |
+| D17 tags admin-only | no new code (pre_insert_term from 0a76dca) | HTTP + DB | D17-1..3 pass | NOT TESTED |
+| D20 manual link after identity check | yes (7c08c75) | HTTP + DB | D20-1..5, D20-2b pass (m4 21/21) | NOT TESTED |
+| D19 Clone guard | file `MM-CLONE-GUARD_mu-plugin_no-queue-runner.php` | static + lint | ready; install on Clone BLOCKED (no access) | BLOCKED |
+| M3 review author / number exposure | no | HTTP + DB | M3-2 pass | NOT TESTED |
+| Password reset / registration | no | HTTP | ACC-1..4 pass | NOT TESTED |
+| D7 SMS provider | no (none chosen) | — | mobile login not enabled on the main site | — |
+| D10 7-day returns text | no (kept) | — | — | — |
+| Git history: DB dump removed | history rewritten (filter-branch) | grep/ls-tree checks | 0 commits with app/sql/local.sql; trees identical otherwise | — |
+
+Commit IDs above are after the history rewrite; old → new: `../git-history-rewrite-commit-map.tsv`.

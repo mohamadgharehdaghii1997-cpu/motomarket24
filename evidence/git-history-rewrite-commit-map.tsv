@@ -1,0 +1,57 @@
+old_commit	new_commit	subject
+197599f	ac0d1a0	Initial commit: Motomarket24 WordPress site
+2577247	813c8cb	docs: add master document v2.8 with section 35
+2771170	8466584	docs: add audit addendum 36 (doc vs code reconciliation)
+e3745b5	5b00874	patch: propose single-store check for vendor products (not applied)
+d648f60	0babe18	sql: add read-only queries for MM-PAY-05 and MM-TZ-01
+f1dcf34	17b95a1	fix(caps): require the vendor's single store for parent products too
+d8f8621	0c72ba4	feat(hpos): declare custom_order_tables compatibility (MM-HPOS-01)
+a207d71	648bf35	fix(pay): never auto-cancel processing/completed orders on expiry (MM-PAY-05)
+675a8b2	730e836	feat(rest): allow vendors to batch their own product variations (MM-REST-BATCH 1)
+9063a86	16af737	feat(rest): allow vendors to batch their own products (MM-REST-BATCH 2)
+e18339b	658de15	docs: add addendum 37 (code task results and hash correction)
+53b2e62	ee86029	patch: add combined plugin patch for Clone deployment
+98cb9f7	9119e3b	design(theme): new design tokens and stylesheet ("parts counter")
+1c0d3dc	7a04682	design(theme): header, footer and checkout header parts
+9dac631	f634f89	design(theme): homepage as a search-first parts counter
+c17b595	7c3c719	design(theme): stores directory and catalog, product, store, checkout templates
+15137ce	3aaed27	docs: add addendum 38 (theme redesign and UI/UX skills)
+3756f7d	5c3df6d	design(theme): open hero search suggestions under the field on mobile
+98f977b	525779a	docs: addendum 38 notes on hooked header blocks, live search, public copy
+6389664	6db6798	Header search, home link and stores button on the homepage
+8810e3f	93dfd4f	Hide the header search on the homepage
+9aa1058	3629276	Stop wpautop from breaking product cards on the store page
+2f83cc3	efa2193	Product details on cards and product page, bookmark button on images
+748c722	614f14c	Customer sign-in with mobile number and SMS code only (MM-CUST-AUTH)
+49087b7	2e90c95	Styles for the mobile sign-in form and the empty bookmarks list
+9deb92f	f16c9ca	docs: add addendum 39 (header search, product details, bookmarks, mobile sign-in)
+fa8210e	082af03	docs: correct addendum 39 staff sign-in result
+e99aabc	c8fdad2	Add daisyUI 5 (silk theme) build pipeline for the theme
+f89197f	c72f01f	Apply the daisyUI silk theme across the site (theme 3.0.0)
+bf69d0d	e4199e4	Keep the mobile menu overlay full screen
+da1375c	b69da47	docs: add addendum 40 (daisyUI and the silk theme)
+7d62966	6ebd2b5	Visible keyboard focus on ink surfaces
+ee99241	a96f65b	docs: addendum 40 hashes, review fixes and Site Editor override check
+a48404a	8a43872	fix(rest): match vendor REST routes case-insensitively (security H1)
+ae77349	3772458	fix(admin): resolve wp-admin actions like WordPress does (security L1)
+9e803e2	a5c2ad1	fix(otp): show sign-in codes on screen only on explicit opt-in (security H3)
+a90daba	31d5a6b	fix(otp): serialize code checks per number; client IP filter (security M2)
+eae5fb9	c211a24	fix(otp): keep the mobile number out of public user fields (privacy M3)
+3bafcf3	e528fc1	fix(theme): live suggestions follow WooCommerce search visibility (L2)
+e227693	193e37d	docs: master document v2.9 and Clone deployment patch
+e1ad1fe	70b9936	Clone transfer: split plugin/theme patches relative to the WP root
+e216990	e9bd104	fix(vendors): published stores only, one store-based ownership rule, cart checks store status (D6, L3, L4)
+d046ace	b6c7494	fix(vendors): no permanent product delete for vendors, Trash only (decision D4)
+74da516	d8238cf	feat(payments): manual BACS confirmation reduces stock once; review pauses the deadline; no pointless expiry actions (H2, L6)
+cae9f49	503214c	fix(orders): vendors see and work on paid orders only; admin-created items get their store (M1, L5)
+9efddcb	1aaa8d3	feat(otp): link a verified number to the legacy customer with that billing phone (M4)
+049cce9	0a76dca	fix(security): close vendor paths found in the 2026-12-19 review (abilities, re-parenting, publish checks, global terms, featured, images, term order)
+5f6ae13	5eca1b2	chore(theme): move 62 old *.backup* copies out of the web root (L7)
+864cc71	27abad2	Clone transfer package 2026-12-19: plugin + theme patches on 197599f, L7 move script
+fab97da	7cf0227	docs: master document v2.9 revision 1, evidence and addenda notes
+a012b37	54376f7	fix(payments): moving between paid statuses is not a payment event (H2 follow-up)
+8167123	e70df1e	docs+evidence: final run on a012b37, Clone plugin patch rebuilt, console check, precise Action Scheduler evidence
+d223e8a	a7b814c	feat(payments): only the dedicated "confirm payment" action confirms a BACS payment; per-order lock (D21)
+9072d7f	dfef7e2	feat(vendors): featuring products is for administrators only (D18)
+58a0094	7c08c75	feat(otp): administrator links a verified number by hand after an identity check (D20)
+90a7bc0	35d5f7c	test+clone: final-stage suites for D17-D21, payment concurrency test, Clone guard (D19), rebuilt plugin patch

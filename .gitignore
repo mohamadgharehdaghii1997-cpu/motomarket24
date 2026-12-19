@@ -24,3 +24,7 @@
 
 # Python bytecode from the local test harness
 __pycache__/
+
+# Database dumps never go into git (removed from history on 2026-12-19)
+app/sql/
+*.sql.gz
