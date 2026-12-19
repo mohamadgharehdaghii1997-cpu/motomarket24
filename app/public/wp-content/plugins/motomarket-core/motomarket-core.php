@@ -3154,7 +3154,7 @@ function motomarket_render_vendor_orders_page() {
 
         // M1 (decision 2026-12-19): vendors see paid work only - Processing and
         // Completed - and never an order whose status was changed without a
-        // confirmed payment (see motomarket_confirm_payment_on_manual_paid_status).
+        // confirmed payment (see motomarket_flag_unconfirmed_paid_status, D21).
         $args['status']     = motomarket_vendor_visible_order_statuses();
         $args['meta_query'] = array(
             'relation' => 'AND',
@@ -4383,26 +4383,104 @@ function motomarket_end_manual_review( $order, $note_prefix, $confirmed = false 
 
 
 /*
- * H2 (decision 2026-12-19): manual confirmation of a BACS payment.
+ * H2 + D21 (decisions 2026-12-19): manual confirmation of a BACS payment.
  *
- * Only an explicit action of an authorised manager (manage_woocommerce)
- * confirms a BACS payment: the "confirm payment" button on the MotoMarket
- * orders page, the order action on the WooCommerce order screen, or a manual
- * status change to Processing/Completed. The confirmation runs WooCommerce's
- * own payment_complete(), so stock is reduced once by WooCommerce
- * (wc_maybe_reduce_stock_levels + the _order_stock_reduced flag) and the
- * stock reservation is released. COD is not involved and stays disabled.
+ * The ONLY way to confirm a BACS payment is the dedicated "تأیید پرداخت"
+ * action of an authorised manager (manage_woocommerce + nonce): the button on
+ * the MotoMarket orders page or the order action on the WooCommerce order
+ * screen. A manual status change to Processing/Completed is NOT a payment
+ * confirmation (D21): it is recorded with a warning flag, stock is not
+ * reduced, the order stays hidden from vendors and can be confirmed later
+ * with the dedicated action. Confirmation runs under a per-order lock, so a
+ * double click or simultaneous requests confirm once and reduce stock once.
+ * COD is not involved and stays disabled.
  */
+
+/**
+ * Per-order lock for payment confirmation (atomic INSERT IGNORE on a unique
+ * option_name, the same technique as the OTP lock). Returns the lock name, or
+ * '' when another request holds it. A lock older than 30 seconds is stale.
+ */
+function motomarket_payment_lock( $order_id ) {
+    global $wpdb;
+
+    $name = 'motomarket_lock_pay_' . absint( $order_id );
+    $now  = time();
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    $got = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $name, (string) $now ) );
+
+    if ( 1 === (int) $got ) {
+        return $name;
+    }
+
+    // Take over a stale lock left by a crashed request (compare-and-swap on the old value).
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    $held = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+
+    if ( $held && $now - $held > 30 ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $swapped = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $name, (string) $held ) );
+
+        if ( 1 === (int) $swapped ) {
+            return $name;
+        }
+    }
+
+    return '';
+}
+
+function motomarket_payment_unlock( $name ) {
+    global $wpdb;
+
+    if ( $name ) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        $wpdb->delete( $wpdb->options, array( 'option_name' => $name ) );
+    }
+}
+
+/**
+ * Load an order from the database, not from this request's object cache.
+ */
+function motomarket_fresh_order( $order_id ) {
+    $order_id = absint( $order_id );
+
+    if ( class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) && function_exists( 'wc_get_container' ) ) {
+        try {
+            wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
+        } catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+            // Cache not available: fall through.
+        }
+    }
+
+    wp_cache_delete( $order_id, 'posts' );
+    wp_cache_delete( $order_id, 'post_meta' );
+    wp_cache_delete( 'order-' . $order_id, 'orders' );
+
+    return wc_get_order( $order_id );
+}
+
+/**
+ * Whether the order's status was moved to a paid status by hand without a
+ * confirmed payment (D21 warning flag).
+ */
+function motomarket_order_has_unconfirmed_paid_status( $order ) {
+    return 'yes' === $order->get_meta( '_motomarket_payment_unconfirmed_paid_status', true );
+}
 
 /**
  * Why this order cannot be confirmed now, or null when it can.
  *
- * @param WC_Order $order        Order.
- * @param bool     $check_status Also require pending/on-hold (false while a
- *                               manual status change is already under way).
+ * Confirmable: a checkout BACS order, not yet confirmed, either
+ * - pending or on-hold: deadline not passed, or the manual review is active; or
+ * - processing or completed with the "status changed without confirmation"
+ *   flag (D21; such an order is no longer subject to the unpaid-order expiry);
+ * and in both cases with enough stock when backorders are not allowed.
+ *
+ * @param WC_Order $order Order.
  * @return WP_Error|null
  */
-function motomarket_bacs_confirmation_error( $order, $check_status = true ) {
+function motomarket_bacs_confirmation_error( $order ) {
     if ( ! $order instanceof WC_Order ) {
         return new WP_Error( 'motomarket_payment_no_order', 'سفارش پیدا نشد.', array( 'status' => 404 ) );
     }
@@ -4414,22 +4492,30 @@ function motomarket_bacs_confirmation_error( $order, $check_status = true ) {
         return new WP_Error( 'motomarket_payment_not_bacs', 'تأیید دستی فقط برای سفارش‌های BACS ثبت‌شده از صفحه پرداخت است.', array( 'status' => 409 ) );
     }
 
-    if ( motomarket_order_payment_is_confirmed( $order ) || ( $check_status && $order->get_date_paid() ) ) {
+    if ( motomarket_order_payment_is_confirmed( $order ) ) {
         return new WP_Error( 'motomarket_payment_already_confirmed', 'پرداخت این سفارش قبلاً تأیید شده است.', array( 'status' => 409 ) );
     }
 
-    if ( $check_status && ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
-        return new WP_Error(
-            'motomarket_payment_wrong_status',
-            sprintf( 'فقط سفارش «در انتظار پرداخت» یا «در انتظار بررسی» قابل تأیید است؛ وضعیت فعلی: %s.', wc_get_order_status_name( $order->get_status() ) ),
-            array( 'status' => 409 )
-        );
-    }
+    $flagged_paid_status = $order->has_status( array( 'processing', 'completed' ) ) && motomarket_order_has_unconfirmed_paid_status( $order );
 
-    $deadline = motomarket_order_payment_deadline( $order );
+    if ( ! $flagged_paid_status ) {
+        if ( ! $order->has_status( array( 'pending', 'on-hold' ) ) ) {
+            return new WP_Error(
+                'motomarket_payment_wrong_status',
+                sprintf( 'این سفارش در وضعیت «%s» قابل تأیید پرداخت نیست.', wc_get_order_status_name( $order->get_status() ) ),
+                array( 'status' => 409 )
+            );
+        }
 
-    if ( $deadline && time() >= $deadline && ! motomarket_order_in_manual_review( $order ) ) {
-        return new WP_Error( 'motomarket_payment_deadline_passed', 'مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نیست.', array( 'status' => 409 ) );
+        if ( $order->get_date_paid() ) {
+            return new WP_Error( 'motomarket_payment_already_confirmed', 'پرداخت این سفارش قبلاً ثبت شده است.', array( 'status' => 409 ) );
+        }
+
+        $deadline = motomarket_order_payment_deadline( $order );
+
+        if ( $deadline && time() >= $deadline && ! motomarket_order_in_manual_review( $order ) ) {
+            return new WP_Error( 'motomarket_payment_deadline_passed', 'مهلت پرداخت این سفارش تمام شده و علامت بررسی دستی ندارد؛ تأیید پرداخت ممکن نیست.', array( 'status' => 409 ) );
+        }
     }
 
     // The stock reservation may have lapsed: never confirm into negative stock.
@@ -4454,56 +4540,99 @@ function motomarket_bacs_confirmation_error( $order, $check_status = true ) {
 }
 
 /**
- * Confirm a BACS payment through WooCommerce's payment_complete().
+ * Confirm a BACS payment (the dedicated action). Locked per order, re-reads
+ * the order from the database inside the lock, then:
+ * - pending / on-hold: WooCommerce payment_complete() (status -> processing,
+ *   date_paid, stock reduced once, reservation released);
+ * - processing / completed with the D21 flag: the status is kept; the payment
+ *   marker is set and WooCommerce reduces stock once and releases the
+ *   reservation.
  *
+ * @param int|WC_Order $order_or_id Order or order ID.
+ * @param string       $via         Where the confirmation came from (order note).
  * @return true|WP_Error
  */
-function motomarket_confirm_bacs_payment_for_order( $order, $via ) {
-    $error = motomarket_bacs_confirmation_error( $order );
+function motomarket_confirm_bacs_payment_for_order( $order_or_id, $via ) {
+    $order_id = $order_or_id instanceof WC_Order ? $order_or_id->get_id() : absint( $order_or_id );
 
-    if ( $error ) {
-        return $error;
+    if ( ! $order_id ) {
+        return new WP_Error( 'motomarket_payment_no_order', 'سفارش پیدا نشد.', array( 'status' => 404 ) );
     }
 
-    $user     = wp_get_current_user();
-    $order_id = $order->get_id();
+    $lock = motomarket_payment_lock( $order_id );
 
-    $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
-    $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
-    $order->update_meta_data( '_motomarket_payment_confirmed_via', $via );
+    if ( '' === $lock ) {
+        return new WP_Error( 'motomarket_payment_busy', 'درخواست دیگری برای تأیید پرداخت همین سفارش در حال انجام است. چند ثانیه بعد صفحه را تازه کنید.', array( 'status' => 409 ) );
+    }
 
-    $GLOBALS['motomarket_manual_payment_confirmation'] = $order_id;
-    $order->payment_complete();
-    unset( $GLOBALS['motomarket_manual_payment_confirmation'] );
+    try {
+        $order = motomarket_fresh_order( $order_id );
+        $error = motomarket_bacs_confirmation_error( $order );
 
-    $order = wc_get_order( $order_id );
-
-    // payment_complete() returns true even when it refused the status change.
-    if (
-        ! $order instanceof WC_Order
-        || ! motomarket_order_payment_is_confirmed( $order )
-        || ! $order->has_status( wc_get_is_paid_statuses() )
-    ) {
-        if ( $order instanceof WC_Order ) {
-            $order->add_order_note( sprintf( 'تأیید دستی پرداخت BACS توسط %s انجام نشد؛ WooCommerce وضعیت سفارش را تغییر نداد. موجودی کم نشد.', $user->user_login ) );
+        if ( $error ) {
+            return $error;
         }
 
-        return new WP_Error( 'motomarket_payment_not_completed', 'تأیید پرداخت انجام نشد. یادداشت سفارش را ببینید.', array( 'status' => 500 ) );
+        $user    = wp_get_current_user();
+        $flagged = $order->has_status( array( 'processing', 'completed' ) );
+
+        $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
+        $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
+        $order->update_meta_data( '_motomarket_payment_confirmed_via', $via );
+
+        if ( $flagged ) {
+            $order->update_meta_data( '_motomarket_payment_confirmed', 'yes' );
+            $order->delete_meta_data( '_motomarket_payment_unconfirmed_paid_status' );
+
+            if ( ! $order->get_date_paid( 'edit' ) ) {
+                $order->set_date_paid( time() );
+            }
+
+            $order->save();
+            wc_maybe_reduce_stock_levels( $order_id );
+
+            if ( function_exists( 'wc_release_stock_for_order' ) ) {
+                wc_release_stock_for_order( $order_id );
+            }
+        } else {
+            $GLOBALS['motomarket_manual_payment_confirmation'] = $order_id;
+            $order->payment_complete();
+            unset( $GLOBALS['motomarket_manual_payment_confirmation'] );
+        }
+
+        $order = motomarket_fresh_order( $order_id );
+
+        // payment_complete() returns true even when it refused the status change.
+        if (
+            ! $order instanceof WC_Order
+            || ! motomarket_order_payment_is_confirmed( $order )
+            || ! $order->has_status( wc_get_is_paid_statuses() )
+            || ! $order->get_data_store()->get_stock_reduced( $order_id )
+        ) {
+            if ( $order instanceof WC_Order ) {
+                $order->add_order_note( sprintf( 'تأیید دستی پرداخت BACS توسط %s کامل نشد؛ وضعیت، نشانگر پرداخت یا کاهش موجودی ثبت نشد. یادداشت‌های قبلی را بررسی کنید.', $user->user_login ) );
+            }
+
+            return new WP_Error( 'motomarket_payment_not_completed', 'تأیید پرداخت انجام نشد. یادداشت سفارش را ببینید.', array( 'status' => 500 ) );
+        }
+
+        $order->add_order_note(
+            sprintf(
+                'پرداخت BACS توسط %1$s به‌صورت دستی تأیید شد (مسیر: %2$s%3$s). موجودی یک‌بار و طبق روال WooCommerce کم شد.',
+                $user->user_login,
+                $via,
+                $flagged ? '؛ وضعیت سفارش پیش‌تر بدون تأیید تغییر کرده بود و تغییر نکرد' : ''
+            )
+        );
+
+        if ( motomarket_order_in_manual_review( $order ) ) {
+            motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
+        }
+
+        return true;
+    } finally {
+        motomarket_payment_unlock( $lock );
     }
-
-    $order->add_order_note(
-        sprintf(
-            'پرداخت BACS توسط %1$s به‌صورت دستی تأیید شد (مسیر: %2$s). موجودی یک‌بار و طبق روال WooCommerce کم شد.',
-            $user->user_login,
-            $via
-        )
-    );
-
-    if ( motomarket_order_in_manual_review( $order ) ) {
-        motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
-    }
-
-    return true;
 }
 
 /**
@@ -4518,7 +4647,8 @@ function motomarket_handle_confirm_bacs_payment() {
 
     check_admin_referer( 'motomarket_confirm_bacs_payment_' . $order_id );
 
-    $result = motomarket_confirm_bacs_payment_for_order( wc_get_order( $order_id ), 'دکمه تأیید پرداخت (مدیریت سفارش‌ها)' );
+    // The order is loaded inside the lock (fresh from the database).
+    $result = motomarket_confirm_bacs_payment_for_order( $order_id, 'دکمه تأیید پرداخت (مدیریت سفارش‌ها)' );
 
     if ( is_wp_error( $result ) ) {
         $data = $result->get_error_data();
@@ -4547,11 +4677,11 @@ function motomarket_add_confirm_bacs_order_action( $actions, $order = null ) {
 add_filter( 'woocommerce_order_actions', 'motomarket_add_confirm_bacs_order_action', 10, 2 );
 
 function motomarket_run_confirm_bacs_order_action( $order ) {
-    if ( ! current_user_can( 'manage_woocommerce' ) ) {
+    if ( ! current_user_can( 'manage_woocommerce' ) || ! $order instanceof WC_Order ) {
         return;
     }
 
-    $result = motomarket_confirm_bacs_payment_for_order( $order, 'Order actions صفحه سفارش' );
+    $result = motomarket_confirm_bacs_payment_for_order( $order->get_id(), 'Order actions صفحه سفارش' );
 
     if ( is_wp_error( $result ) && class_exists( 'WC_Admin_Meta_Boxes' ) ) {
         WC_Admin_Meta_Boxes::add_error( $result->get_error_message() );
@@ -4560,14 +4690,15 @@ function motomarket_run_confirm_bacs_order_action( $order ) {
 add_action( 'woocommerce_order_action_motomarket_confirm_bacs_payment', 'motomarket_run_confirm_bacs_order_action' );
 
 /**
- * A manager moving an unconfirmed BACS order to Processing/Completed by hand
- * (order screen, order list button, bulk action, REST) confirms the payment,
- * as in standard WooCommerce. Runs before WooCommerce reduces stock (priority
- * 10) and releases the reservation (11). Any other actor, an earlier status
- * than pending/on-hold or a failed check leaves the payment unconfirmed: stock
- * is not reduced and the order gets a note and a warning flag for the admin.
+ * D21: a status change to Processing/Completed of an unconfirmed checkout BACS
+ * order (order screen, list button, bulk action, REST, any actor) is NOT a
+ * payment confirmation. The order gets a warning note and the flag
+ * _motomarket_payment_unconfirmed_paid_status; stock is not reduced; vendors
+ * do not see it until the dedicated action confirms the payment. Moving
+ * between paid statuses (processing <-> completed) is not a payment event and
+ * is ignored, so orders confirmed by hand before this code are not flagged.
  */
-function motomarket_confirm_payment_on_manual_paid_status( $order_id, $order = null, $transition = array() ) {
+function motomarket_flag_unconfirmed_paid_status( $order_id, $order = null, $transition = array() ) {
     if ( ! $order instanceof WC_Order ) {
         $order = wc_get_order( $order_id );
     }
@@ -4581,48 +4712,24 @@ function motomarket_confirm_payment_on_manual_paid_status( $order_id, $order = n
         return;
     }
 
-    $from  = is_array( $transition ) && isset( $transition['from'] ) ? (string) $transition['from'] : '';
-    $user  = wp_get_current_user();
-    $error = null;
+    $from = is_array( $transition ) && isset( $transition['from'] ) ? (string) $transition['from'] : '';
 
-    // Moving between paid statuses (processing <-> completed) is not a payment
-    // event. Orders confirmed by hand before this code have no marker and must
-    // not be flagged (or hidden from the vendor) when they are completed.
     if ( in_array( $from, wc_get_is_paid_statuses(), true ) ) {
         return;
     }
 
-    if ( ! in_array( $from, array( 'pending', 'on-hold' ), true ) ) {
-        $error = sprintf( 'وضعیت قبلی «%s» بود؛ فقط سفارش در انتظار پرداخت یا در انتظار بررسی تأیید می‌شود.', $from ? wc_get_order_status_name( $from ) : '-' );
-    } elseif ( ! current_user_can( 'manage_woocommerce' ) ) {
-        $error = 'تغییر وضعیت توسط مدیر مجاز انجام نشد.';
-    } else {
-        $check = motomarket_bacs_confirmation_error( $order, false );
-        $error = $check ? $check->get_error_message() : null;
-    }
-
-    if ( $error ) {
-        $order->update_meta_data( '_motomarket_payment_unconfirmed_paid_status', 'yes' );
-        $order->add_order_note( 'هشدار: وضعیت سفارش BACS بدون تأیید پرداخت به «' . wc_get_order_status_name( $order->get_status() ) . '» تغییر کرد. پرداخت تأیید نشد و موجودی کم نشد. علت: ' . $error );
-        $order->save();
-        return;
-    }
-
-    $order->update_meta_data( '_motomarket_payment_confirmed', 'yes' );
-    $order->update_meta_data( '_motomarket_payment_confirmed_by', $user->ID );
-    $order->update_meta_data( '_motomarket_payment_confirmed_at', time() );
-    $order->update_meta_data( '_motomarket_payment_confirmed_via', 'order-status' );
-    $order->delete_meta_data( '_motomarket_payment_unconfirmed_paid_status' );
-    $order->add_order_note( sprintf( 'پرداخت BACS با تغییر دستی وضعیت توسط %s تأیید شد؛ موجودی یک‌بار و طبق روال WooCommerce کم می‌شود.', $user->user_login ) );
-
-    if ( motomarket_order_in_manual_review( $order ) ) {
-        motomarket_end_manual_review( $order, 'بررسی دستی با تأیید پرداخت پایان یافت', true );
-    } else {
-        $order->save();
-    }
+    $order->update_meta_data( '_motomarket_payment_unconfirmed_paid_status', 'yes' );
+    $order->add_order_note(
+        sprintf(
+            'هشدار: وضعیت سفارش BACS از «%1$s» به «%2$s» تغییر کرد. تغییر وضعیت تأیید پرداخت نیست؛ پرداخت تأیید نشد و موجودی کم نشد. پس از بررسی پرداخت، از «تأیید پرداخت» استفاده کنید.',
+            $from ? wc_get_order_status_name( $from ) : '-',
+            wc_get_order_status_name( $order->get_status() )
+        )
+    );
+    $order->save();
 }
-add_action( 'woocommerce_order_status_processing', 'motomarket_confirm_payment_on_manual_paid_status', 5, 3 );
-add_action( 'woocommerce_order_status_completed', 'motomarket_confirm_payment_on_manual_paid_status', 5, 3 );
+add_action( 'woocommerce_order_status_processing', 'motomarket_flag_unconfirmed_paid_status', 5, 3 );
+add_action( 'woocommerce_order_status_completed', 'motomarket_flag_unconfirmed_paid_status', 5, 3 );
 
 /* MotoMarket: Store-scoped related products context. */
 function motomarket_add_store_context_to_product_link( $link, $product ) {
