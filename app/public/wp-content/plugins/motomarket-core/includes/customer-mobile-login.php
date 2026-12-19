@@ -895,3 +895,122 @@ function motomarket_account_email_optional( $fields ) {
     return $fields;
 }
 add_filter( 'woocommerce_save_account_details_required_fields', 'motomarket_account_email_optional' );
+
+/* ---------------------------------------------------------------------
+ * D20 (decision 2026-12-19): manual linking by an administrator
+ *
+ * Numbers that are never linked automatically (shared by several accounts,
+ * a staff number, an account that already has another number) are linked
+ * only after the customer's identity was checked by hand. An administrator
+ * sets the verified number on the customer's profile and must tick the
+ * confirmation box. The number must be valid and held by no other account;
+ * the account must be a customer-only account. Nothing else is changed and
+ * accounts are never merged.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Field on the user profile screen (administrators only, customer accounts only).
+ *
+ * @param WP_User $user Profile being edited.
+ */
+function motomarket_mobile_manual_link_field( $user ) {
+    if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', $user->ID ) || ! motomarket_is_mobile_only_user( $user ) ) {
+        return;
+    }
+
+    $current = (string) get_user_meta( $user->ID, MOTOMARKET_MOBILE_META, true );
+    $method  = (string) get_user_meta( $user->ID, '_motomarket_mobile_link_method', true );
+
+    echo '<h2>' . esc_html( 'شماره موبایل ورود (اتصال دستی)' ) . '</h2>';
+    echo '<table class="form-table" role="presentation"><tr><th><label for="mm_manual_mobile">' . esc_html( 'شماره تأییدشده' ) . '</label></th><td>';
+    wp_nonce_field( 'motomarket_manual_mobile_' . $user->ID, 'mm_manual_mobile_nonce' );
+    echo '<input type="text" dir="ltr" class="regular-text" id="mm_manual_mobile" name="mm_manual_mobile" value="' . esc_attr( $current ) . '">';
+    echo '<p class="description">' . esc_html( 'فقط پس از بررسی هویت مشتری. شماره نباید در حساب دیگری ثبت باشد. خالی کردن، اتصال را برمی‌دارد.' ) . '</p>';
+    if ( $method ) {
+        echo '<p class="description">' . esc_html( 'روش اتصال فعلی: ' . $method ) . '</p>';
+    }
+    echo '<label><input type="checkbox" name="mm_manual_mobile_confirm" value="1"> ' . esc_html( 'هویت مشتری و مالکیت این شماره را بررسی کرده‌ام.' ) . '</label>';
+    echo '</td></tr></table>';
+}
+add_action( 'edit_user_profile', 'motomarket_mobile_manual_link_field' );
+
+/**
+ * Validate and save the manual link. Errors are reported through
+ * user_profile_update_errors (WordPress then keeps the profile unsaved).
+ *
+ * @param int $user_id User ID.
+ */
+function motomarket_mobile_manual_link_save( $user_id ) {
+    if ( ! isset( $_POST['mm_manual_mobile_nonce'], $_POST['mm_manual_mobile'] ) ) {
+        return;
+    }
+
+    $errors = new WP_Error();
+
+    if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', $user_id ) ) {
+        $errors->add( 'mm_manual_mobile_denied', 'فقط مدیر سایت می‌تواند شماره ورود را دستی وصل کند.' );
+    } elseif ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mm_manual_mobile_nonce'] ) ), 'motomarket_manual_mobile_' . $user_id ) ) {
+        $errors->add( 'mm_manual_mobile_nonce', 'زمان صفحه تمام شده است؛ دوباره امتحان کنید.' );
+    }
+
+    $user    = get_userdata( $user_id );
+    $raw     = trim( sanitize_text_field( wp_unslash( $_POST['mm_manual_mobile'] ) ) );
+    $current = (string) get_user_meta( $user_id, MOTOMARKET_MOBILE_META, true );
+    $mobile  = '' === $raw ? '' : motomarket_normalize_mobile( $raw );
+
+    if ( ! $errors->has_errors() && $mobile === $current ) {
+        return; // Nothing changed.
+    }
+
+    if ( ! $errors->has_errors() ) {
+        if ( ! $user || ! motomarket_is_mobile_only_user( $user ) ) {
+            $errors->add( 'mm_manual_mobile_role', 'شماره ورود فقط به حساب مشتری وصل می‌شود.' );
+        } elseif ( empty( $_POST['mm_manual_mobile_confirm'] ) ) {
+            $errors->add( 'mm_manual_mobile_confirm', 'برای اتصال یا برداشتن شماره، تأیید بررسی هویت لازم است.' );
+        } elseif ( '' !== $raw && '' === $mobile ) {
+            $errors->add( 'mm_manual_mobile_invalid', 'شماره موبایل معتبر نیست (مثال: 09121234567).' );
+        } elseif ( '' !== $mobile ) {
+            $holders = get_users( array( 'meta_key' => MOTOMARKET_MOBILE_META, 'meta_value' => $mobile, 'fields' => 'ID', 'exclude' => array( $user_id ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+
+            if ( $holders ) {
+                $errors->add( 'mm_manual_mobile_taken', 'این شماره به حساب دیگری وصل است؛ ادغام حساب‌ها انجام نمی‌شود.' );
+            }
+        }
+    }
+
+    if ( $errors->has_errors() ) {
+        $GLOBALS['motomarket_manual_mobile_errors'] = $errors;
+        return;
+    }
+
+    if ( '' === $mobile ) {
+        delete_user_meta( $user_id, MOTOMARKET_MOBILE_META );
+        update_user_meta( $user_id, '_motomarket_mobile_link_method', 'manual-removed' );
+    } else {
+        update_user_meta( $user_id, MOTOMARKET_MOBILE_META, $mobile );
+        update_user_meta( $user_id, '_motomarket_mobile_link_method', 'manual' );
+        update_user_meta( $user_id, '_motomarket_mobile_linked_at', time() );
+    }
+
+    update_user_meta( $user_id, '_motomarket_mobile_linked_by', get_current_user_id() );
+
+    /**
+     * Fires after an administrator linked or unlinked a verified number by hand.
+     *
+     * @param int    $user_id User ID.
+     * @param string $mobile  Normalized number, '' when removed.
+     */
+    do_action( 'motomarket_mobile_manually_linked', $user_id, $mobile );
+}
+add_action( 'edit_user_profile_update', 'motomarket_mobile_manual_link_save' );
+
+function motomarket_mobile_manual_link_errors( $errors ) {
+    if ( ! empty( $GLOBALS['motomarket_manual_mobile_errors'] ) && $GLOBALS['motomarket_manual_mobile_errors'] instanceof WP_Error ) {
+        foreach ( $GLOBALS['motomarket_manual_mobile_errors']->get_error_messages() as $message ) {
+            $errors->add( 'mm_manual_mobile', $message );
+        }
+    }
+
+    return $errors;
+}
+add_filter( 'user_profile_update_errors', 'motomarket_mobile_manual_link_errors' );
