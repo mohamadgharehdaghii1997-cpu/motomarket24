@@ -4393,7 +4393,7 @@ ed6a63bacc6bf13e262dd82ba09aca9a6d95c7f28170e70f8a0485f818151c29  themes/motomar
 پشتیبان‌های Clone: §34.3 و §35.12، بدون تغییر.
 
 Hash فایل‌ها (LF، محتوای git در HEAD این بازنگری). این فهرست جایگزین همه Hashهای قبلی برای همین فایل‌ها است (§37، ۳۹.۷، ۴۰.۹ و نسخه قبلی همین بخش فقط سابقه‌اند). جدول کامل پیش و پس: evidence/2026-12-19-final/results/clone-package-file-hashes.tsv
-322244d709a932f09c5c2d12d574672658595fd4bc8b0f48615835fb95dcd537  plugins/motomarket-core/motomarket-core.php
+576dfae8a0882e05dced65532ff81248896379a9c0354987ee81c752383fb21b  plugins/motomarket-core/motomarket-core.php
 cfeac1ea9f04725d3a1035dd547d89bab5f8381779335de95ed59799db7db856  plugins/motomarket-core/includes/customer-mobile-login.php
 35d48fa891e86dbf5b33bd4ec59e76a4569c50a215a09ed4c5c6ddd7af88ca22  plugins/motomarket-core/templates/myaccount-form-login-mobile.php
 869327c618389faed33ee892793b9ea67d743b576e608e12fb62be7dac7335d0  plugins/motomarket-core/templates/myaccount-form-edit-account-mobile.php
@@ -4401,11 +4401,11 @@ cfeac1ea9f04725d3a1035dd547d89bab5f8381779335de95ed59799db7db856  plugins/motoma
 (فایل‌های Theme از ۱۸ دسامبر تغییر نکرده‌اند و Hash آن‌ها همان مقادیر نسخه قبلی این بخش است؛ در جدول tsv بالا تکرار شده‌اند.)
 
 بسته انتقال (ریشه مخزن، LF):
-c707b72e015d410d68d95ddcac112018b7f4140b1d729d3b64ab2efae4d5a663  MM-CLONE-DEPLOY_2026-12-19_plugin.patch
+a086de810a980165e60e5beee9b4608e82fe52e24934d2bb82e292160bdd50a1  MM-CLONE-DEPLOY_2026-12-19_plugin.patch
 9c77ea4ccf8f0a72f0c8b73028dc8ae514c8e2772ab67b46e0ebc171f0636cd6  MM-CLONE-DEPLOY_2026-12-19_theme.patch (برابر Patch Theme ۱۸ دسامبر)
 cd6596431ecfe2bc18494a10565b0fcb7ec521eef875cc947a15bc3d3c220a40  MM-CLONE-DEPLOY_2026-12-19_L7-move-theme-backups.sh
 7d5db7b1cc4ce5c8b2e6e465a9d9c5e514c86a19538d52083567eb7fd209deb6  MM-CLONE-PRECHECK_READONLY_queries_2026-12-19.sql
-bf83f47fa6bed1f6f32e84629c0e42916097c48174d628231855774135be54fb  MM-CLONE-GUARD_mu-plugin_no-queue-runner.php (D19)
+40aaf0bbd474f62cd85120fa56b5295279cf5efefa373b4436347b057c98df13  MM-CLONE-GUARD_mu-plugin_no-queue-runner.php (D19)
 
 Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، برابر 197599f. مقدار 3d0a166f… در §35.9 و الحاقیه ۳۶ اثر CRLF ویندوز بود و نادرست است (§37.1).
 
@@ -4458,14 +4458,14 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 ============================================================
 
 بسته (ریشه مخزن): MM-CLONE-GUARD_mu-plugin_no-queue-runner.php (D19، گام ۰)، MM-CLONE-DEPLOY_2026-12-19_plugin.patch (۴ فایل افزونه)، MM-CLONE-DEPLOY_2026-12-19_theme.patch (۱۶ فایل Theme؛ برابر Patch ۱۸ دسامبر)، MM-CLONE-DEPLOY_2026-12-19_L7-move-theme-backups.sh، MM-CLONE-PRECHECK_READONLY_queries_2026-12-19.sql. Patchهای ۱۸ دسامبر حذف شدند؛ آن‌ها را اعمال نکنید. Hash هر چهار فایل در §45 است.
-مبنا: Commit 197599f (همان نسخه‌ای که Hash افزونه آن با Clone برابر ثبت شده است: d92ef58e…).
+مبنا: Commit 197599f (همان نسخه‌ای که Hash افزونه آن با Clone برابر ثبت شده است: d92ef58e…؛ در مخزن خصوصی پس از پاک‌سازی تاریخچه همان کد با شناسه ac0d1a0 است).
 
 هشدار پیش از هر کار (یافته ۱۹ دسامبر):
 - در ووکامرس، هر بار که صفحه‌ای از wp-admin باز می‌شود، Async Request Runner مربوط به Action Scheduler Actionهای pending را که زمانشان گذشته اجرا می‌کند؛ DISABLE_WP_CRON این را متوقف نمی‌کند. روی نسخه محلی همین اتفاق افتاد (§46.3).
 - پیش از باز کردن wp-admin روی Clone، Q9 را اجرا کنید. اگر هر یک از 751، 753، 777 یا 778 در Q9 (pending و سررسیدگذشته) آمد، wp-admin را باز نکنید و تصمیم کاربر را بگیرید (D19). راه پیشنهادی: mu-plugin موقت با add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' ) و add_filter( 'action_scheduler_queue_runner_concurrent_batches', '__return_zero' ) فقط در مدت آزمون (نمونه محلی: §48.2). این کار هیچ Action را اجرا، حذف یا ویرایش نمی‌کند.
 - کد جدید رفتار Actionهای مهلت را عوض می‌کند: اگر Action 777 یا 778 روزی اجرا شوند و سفارش آن‌ها علامت بررسی دستی داشته باشد، دیگر لغو نمی‌کنند (D15)؛ اگر مهلت جابه‌جا شده باشد، فقط یک Action بعدی می‌سازند. Q10 وضعیت این سفارش‌ها را فقط‌خواندنی نشان می‌دهد.
 
-۰. پیش از هر کار (D19، تصمیم قطعی): فایل MM-CLONE-GUARD_mu-plugin_no-queue-runner.php را با sha256sum بسنجید (§45) و به wp-content/mu-plugins/ روی Clone کپی کنید. این فایل Action Scheduler را خودکار اجرا نمی‌کند و هیچ Actionی را اجرا، حذف یا ویرایش نمی‌کند. سپس Q9 را اجرا کنید و فقط بعد از آن wp-admin را باز کنید.
+۰. پیش از هر کار (D19، تصمیم قطعی): فایل MM-CLONE-GUARD_mu-plugin_no-queue-runner.php را با sha256sum بسنجید (§45) و به wp-content/mu-plugins/ روی Clone کپی کنید. این فایل Action Scheduler را خودکار اجرا نمی‌کند و هیچ Actionی را اجرا، حذف یا ویرایش نمی‌کند. سپس با WP-CLI بررسی کنید که فعال است: wp eval 'var_dump(apply_filters("action_scheduler_allow_async_request_runner", true), ActionScheduler::runner()->has_maximum_concurrent_batches());' باید bool(false) bool(true) چاپ کند. سپس Q9 را اجرا کنید و فقط بعد از آن wp-admin را باز کنید.
 
 ۱. پیش‌شرط‌ها (فقط‌خواندنی):
 - sha256sum فایل‌های جدول زیر روی Clone (فایل‌ها LF هستند). مقدار «پیش» باید برابر باشد؛ فایل «جدید» نباید وجود داشته باشد. جدول کامل با مقدار «پس»: evidence/2026-12-19-final/results/clone-package-file-hashes.tsv
@@ -4656,7 +4656,8 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - motomarket_bacs_confirmation_error: سفارش قابل تأیید = Checkout BACS تأییدنشده که یا pending/on-hold است (با مهلت باقی یا بررسی دستی فعال) یا processing/completed با پرچم «تغییر وضعیت بدون تأیید» (این سفارش دیگر مشمول لغو خودکار نیست)؛ و در هر دو حالت موجودی کافی (اگر backorder مجاز نباشد).
 - motomarket_confirm_bacs_payment_for_order: قفل هر سفارش (motomarket_payment_lock با INSERT IGNORE روی option_name یکتا؛ قفل کهنه‌تر از ۳۰ ثانیه با compare-and-swap تصاحب می‌شود؛ آزادسازی در finally)؛ خواندن دوباره سفارش از دیتابیس داخل قفل (motomarket_fresh_order)؛ سپس برای pending/on-hold اجرای payment_complete() ووکامرس، و برای سفارش پرچم‌دار ثبت نشانگر، date_paid، کاهش موجودی با wc_maybe_reduce_stock_levels (پرچم _order_stock_reduced) و آزادسازی رزرو، بدون تغییر وضعیت. نتیجه بررسی می‌شود (نشانگر، وضعیت پرداخت‌شده و stock_reduced) و یادداشت ثبت می‌شود.
 - ورودی‌ها: دکمه «تأیید پرداخت» صفحه مدیریت سفارش‌ها (admin-post، manage_woocommerce و Nonce) و Order action صفحه سفارش ووکامرس.
-- آزمون HTTP (محلی): h2 ۲۰ از ۲۰. H2-2: تغییر دستی به Processing → تأیید نشد، پرچم، موجودی ثابت، رزرو باقی. H2-2a: فروشنده سفارش را نمی‌بیند. H2-2b: عملیات تأیید روی همان سفارش → تأییدشده، موجودی دو واحد یک بار کم، پرچم حذف، رزرو آزاد، وضعیت Processing بدون تغییر. بقیه H2 مانند §48.4.
+- مسیر دوم پیدا و بسته شد (بازبینی پایانی): REST ووکامرس با {"set_paid": true} برای سفارشی که «نیاز به پرداخت» دارد (pending) payment_complete() را صدا می‌زد و فیلتر motomarket_mark_checkout_payment_confirmed آن را تأیید پرداخت حساب می‌کرد؛ یعنی تأیید بدون عملیات اختصاصی و بدون قفل (H2-19b پیش از رفع: Processing، تأییدشده، موجودی ۱- ). رفع: برای سفارش BACS این فیلتر فقط وقتی وضعیت‌های پرداخت را مجاز می‌کند که خود عملیات اختصاصی در حال اجرا باشد. پس از رفع: H2-19 (on-hold) و H2-19b (pending) تأیید نمی‌شوند و موجودی ثابت است.
+- آزمون HTTP (محلی): h2 ۲۲ از ۲۲ (شامل H2-19 و H2-19b). H2-2: تغییر دستی به Processing → تأیید نشد، پرچم، موجودی ثابت، رزرو باقی. H2-2a: فروشنده سفارش را نمی‌بیند. H2-2b: عملیات تأیید روی همان سفارش → تأییدشده، موجودی دو واحد یک بار کم، پرچم حذف، رزرو آزاد، وضعیت Processing بدون تغییر. بقیه H2 مانند §48.4.
 - هم‌زمانی واقعی (pay_concurrency.py، سه پردازه PHP، Barrier): شش درخواست هم‌زمان تأیید → دقیقاً یک تأیید (302)، پنج رد (409)، یک یادداشت تأیید، موجودی یک واحد کم، هیچ ردیف قفل باقی نماند.
 
 ۵۰.۳. D18 — ویژه کردن فقط با مدیر
@@ -4674,7 +4675,9 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - آزمون HTTP + DB: D20-1 (بدون کادر تأیید: خطا، وصل نشد)، D20-2 (با کادر: وصل شد، شماره نرمال‌شده)، D20-2b (نقش حساب تغییر نکرد)، D20-3 (همان شماره روی حساب دوم: رد)، D20-4 (فروشنده پروفایل مشتری را باز نمی‌کند)، D20-5 (ورود با همان شماره همان حساب را باز می‌کند، بدون حساب جدید).
 
 ۵۰.۶. D19 — نگهبان Action Scheduler روی Clone
-- فایل MM-CLONE-GUARD_mu-plugin_no-queue-runner.php در ریشه مخزن: فقط برای wp-content/mu-plugins/ روی Clone. Async Request Runner را خاموش و Batchهای صف را صفر می‌کند؛ روی محیط production هیچ کاری نمی‌کند؛ به مدیر اعلان می‌دهد. نصب روی Clone: BLOCKED (دسترسی) — نخستین گام §47 است.
+- فایل MM-CLONE-GUARD_mu-plugin_no-queue-runner.php در ریشه مخزن: فقط برای wp-content/mu-plugins/ روی Clone (دستی کپی می‌شود؛ هرگز روی سایت اصلی). Async Request Runner را خاموش و Batchهای صف را صفر می‌کند و به مدیر اعلان می‌دهد. عمداً به WP_ENVIRONMENT_TYPE نگاه نمی‌کند: وردپرس بدون این ثابت محیط را production می‌داند و شرط محیط ممکن بود Guard را روی Clone بی‌صدا خاموش کند (اصلاح بازبینی پایانی).
+- بررسی پس از کپی و پیش از باز کردن wp-admin: wp eval 'var_dump(apply_filters("action_scheduler_allow_async_request_runner", true), ActionScheduler::runner()->has_maximum_concurrent_batches());' باید bool(false) bool(true) چاپ کند. همین بررسی محلی (فراخوانی مستقیم با WP-CLI): بدون فایل true/false، با فایل false/true.
+- نصب روی Clone: BLOCKED (دسترسی) — نخستین گام §47 است.
 
 ۵۰.۷. M3 و حساب‌ها (تکمیل موارد NOT TESTED)
 - M3-2 (HTTP + DB): مشتری موبایل محصول را خرید (Store API)، پرداخت با عملیات تأیید شد، دیدگاه را ثبت کرد. comment_author در دیتابیس «مشتری موتومارکت» است و شماره موبایل در صفحه محصول، /wp/v2/comments و /wp/v2/users نیست. نکته: در این سایت فقط خریدار تأییدشده دیدگاه می‌گذارد و WordPress فاصله ۱۵ ثانیه‌ای میان دیدگاه‌های یک IP را اعمال می‌کند (یادداشت سفارش هم دیدگاه حساب می‌شود).
@@ -4683,7 +4686,7 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 ۵۰.۸. آزمون جامع نهایی (برچسب final، روی Commit نهایی کد، نسخه محلی)
 | مجموعه | نتیجه | نوع |
 |---|---|---|
-| h2 (H2، D21، توقف مهلت، L6 مسیر callback) | ۲۰ از ۲۰ | HTTP + DB + direct |
+| h2 (H2، D21 شامل set_paid، توقف مهلت، L6 مسیر callback) | ۲۲ از ۲۲ | HTTP + DB + direct |
 | pay-concurrency (D21 هم‌زمان) | ۴ از ۴ | HTTP موازی سه پردازه + DB |
 | m1 (M1، L5) | ۱۵ از ۱۵ | HTTP + DB |
 | m4 (M4، D20، M3، حساب‌ها) | ۲۱ از ۲۱ | HTTP + DB |
@@ -4712,6 +4715,7 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 - اثر: همه شناسه‌های Commit عوض شدند (فایل در نخستین Commit بود). جدول کامل قدیم به جدید: evidence/git-history-rewrite-commit-map.tsv؛ مثلاً 197599f → ac0d1a0 (مبنای Patchهای Clone؛ محتوای کد یکسان است). شناسه‌های قدیمی در متن بخش‌های پیشین این سند با همین جدول قابل پیگیری‌اند. بازگشت: git clone از همان bundle.
 - مخزن قدیمی تیم (origin: github.com/mohamadgharehdaghii1997-cpu/motomarket24): از حساب GitHub این کامپیوتر (GreatRedem) «Repository not found» است و حساب صاحب آن هیچ مخزن عمومی ندارد؛ بنابراین دیگر عمومی نیست، ولی خصوصی بودن یا حذف آن از اینجا قابل تأیید نیست. تاریخچه قدیمی آن (شامل local.sql) در آن مخزن و هر نسخه برداشته‌شده باقی است. چون اطلاعات محرمانه‌ای در آن پیدا نشد، تعویض اعتبارنامه لازم نیست؛ اقدام مالک: تأیید خصوصی بودن یا حذف آن مخزن، یا جایگزینی با مخزن جدید.
 - مخزن خصوصی جدید: https://github.com/GreatRedem/motomarket24 (visibility: PRIVATE، پیش از Push تأیید شد). فقط شاخه main پاک‌سازی‌شده Push می‌شود؛ شاخه‌های قدیمی محلی، refs/original و origin/* Push نمی‌شوند. remote جدید با نام private اضافه شد و origin برای سابقه دست نخورد. نتیجه Push: بخش ۵۰.۹-ب.
+- پس از Push: refs/original و refهای ردیابی origin/* که هنوز به تاریخچه قدیمی (شامل local.sql) اشاره می‌کردند از مخزن محلی حذف شدند (پشتیبان کامل در bundle بالا). اکنون هیچ ref محلی به local.sql نمی‌رسد. قاعده: فقط شاخه main را Push کنید؛ هرگز --mirror یا --all.
 
 ۵۰.۹-ب. نتیجه Push (۱۹ دسامبر ۲۰۲۶)
 - مخزن: https://github.com/GreatRedem/motomarket24 — visibility: PRIVATE (پیش و پس از Push با gh repo view تأیید شد)؛ شاخه پیش‌فرض main؛ تنها شاخه main.
@@ -4723,6 +4727,7 @@ Hash تاریخی Clone: فایل اصلی افزونه d92ef58e… (§32.1)، �
 | Commit (پس از پاک‌سازی) | قبل | موضوع |
 |---|---|---|
 | a7b814c | d223e8a | D21: فقط عملیات «تأیید پرداخت»؛ قفل هر سفارش |
+| 73a148b | — | D21: بستن مسیر set_paid و دیگر فراخوان‌های payment_complete() برای BACS |
 | dfef7e2 | 9072d7f | D18: ویژه کردن فقط با مدیر |
 | 7c08c75 | 58a0094 | D20: اتصال دستی مدیر پس از احراز هویت |
 | 35d5f7c | 90a7bc0 | آزمون‌ها، آزمون هم‌زمانی پرداخت، Guard Clone، Patch بازسازی‌شده |

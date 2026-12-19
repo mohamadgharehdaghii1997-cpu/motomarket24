@@ -1,10 +1,10 @@
 {
  "suite": "h2",
  "label": "final",
- "time": "2026-12-19 03:43:29 +0330",
+ "time": "2026-12-19 04:28:11 +0330",
  "base": "http://localhost:8080",
- "passed": 20,
- "total": 20,
+ "passed": 22,
+ "total": 22,
  "rows": [
   {
    "id": "H2-1",
@@ -20,7 +20,7 @@
      {
       "product_id": "5006",
       "stock_quantity": "2",
-      "expires": "2026-12-19 06:40:17"
+      "expires": "2026-12-19 07:24:06"
      }
     ]
    },
@@ -186,14 +186,14 @@
    "type": "HTTP+DB",
    "expect": "new deadline = old + ~600 s; review meta cleared; actions only pending",
    "got": {
-    "old": 1797649925,
-    "new": 1797650526,
+    "old": 1797652563,
+    "new": 1797653164,
     "delta": 601,
     "review": null,
     "actions": [
      [
       "pending",
-      "2026-12-19 03:12:05"
+      "2026-12-19 03:56:03"
      ]
     ]
    },
@@ -210,7 +210,7 @@
     "actions": [
      [
       "pending",
-      "2026-12-19 03:12:05"
+      "2026-12-19 03:56:03"
      ]
     ]
    },
@@ -284,6 +284,36 @@
     "status": "completed",
     "flag": null,
     "listed_for_vendor": true
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-19",
+   "title": "D21: admin REST PUT /wc/v3/orders/<BACS on-hold> {set_paid:true} does not confirm the payment",
+   "type": "HTTP+DB",
+   "expect": "not confirmed; on-hold; stock unchanged",
+   "got": {
+    "http": 200,
+    "status": "on-hold",
+    "confirmed": null,
+    "stock_delta": 0,
+    "date_paid": false
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "id": "H2-19b",
+   "title": "D21: admin REST {set_paid:true} on a PENDING BACS order does not confirm the payment either",
+   "type": "HTTP+DB",
+   "expect": "not confirmed; not paid; stock unchanged",
+   "got": {
+    "http": 200,
+    "status": "pending",
+    "confirmed": null,
+    "stock_delta": 0,
+    "date_paid": false
    },
    "pass": true,
    "note": ""

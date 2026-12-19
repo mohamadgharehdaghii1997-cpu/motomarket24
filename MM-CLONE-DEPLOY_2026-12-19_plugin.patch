@@ -1021,7 +1021,7 @@ index 0000000..b379382
 +}
 +add_filter( 'user_profile_update_errors', 'motomarket_mobile_manual_link_errors' );
 diff --git a/wp-content/plugins/motomarket-core/motomarket-core.php b/wp-content/plugins/motomarket-core/motomarket-core.php
-index 220d156..286319e 100644
+index 220d156..710ea94 100644
 --- a/wp-content/plugins/motomarket-core/motomarket-core.php
 +++ b/wp-content/plugins/motomarket-core/motomarket-core.php
 @@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
@@ -2165,7 +2165,28 @@ index 220d156..286319e 100644
      $order->update_status(
          'cancelled',
          'لغو خودکار: مهلت سه‌ساعته پرداخت سفارش بدون ثبت پرداخت موفق پایان یافت.'
-@@ -3617,7 +4142,12 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
+@@ -3597,6 +4122,20 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
+             return array();
+         }
+ 
++        // D21: a BACS payment is confirmed only by the dedicated action
++        // (motomarket_confirm_bacs_payment_for_order). BACS never calls
++        // payment_complete() itself, so any other caller (REST set_paid,
++        // another plugin) must not mark the order as paid or reduce stock.
++        if (
++            'bacs' === $order->get_payment_method()
++            && (
++                ! isset( $GLOBALS['motomarket_manual_payment_confirmation'] )
++                || absint( $GLOBALS['motomarket_manual_payment_confirmation'] ) !== $order->get_id()
++            )
++        ) {
++            return array();
++        }
++
+         $expiry = absint(
+             $order->get_meta( '_motomarket_checkout_expiry_timestamp', true )
+         );
+@@ -3617,7 +4156,12 @@ function motomarket_mark_checkout_payment_confirmed( $valid_statuses, $order ) {
              $expiry = $created->getTimestamp() + ( 180 * MINUTE_IN_SECONDS );
          }
  
@@ -2179,7 +2200,7 @@ index 220d156..286319e 100644
              return array();
          }
  
-@@ -3716,6 +4246,8 @@ function motomarket_schedule_bacs_order_expiry( $order ) {
+@@ -3716,6 +4260,8 @@ function motomarket_schedule_bacs_order_expiry( $order ) {
          || 'on-hold' !== $order->get_status()
          || $order->is_paid()
          || $order->get_date_paid()
@@ -2188,7 +2209,7 @@ index 220d156..286319e 100644
          || absint( $order->get_meta( '_motomarket_checkout_expiry_timestamp', true ) )
          || ! function_exists( 'as_schedule_single_action' )
      ) {
-@@ -3772,11 +4304,17 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
+@@ -3772,11 +4318,17 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
          || 'on-hold' !== $order->get_status()
          || $order->is_paid()
          || $order->get_date_paid()
@@ -2207,7 +2228,7 @@ index 220d156..286319e 100644
      $order->update_status(
          'cancelled',
          'لغو خودکار: مهلت ۲۴ ساعته پرداخت سفارش قدیمی BACS بدون تأیید پرداخت پایان یافت.'
-@@ -3785,10 +4323,15 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
+@@ -3785,10 +4337,15 @@ function motomarket_expire_unpaid_bacs_order( $order_id ) {
  add_action( 'motomarket_expire_unpaid_bacs_order', 'motomarket_expire_unpaid_bacs_order', 10, 1 );
  
  
@@ -2225,7 +2246,7 @@ index 220d156..286319e 100644
      }
  
      $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-@@ -3796,55 +4339,453 @@ function motomarket_toggle_bacs_manual_review() {
+@@ -3796,55 +4353,453 @@ function motomarket_toggle_bacs_manual_review() {
      check_admin_referer( 'motomarket_bacs_manual_review_' . $order_id );
  
      if ( ! $order_id || ! function_exists( 'wc_get_order' ) ) {
@@ -2710,7 +2731,7 @@ index 220d156..286319e 100644
  
  /* MotoMarket: Store-scoped related products context. */
  function motomarket_add_store_context_to_product_link( $link, $product ) {
-@@ -4456,37 +5397,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
+@@ -4456,37 +5411,9 @@ function motomarket_rest_validate_variation_write_payload( $payload, $parent_att
   * Check whether a product belongs to the vendor and their sole owned store.
   */
  function motomarket_rest_vendor_owns_product( $product_id, $user_id ) {
@@ -2751,7 +2772,7 @@ index 220d156..286319e 100644
  }
  
  /**
-@@ -4711,6 +5624,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4711,6 +5638,177 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
      return true;
  }
  
@@ -2929,7 +2950,7 @@ index 220d156..286319e 100644
  /**
   * Preflight vendor ownership for WooCommerce product and variation REST writes.
   *
-@@ -4718,6 +5802,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
+@@ -4718,6 +5816,9 @@ function motomarket_rest_validate_variation_batch( $params, $product_id, $parent
   * WooCommerce's own permission checks remain active afterward.
   */
  function motomarket_rest_vendor_ownership_preflight( $response, $handler, $request ) {
@@ -2939,7 +2960,7 @@ index 220d156..286319e 100644
      if ( is_wp_error( $response ) ) {
          return $response;
      }
-@@ -4732,13 +5819,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4732,13 +5833,26 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
      }
  
      $method = strtoupper( $request->get_method() );
@@ -2968,7 +2989,7 @@ index 220d156..286319e 100644
      /*
       * Require exactly one valid published store before vendor product creation
       * through the native WordPress REST product endpoint.
-@@ -4789,6 +5889,111 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -4789,6 +5903,111 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
  
      $params = $request->get_params();
  
@@ -3080,7 +3101,7 @@ index 220d156..286319e 100644
      /*
       * WooCommerce V1/V2/V3 product create/update/delete routes.
       */
-@@ -5050,6 +6255,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
+@@ -5050,6 +6269,8 @@ function motomarket_rest_vendor_ownership_preflight( $response, $handler, $reque
              if ( is_wp_error( $result ) ) {
                  return $result;
              }
@@ -3089,7 +3110,7 @@ index 220d156..286319e 100644
          }
  
          return $response;
-@@ -5064,6 +6271,68 @@ add_filter(
+@@ -5064,6 +6285,68 @@ add_filter(
      3
  );
  
@@ -3158,7 +3179,7 @@ index 220d156..286319e 100644
  
  /**
   * Restrict product category terms shown in the vendor product editor.
-@@ -5386,7 +6655,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
+@@ -5386,7 +6669,7 @@ function motomarket_prepare_vendor_rest_image_download_limits( $response, $handl
          return $response;
      }
  
@@ -3167,7 +3188,7 @@ index 220d156..286319e 100644
  
      $is_product_route = preg_match(
          '#^/wc/v[123]/products(?:/[0-9]+|/batch)?/?$#',
-@@ -5592,3 +6861,8 @@ add_filter(
+@@ -5592,3 +6875,8 @@ add_filter(
      20,
      3
  );

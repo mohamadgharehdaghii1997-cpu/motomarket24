@@ -14,15 +14,17 @@
  * Targeted, authorised tests of a single action are a separate decision.
  *
  * Never install on the main site / production: there WooCommerce needs its
- * queue. The file refuses to act when WP_ENVIRONMENT_TYPE is "production".
- * Remove it from the Clone only with the project owner's decision.
+ * queue. The file deliberately does NOT look at WP_ENVIRONMENT_TYPE: WordPress
+ * reports "production" whenever that constant is missing, so an environment
+ * check could silently switch the guard off on the Clone. It is copied by hand
+ * to the Clone only. Remove it from the Clone only with the owner's decision.
+ *
+ * Check after copying it, BEFORE opening any wp-admin page (must print
+ * bool(false) bool(true)):
+ *   wp eval 'var_dump(apply_filters("action_scheduler_allow_async_request_runner", true), ActionScheduler::runner()->has_maximum_concurrent_batches());'
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
-}
-
-if ( function_exists( 'wp_get_environment_type' ) && 'production' === wp_get_environment_type() ) {
-	return;
 }
 
 add_filter( 'action_scheduler_allow_async_request_runner', '__return_false', PHP_INT_MAX );

@@ -1,5 +1,5 @@
 after_suite	AS_log_rows_from_runs	action_status_counts_id_ge_5000
-h2	302	pending=40
+h2	302	pending=42
 m1	302	pending=38
 m4	302	pending=30
 d6	302	pending=28
@@ -16,4 +16,3 @@ console	302	pending=27
 legacy-rest_tests.py	302	pending=31
 legacy-admin_tests.py	302	pending=30
 legacy-batch_tests.py	302	pending=29
-pay-concurrency (rerun)	302	pending=30

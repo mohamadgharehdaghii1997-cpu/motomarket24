@@ -83,15 +83,15 @@ files are in `results/` (`<suite>-baseline.json` = before the fix,
 
 | Item | Code changed | Test | Result | Clone |
 |---|---|---|---|---|
-| D21 only the "confirm payment" action confirms | yes (a7b814c) | HTTP + DB; real concurrency (3 PHP processes) | h2 20/20; 6 simultaneous confirms → 1 confirmation, stock −1 (pay-concurrency 4/4) | NOT TESTED |
+| D21 only the "confirm payment" action confirms | yes (a7b814c + set_paid fix) | HTTP + DB; real concurrency (3 PHP processes) | h2 22/22 incl. H2-19/19b (REST set_paid no longer confirms; before the fix H2-19b confirmed and reduced stock); 6 simultaneous confirms → 1 confirmation, stock −1 | NOT TESTED |
 | D18 featuring admin-only | yes (dfef7e2) | HTTP + DB | D18-1..7 pass (sec 24/24) | NOT TESTED |
 | D17 tags admin-only | no new code (pre_insert_term from 0a76dca) | HTTP + DB | D17-1..3 pass | NOT TESTED |
 | D20 manual link after identity check | yes (7c08c75) | HTTP + DB | D20-1..5, D20-2b pass (m4 21/21) | NOT TESTED |
-| D19 Clone guard | file `MM-CLONE-GUARD_mu-plugin_no-queue-runner.php` | static + lint | ready; install on Clone BLOCKED (no access) | BLOCKED |
+| D19 Clone guard | file `MM-CLONE-GUARD_mu-plugin_no-queue-runner.php` (no environment check) | lint + direct WP-CLI check (without: true/false, with: false/true) | ready; install on Clone BLOCKED (no access) | BLOCKED |
 | M3 review author / number exposure | no | HTTP + DB | M3-2 pass | NOT TESTED |
 | Password reset / registration | no | HTTP | ACC-1..4 pass | NOT TESTED |
 | D7 SMS provider | no (none chosen) | — | mobile login not enabled on the main site | — |
 | D10 7-day returns text | no (kept) | — | — | — |
 | Git history: DB dump removed | history rewritten (filter-branch) | grep/ls-tree checks | 0 commits with app/sql/local.sql; trees identical otherwise | — |
 
-Commit IDs above are after the history rewrite; old → new: `../git-history-rewrite-commit-map.tsv`.
+The Clone patch base 197599f is ac0d1a0 in the rewritten history (same code). Commit IDs above are after the history rewrite; old → new: `../git-history-rewrite-commit-map.tsv`.

@@ -1,7 +1,7 @@
 {
  "suite": "smoke",
  "label": "final",
- "time": "2026-12-19 03:51:55 +0330",
+ "time": "2026-12-19 04:38:00 +0330",
  "base": "http://localhost:8080",
  "passed": 19,
  "total": 19,

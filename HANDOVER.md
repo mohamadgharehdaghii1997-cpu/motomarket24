@@ -8,7 +8,7 @@
 - Main و Production تغییر نکرده‌اند. Action Scheduler اجرا نشد؛ داده‌های محافظت‌شده دست نخوردند.
 - شاخه اصلی: `main`. آخرین Commit: Commit سند همین مرحله پس از 35d5f7c (با `git log -1` ببینید؛ پس از پاک‌سازی تاریخچه، شناسه‌های قدیمی در `evidence/git-history-rewrite-commit-map.tsv`).
 - Repository خصوصی: https://github.com/GreatRedem/motomarket24 (PRIVATE، شاخه `main`؛ remote محلی با نام `private`). Push تأیید شد (سند مادر §50.9-ب). مخزن قدیمی تیم (`origin`) از این حساب در دسترس نیست و تغییر نکرد؛ §50.9.
-- هش LF فایل‌های اصلی: `motomarket-core.php` `322244d709a932f09c5c2d12d574672658595fd4bc8b0f48615835fb95dcd537`؛ `customer-mobile-login.php` `cfeac1ea9f04725d3a1035dd547d89bab5f8381779335de95ed59799db7db856`.
+- هش LF فایل‌های اصلی: `motomarket-core.php` `576dfae8a0882e05dced65532ff81248896379a9c0354987ee81c752383fb21b`؛ `customer-mobile-login.php` `cfeac1ea9f04725d3a1035dd547d89bab5f8381779335de95ed59799db7db856`.
 
 ## ۲. نقشه مخزن
 
@@ -35,6 +35,8 @@ motomarket24-runtime\stop-site.bat
 php wp-cli.phar --path=app/public ...    (WP-CLI)
 ```
 
+Push فقط شاخه `main` به remote `private` (هرگز `--mirror` یا `--all`).
+
 در `wp-config.php` محلی (در git نیست): `WP_ENVIRONMENT_TYPE` = `local`، `DISABLE_WP_CRON`، `MOTOMARKET_OTP_DEV_DISPLAY` = true (نمایش کد ورود روی صفحه؛ هرگز روی سایت اصلی). mu-plugin محلی `mm-local-no-queue-runner.php` (در git نیست) اجرای خودکار Action Scheduler را می‌بندد؛ آن را نگه دارید.
 
 ## ۴. آزمون‌ها
@@ -46,7 +48,7 @@ php wp-cli.phar --path=app/public ...    (WP-CLI)
 3. Snapshot دیتابیس، سپس `bash evidence/2026-12-19-final/scripts/run_all.sh <label>`.
 4. برای H2 و پرداخت: mu-plugin محلی BACS با فایل پرچم (§48.1). COD دست نمی‌خورد.
 
-آخرین اجرای کامل (برچسب final، روی Commit نهایی کد): h2 20/20، pay-concurrency 4/4، m1 15/15، m4 21/21، d6 11/11، l4 2/2، var 5/5، del 8/8، l2 2/2، sec 24/24، m2-concurrency 5/5، h3 3/3، smoke 19/19، console 15/15، H1 REST 27/27، L1 wp-admin 19/19، Batch 8/8 (همه HTTP واقعی روی نسخه محلی؛ جزئیات `evidence/2026-12-19-final/results/*-final.json`).
+آخرین اجرای کامل (برچسب final، روی Commit نهایی کد): h2 22/22، pay-concurrency 4/4، m1 15/15، m4 21/21، d6 11/11، l4 2/2، var 5/5، del 8/8، l2 2/2، sec 24/24، m2-concurrency 5/5، h3 3/3، smoke 19/19، console 15/15، H1 REST 27/27، L1 wp-admin 19/19، Batch 8/8 (همه HTTP واقعی روی نسخه محلی؛ جزئیات `evidence/2026-12-19-final/results/*-final.json`).
 
 ## ۵. قواعد غیرقابل تغییر
 
@@ -62,7 +64,7 @@ COD غیرفعال؛ فروشنده فقط Trash (حذف دائمی ممنوع)�
 
 ## ۷. کارهای باقی‌مانده (به ترتیب پیشنهادی)
 
-1. **Clone (BLOCKED تا دسترسی):** روی Clone به ترتیب §47 سند مادر: نصب Guard (D19) → Q9 → Q0 تا Q13 (فقط‌خواندنی) → Backup → اعمال Patch افزونه و قالب → مقایسه هش → آزمون‌های `evidence` با داده آزمایشی جدید → در صورت تأیید، L7 با اسکریپت آن. تا آن زمان همه موارد محلی PARTIALLY VERIFIED می‌مانند.
+1. **Clone (BLOCKED تا دسترسی):** روی Clone به ترتیب §47 سند مادر: نصب Guard (D19) و بررسی آن با `wp eval` (باید `bool(false) bool(true)`) → Q9 → Q0 تا Q13 (فقط‌خواندنی) → Backup → اعمال Patch افزونه و قالب → مقایسه هش → آزمون‌های `evidence` با داده آزمایشی جدید → در صورت تأیید، L7 با اسکریپت آن. تا آن زمان همه موارد محلی PARTIALLY VERIFIED می‌مانند.
 2. **مخزن قدیمی تیم:** مالک آن بررسی کند که خصوصی یا حذف شده است (تاریخچه قدیمی، local.sql را دارد؛ اطلاعات محرمانه‌ای در آن پیدا نشد).
 3. **سرویس پیامک (D7):** انتخاب سرویس، نوشتن Adapter روی فیلتر `motomarket_otp_send_sms` (کلید فقط در wp-config.php)، آزمون روی Clone، سپس تصمیم فعال‌سازی روی سایت اصلی.
 4. **BLOCKED با مجوز مستقل:** Callback مربوط به Action 777 (MM-PAY-02) و MM-PAY-03 (Order 110).

@@ -303,6 +303,27 @@ if suite == "h2":
            "listed_for_vendor": o9 in order_numbers(body2)},
           d["status"] == "completed" and not d["meta"].get("_motomarket_payment_unconfirmed_paid_status") and o9 in order_numbers(body2))
 
+    # H2-19 (D21) a second way to "pay": the admin REST order update with set_paid=true (calls payment_complete()).
+    s19 = stock(fx["zeta_visible"])
+    o19, st, j = checkout(fx["zeta_visible"], 1)
+    st, j, b = rest("admin", "PUT", "/wc/v3/orders/%d" % o19, {"set_paid": True})
+    d = order(o19)
+    R.add("H2-19", "D21: admin REST PUT /wc/v3/orders/<BACS on-hold> {set_paid:true} does not confirm the payment", "HTTP+DB",
+          "not confirmed; on-hold; stock unchanged", {"http": st, "status": d["status"], "confirmed": d["meta"].get("_motomarket_payment_confirmed"),
+          "stock_delta": stock(fx["zeta_visible"]) - s19, "date_paid": bool(d["date_paid"])},
+          not d["meta"].get("_motomarket_payment_confirmed") and d["status"] == "on-hold" and stock(fx["zeta_visible"]) == s19)
+
+    # H2-19b the same on a PENDING BACS order (WooCommerce calls payment_complete() when the order needs payment).
+    s19b = stock(fx["zeta_hidden"])
+    o19b, st, j = checkout(fx["zeta_hidden"], 1)
+    setup_eval("wp_set_current_user(1); wc_get_order(%d)->update_status('pending'); echo 'ok';" % o19b)
+    st, j, b = rest("admin", "PUT", "/wc/v3/orders/%d" % o19b, {"set_paid": True})
+    d = order(o19b)
+    R.add("H2-19b", "D21: admin REST {set_paid:true} on a PENDING BACS order does not confirm the payment either", "HTTP+DB",
+          "not confirmed; not paid; stock unchanged", {"http": st, "status": d["status"], "confirmed": d["meta"].get("_motomarket_payment_confirmed"),
+          "stock_delta": stock(fx["zeta_hidden"]) - s19b, "date_paid": bool(d["date_paid"])},
+          not d["meta"].get("_motomarket_payment_confirmed") and d["status"] == "pending" and stock(fx["zeta_hidden"]) == s19b)
+
     # H2-14 COD stays off.
     s = m.StoreApi()
     s.add(fx["a_simple_2"], 1)
