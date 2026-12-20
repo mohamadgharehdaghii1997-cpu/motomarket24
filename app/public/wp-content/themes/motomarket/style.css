@@ -459,19 +459,6 @@ body.single-motomarket_shop .motomarket-store-search {
     --btn-fg: var(--mm-ink);
 }
 
-.mm-hero__alt {
-    margin: 1.1rem 0 0;
-    color: var(--mm-on-dark-muted);
-    font-size: 0.9375rem;
-}
-
-.mm-hero__alt a,
-.mm-hero__alt a:hover {
-    color: var(--mm-on-ink);
-    font-weight: 700;
-    text-underline-offset: 0.35em;
-}
-
 /* ---------- Sections ---------- */
 
 .mm-section {
