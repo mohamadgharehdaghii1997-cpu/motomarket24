@@ -143,11 +143,16 @@ a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover):not(:focus-
     gap: 1.25rem;
 }
 
-/* Stores archive: hide the brand, header search and main navigation so the
-   page starts directly with the store grid (cart/account stay visible). */
+/* Stores archive and single store: hide the brand, header search and main
+   navigation (cart/account stay visible). The single store page also hides
+   its in-store search box so it starts directly with the category grid. */
 body.post-type-archive-motomarket_shop .mm-header .mm-brand,
 body.post-type-archive-motomarket_shop .mm-header .mm-header-search,
-body.post-type-archive-motomarket_shop .mm-header .mm-nav {
+body.post-type-archive-motomarket_shop .mm-header .mm-nav,
+body.single-motomarket_shop .mm-header .mm-brand,
+body.single-motomarket_shop .mm-header .mm-header-search,
+body.single-motomarket_shop .mm-header .mm-nav,
+body.single-motomarket_shop .motomarket-store-search {
     display: none;
 }
 
