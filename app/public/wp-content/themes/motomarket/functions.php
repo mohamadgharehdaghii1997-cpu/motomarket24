@@ -615,6 +615,30 @@ function motomarket_render_single_store_page() {
 }
 add_shortcode( 'motomarket_single_store', 'motomarket_render_single_store_page' );
 
+/**
+ * MotoMarket: Footer brand for the dark bottom banner. On a single store page
+ * (every existing and future store) it shows and links to that store; on all
+ * other pages it keeps the marketplace brand and home link.
+ */
+function motomarket_render_footer_brand() {
+    $name = 'موتومارکت';
+    $url  = home_url( '/' );
+    $rel  = ' rel="home"';
+
+    if ( is_singular( 'motomarket_shop' ) ) {
+        $store = get_queried_object();
+
+        if ( $store instanceof WP_Post && 'motomarket_shop' === $store->post_type ) {
+            $name = get_the_title( $store );
+            $url  = get_permalink( $store );
+            $rel  = '';
+        }
+    }
+
+    return '<p class="mm-brand mm-brand--footer"><a href="' . esc_url( $url ) . '"' . $rel . '>' . esc_html( $name ) . '</a></p>';
+}
+add_shortcode( 'motomarket_footer_brand', 'motomarket_render_footer_brand' );
+
 
 /**
  * MotoMarket: product_visibility terms that WooCommerce keeps out of search
