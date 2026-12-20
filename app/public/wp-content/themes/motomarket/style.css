@@ -143,6 +143,14 @@ a:is([class*="tw:btn-outline"], [class*="tw:btn-ghost"]):not(:hover):not(:focus-
     gap: 1.25rem;
 }
 
+/* Stores archive: hide the brand, header search and main navigation so the
+   page starts directly with the store grid (cart/account stay visible). */
+body.post-type-archive-motomarket_shop .mm-header .mm-brand,
+body.post-type-archive-motomarket_shop .mm-header .mm-header-search,
+body.post-type-archive-motomarket_shop .mm-header .mm-nav {
+    display: none;
+}
+
 /* WooCommerce hooks its account and mini-cart blocks after the navigation. */
 .mm-header__bar > .mm-nav {
     margin-inline-start: auto;
